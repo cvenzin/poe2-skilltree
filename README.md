@@ -8,8 +8,11 @@ Live: <https://poe2planner.app/>
 
 ## Features
 
-- Class and ascendancy selection (filters to playable classes per export
-  version).
+- The default 1.0.0 tree has 10 playable classes and 26 ascendancies, including
+  Duelist (Master at Arms and Knight) and Shadow (Assassin and Infiltrator).
+  Saved builds and links keep their own tree version.
+- Click or tap a variant passive to choose its effect. Search also finds
+  options by name. The planner saves the selection in builds and links.
 - Search nodes by name or stats to highlight matches with circles on the tree; Enter / Shift+Enter steps through matches.
   Class, ascendancy and build switches clear the field and cancel pending searches.
   Enter uses the text currently in the field even before the debounce finishes;
@@ -36,7 +39,11 @@ Live: <https://poe2planner.app/>
   is bundled; compatible allocations carry forward, and any changes are shown
   before applying the update. Updates and version changes create a saved copy,
   preserving the original. The updated copy reopens on the chosen patch.
-- Export a `.build` file for PoE 2's in-game Build Planner, including both weapon sets.
+- Manifold Master unlocks Set 3 for the Master at Arms. Assign a free Weapon
+  Mastery to each set, and save or share all three branches.
+- Export shared passives and Sets 1 and 2 to PoE 2's in-game `.build` format.
+  Ascendancy variants and mastery assignments use node recommendations.
+  Follow the link inside the file to reopen the full plan, including Set 3.
 - Pan, wheel-zoom, and pinch-zoom on touch.
   Node interaction resumes after interrupted or cancelled touch gestures.
 - Responsive toolbar: Build toggle with a chevron in the heading font,

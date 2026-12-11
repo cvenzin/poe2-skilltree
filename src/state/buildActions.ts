@@ -9,9 +9,9 @@ export function shareCurrentBuild(): string | null {
   const { activeVersion } = useStore.getState();
   const snapshot = activeVersion ? readSnapshot(activeVersion) : null;
   if (!snapshot) return null;
-  const { shared: sharedKeys, set1: set1Keys, set2: set2Keys, ...context } = snapshot;
+  const { shared: sharedKeys, set1: set1Keys, set2: set2Keys, set3: set3Keys, ...context } = snapshot;
   const url = new URL(globalThis.location.href);
-  url.hash = encodeShareHash({ ...context, sharedKeys, set1Keys, set2Keys });
+  url.hash = encodeShareHash({ ...context, sharedKeys, set1Keys, set2Keys, set3Keys });
   globalThis.history.replaceState(null, '', url.href);
   rememberBuildHash(snapshot);
   return url.href;

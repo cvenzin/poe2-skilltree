@@ -1,3 +1,4 @@
+import { hasThirdSet } from '../state/weaponMasteries';
 import type { TreeData } from '../data/types';
 import type { AllocationMode } from '../state/allocation';
 import { allocationBudgetError } from '../state/budgets';
@@ -6,6 +7,7 @@ import { applyPathAllocation, autoOptionsForPath, bfsShortestPath } from './path
 
 /** Choose the same route for the canvas, the cost display and the committed edit. */
 export function allocationPath(data: TreeData, ctx: PathingContext, mode: AllocationMode, target: string) {
+  if (mode === 'set3' && !hasThirdSet(data, ctx.allocation.shared)) return null;
   const frontier = ctx.frontierByMode[mode];
   const blocked = ctx.blockedByMode[mode];
   if (blocked.has(target) || ctx.allAllocated.has(target)) return null;

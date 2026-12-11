@@ -1,4 +1,5 @@
 import type { TreeData, TreeNode } from '../../data/types';
+import { classOverrides, selectedVariant } from '../../data/passiveDisplay';
 import { getFrame } from '../atlas';
 import type { AtlasBundle } from '../atlas';
 import { Container, Rectangle, Graphics, Sprite } from 'pixi.js';
@@ -29,14 +30,17 @@ export function applyNodeStates(
   previewPath: readonly string[] | null,
   choices: AttributeChoices = {},
   defaultChoice: AttributeChoice | null = null,
+  className: string | null = null,
 ): void {
+  const overrides = classOverrides(data, className);
   const previewSet = previewPath ? new Set(previewPath) : null;
   for (const [key, wrap] of wraps) {
     const next = computeNodeState(key, allocated, previewSet);
-    const original = data.nodes[key];
+    const original = overrides[key] ?? data.nodes[key];
     if (!original) continue;
-    const node = attributeNode(original, choices[key] ?? (next === 'preview' ? defaultChoice ?? undefined : undefined), data);
-    const visualKey = `${next}:${node.icon ?? ''}`;
+    const node = selectedVariant(original, allocated, data) ??
+      attributeNode(original, choices[key] ?? (next === 'preview' ? defaultChoice ?? undefined : undefined), data);
+    const visualKey = `${next}:${node.overrideIconKind ?? ''}:${node.icon ?? ''}`;
     if (prevStates.get(key) === visualKey) continue;
     rebuildSpriteContents(wrap, node, atlases, next);
     prevStates.set(key, visualKey);

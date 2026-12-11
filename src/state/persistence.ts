@@ -42,6 +42,8 @@ export function readSnapshot(version: string): BuildSnapshot | null {
     shared: [...s.allocation.shared],
     set1: [...s.allocation.set1],
     set2: [...s.allocation.set2],
+    ...(s.allocation.set3.size && { set3: [...s.allocation.set3] }),
+    ...(s.allocation.masteries && { masteries: s.allocation.masteries }),
     ...(Object.keys(s.attributeChoices).length ? { attributeChoices: s.attributeChoices } : {}),
     ...(s.defaultAttribute ? { defaultAttribute: s.defaultAttribute } : {}),
   };
@@ -66,7 +68,7 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
   const normalized = shareAscendancyAllocation(buildAllocation(
     snap.shared.filter(exists),
     snap.set1.filter(exists),
-    snap.set2.filter(exists),
+    snap.set2.filter(exists), snap.set3?.filter(exists), snap.masteries,
   ), data);
   if (exclusiveAllocationError(normalized, data)) return null;
   // Removing unavailable nodes can orphan branches or their unlock gates.
@@ -81,6 +83,8 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
     shared: [...alloc.shared],
     set1: [...alloc.set1],
     set2: [...alloc.set2],
+    ...(alloc.set3.size && { set3: [...alloc.set3] }),
+    ...(alloc.masteries && { masteries: alloc.masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
     ...(defaultAttribute ? { defaultAttribute } : {}),
   };
@@ -90,8 +94,7 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
  *  malformed, or version-mismatched data.
  *
  *  Backward compatibility: pre-weapon-set builds stored a single `allocated`
- *  list. Those load as shared-only — `allocated` → `shared`, set1/set2 empty,
- *  Weapon Set 1 active. */
+ *  list. Those load as shared-only — `allocated` → `shared`, all exclusive branches empty. */
 export function loadPersistedSnapshot(version?: string): BuildSnapshot | null {
   try {
     const state = useBuildLibrary.getState();

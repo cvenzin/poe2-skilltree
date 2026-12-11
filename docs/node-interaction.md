@@ -6,6 +6,15 @@ for the tree. Input behavior follows the pointer being used: a mouse on a
 phone-sized screen uses desktop interactions, and touch on a larger screen
 uses mobile interactions.
 
+## Ascendancy variants in 1.0.0
+
+Click or tap a variant skill, or use Alt+Enter on its search result, to
+inspect the options. The first action opens a dialog. Choosing an option
+commits its path. Reopen the skill to change the choice or remove the node.
+Replacements go through the existing review for dependent branches.
+Searching for an option selects its visible parent on the tree.
+Traditions of Combat retains separate clickable option nodes.
+
 ## Desktop: mouse and pen
 
 ### Inspect and allocate
@@ -91,9 +100,10 @@ confirmation. A second press confirms it. Holding R leaves the dialog open.
   accounting for free skills, automatic options, ascendancy points, and the
   edited tree. Explain rejected or unavailable edits when the reason is known.
   A pointer preview over budget shows both its cost and the rejection reason.
-- **Weapon sets:** Main, Set 1, and Set 2 edit only their own allocations.
-  A shared removal can affect both weapon-set branches; show the affected
-  branches before committing. See [weapon-set support](weapon-set-support.md)
+- **Weapon sets:** Main and each set edit their own allocations. Manifold
+  Master unlocks Set 3 and the Weapon Masteries selectors. Choosing a mastery
+  on the tree fills the first empty slot. Use the selectors to move, replace,
+  swap or clear a mastery. Preview all dependent branches before a shared refund. See [weapon-set support](weapon-set-support.md)
   for connectivity and budget rules.
 - **Special choices:** Replacing an option that would remove dependent nodes
   requires confirmation. Class starts are implicit; use Reset in the Build

@@ -5,7 +5,7 @@ interface BudgetChipProps {
   label: string;
   count: number;
   cap?: number;
-  kind: 'passive' | 'ascendancy' | 'weaponSet1' | 'weaponSet2';
+  kind: 'passive' | 'ascendancy' | 'weaponSet1' | 'weaponSet2' | 'weaponSet3';
   note?: string;
   emphasized?: boolean;
 }
@@ -18,6 +18,7 @@ export default function BudgetChip({ label, count, cap, kind, note, emphasized =
       case 'ascendancy': return s.ascendancyRejectionTick;
       case 'weaponSet1': return s.weaponSet1RejectionTick;
       case 'weaponSet2': return s.weaponSet2RejectionTick;
+      case 'weaponSet3': return s.weaponSet3RejectionTick;
     }
   });
   const over = cap !== undefined && count > cap;

@@ -1,5 +1,66 @@
 # Tree export imports
 
+## 1.0.0
+
+Imported on 2026-12-11 from [GGG's release and tag 1.0.0](https://github.com/grindinggear/poe2-skilltree-export/releases/tag/1.0.0),
+commit [`73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`](https://github.com/grindinggear/poe2-skilltree-export/commit/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18).
+The commit message says “1.0.0 preview”. GGG published the tag as a regular
+release and [confirmed launch](https://pathofexile2.com/news/1758).
+See the [full release notes](https://pathofexile2.com/community/post/683).
+The release had no separate attachments. All 42 files in `public/trees/1.0.0/`
+match the pinned source archive byte for byte, including the upstream README.
+The SHA-256 of `data.json` is
+`765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966`.
+
+The new default keeps Witch first. The four 0.5.x versions remain available.
+The playable roster now includes Duelist (Master at Arms, Knight) and Shadow
+(Assassin, Infiltrator), bringing it to 10 classes and 26 ascendancies.
+Named ascendancies without trees and unnamed slots remain unavailable.
+Both new classes have background atlases. Frame, mastery-effect and skill
+atlases changed along with their WebP images.
+
+### Graph and mechanics audit
+
+- Compared with 0.5.5, the 5,593 raw records include 587 new keys and
+  147 previous keys are absent. Of the 5,006 retained keys, 952 have changed
+  stats, 51 changed table IDs, 516 changed incoming links and 494 changed
+  outgoing links. Top-level edges and per-node edge indices are gone.
+  Outgoing links supply 6,612 edges, including 1,995 arcs with centres in
+  per-node `connections`.
+- The 324 overrides include class-specific starting skills and 47 choices
+  for 15 variant passives. Traditions of Combat still uses three positioned
+  options. All 225 unlock constraints resolve, including the warband gates.
+  See [passive effects](passive-tree-effects.md) for Path Seeker, Oracle,
+  class overrides, the radius change and remaining rounding assumptions.
+- Rechecked free skills, Smith's Masterwork, Hulking Form, Traveller's Wisdom,
+  alternate attribute choices, instilling recipes and passive-point grants.
+  Base caps remain 123/24/8 pending independent verification of campaign
+  rewards. [Weapon-set support](weapon-set-support.md) describes Manifold
+  Master's six-point conversion, third branch and per-set mastery assignments.
+  The planner keeps Set 3 in the link inside the `.build` file and exports
+  variant and mastery recommendations using documented fields.
+  Cross-checks included [Master at Arms](https://poe2db.tw/us/Master_at_Arms)
+  and [Path Seeker](https://poe2db.tw/us/Path_Seeker). The PoE 2 Wiki was
+  inaccessible during this import.
+
+### Verification
+
+**Passed** — 435 tests across 34 files, production build and lint. Tests
+cover all five trees, class and ascendancy frames, all variant round-trips,
+the new radius boundary, point caps, cascade removal, history, boot priority
+and legacy saves. All 42 new files returned HTTP 200 from Vite.
+
+**Passed** — in-app browser checks included both new classes and all four
+ascendancies, class-specific search, skill details, warband replacement,
+undo/redo, specialization rejection, all three sets, mastery swaps, Manifold
+Master removal, the export warning, share and saved draft reloads, and a 0.5.5
+Witch link with an allocation. A fresh preview opened on 1.0.0 Witch with no
+allocated skills. Checked mastery controls at a 390 × 844
+viewport, pointer drag and wheel zoom. No console errors or warnings observed.
+
+**Skipped** — native touch gestures and in-game import. The preview used pointer
+input and a mobile viewport. No game client was used.
+
 ## 0.5.5
 
 - Source: [GGG export commit 0.5.5](https://github.com/grindinggear/poe2-skilltree-export/commit/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36).

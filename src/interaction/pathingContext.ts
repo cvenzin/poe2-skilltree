@@ -40,15 +40,15 @@ export function buildPathingContext(
     const active = frontierForMode(allocation, mode);
     return entwinedActive ? walkAllocated(data, active, frontierKeys) : new Set([...frontierKeys, ...active]);
   };
-  const withBlocked = (extra: ReadonlySet<string>, exclusive = false): Set<string> => {
-    const out = new Set(base);
-    for (const k of extra) out.add(k);
-    if (exclusive) {
-      for (const [key, node] of Object.entries(data.nodes)) {
-        const requiresMain = node.isKeystone || node.isJewelSocket || (node.ascendancyId && !node.isAscendancyStart);
-        if (requiresMain && !allocation.shared.has(key)) out.add(key);
-      }
-    }
+  // Compute the shared-only exclusions once for every weapon branch.
+  const exclusiveBase = new Set(base);
+  for (const [key, node] of Object.entries(data.nodes)) {
+    const requiresMain = node.isKeystone || node.isJewelSocket || (node.ascendancyId && !node.isAscendancyStart);
+    if (requiresMain && !allocation.shared.has(key)) exclusiveBase.add(key);
+  }
+  const blocked = (mode: AllocationMode) => {
+    const out = new Set(mode === 'shared' ? base : exclusiveBase);
+    for (const key of blockedForMode(allocation, mode)) out.add(key);
     return out;
   };
   return {
@@ -61,11 +61,13 @@ export function buildPathingContext(
       shared: frontier('shared'),
       set1: frontier('set1'),
       set2: frontier('set2'),
+      set3: frontier('set3'),
     },
     blockedByMode: {
-      shared: withBlocked(blockedForMode(allocation, 'shared')),
-      set1: withBlocked(blockedForMode(allocation, 'set1'), true),
-      set2: withBlocked(blockedForMode(allocation, 'set2'), true),
+      shared: blocked('shared'),
+      set1: blocked('set1'),
+      set2: blocked('set2'),
+      set3: blocked('set3'),
     },
     hiddenKeys,
     entwinedKeys: computeEntwinedAllocatableKeys(data, allocation.shared, ascendancyId, hiddenKeys),

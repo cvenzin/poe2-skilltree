@@ -7,39 +7,48 @@ weapon-set allocation is pure user build state layered on top.
 
 ## Model
 
-A build has three allocation buckets ([`src/state/allocation.ts`](../src/state/allocation.ts)):
+Each node belongs to one bucket in [Allocation](../src/state/allocation.ts).
 
-```ts
-interface Allocation {
-  shared: ReadonlySet<string>; // the main tree — active in both weapon sets
-  set1:   ReadonlySet<string>; // Weapon Set 1 branch
-  set2:   ReadonlySet<string>; // Weapon Set 2 branch
-}
-```
+- **Main** (`shared`) connects through shared nodes only and contributes to
+  every set.
+- **Set 1**, **Set 2** and, when unlocked, **Set 3** each connect to the
+  class start through `shared ∪ setN`. A branch cannot use another set's
+  exclusive nodes.
 
-- **Shared is truly shared** — one main tree, active in both weapon sets.
-- **Set 1 / Set 2 are leaf branches** off the main tree. A set node connects to
-  the class start over `shared ∪ setN`. The main tree connects over `shared`
-  **only** — it never routes through a weapon-set node, and the two sets never
-  route through each other.
 - **Keystones, jewel sockets, and ascendancy skills are shared.** Allocate
   keystones and sockets in Main through a shared-only path. Set previews block
   unallocated keystones and sockets; an already shared one can connect a branch.
 
+### Master at Arms in 1.0.0
+
+Manifold Master unlocks Set 3 and converts six passive points to specialization
+points. Each set can specialize 30 points. The preceding Passive Points skill
+also grants one ordinary point, bringing the active cap to 124.
+
+The seven free Weapon Mastery nodes are shared ascendancy skills. The planner
+treats them as distinct choices, with one slot per set. Clicking a mastery in
+Main fills the first empty slot. Use **Weapon Masteries** to pick a specific
+slot or clear it with **None**. Choosing an assigned mastery moves it or swaps
+the two slots. Assignments are undoable and cost no additional points. The
+game client's handling of duplicate choices has not been verified.
+
+Refunding Manifold Master removes the third branch and all mastery assignments
+in the same edit. To change ascendancy while using Set 3, first refund that
+branch or its unlock. See [GGG's 1.0.0 tree](https://github.com/grindinggear/poe2-skilltree-export/releases/tag/1.0.0)
+and [Master at Arms on PoE2DB](https://poe2db.tw/us/Master_at_Arms).
+
 ### Points
 
 A weapon set's **active** total is `shared + setN`, validated against the
-passive-point budget *independently per set* (shared counts toward both). The
+passive-point budget *independently per set* (shared counts toward each). The
 set-specific count additionally has its own specialization cap.
 
 ```text
-shared + set1 ≤ PASSIVE_CAP + allocated grantedPassivePoints
-shared + set2 ≤ PASSIVE_CAP + allocated grantedPassivePoints
-set1 ≤ WEAPON_SET_CAP + allocated weaponPassivePointsGranted
-set2 ≤ WEAPON_SET_CAP + allocated weaponPassivePointsGranted
+shared + setN ≤ PASSIVE_CAP + allocated grantedPassivePoints
+setN ≤ WEAPON_SET_CAP + allocated weaponPassivePointsGranted
 ```
 
-The two sets can have different active totals and different unspent remainders.
+Sets can have different active totals and different unspent remainders.
 Base caps enforced by the planner are constants in [`src/state/budgets.ts`](../src/state/budgets.ts):
 123 passives from levels and campaign rewards, 24 specialized points per set
 from the campaign, and 8 ascendancy points counted separately. These limits
@@ -67,7 +76,7 @@ These exceptions are present in all bundled exports; see GGG's
 and the [weapon-set rules](https://www.poe2wiki.net/wiki/Weapon_set).
 
 Skills marked `isFree` in the export cost no points. Sanguimancy, Smith's
-Masterwork and Sacred Unity retain their connection and unlock requirements
+Masterwork, Sacred Unity and Weapon Masteries retain their connection and unlock requirements
 without consuming the eight paid ascendancy points. See
 [passive tree effects](passive-tree-effects.md) for prerequisite gates, verified
 Oracle radius sizes and derived tooltip values.
@@ -78,12 +87,9 @@ or specialization points first. Rejected edits preserve allocation and history.
 
 ## Editing
 
-A **Main / Set 1 / Set 2** selector (`allocationMode`) picks which tree you're
-editing; clicks add/remove nodes only in that tree:
-
-- **Main** — frontier `shared`, blocks `set1 ∪ set2`.
-- **Set 1** — frontier `shared ∪ set1`, blocks `set2`.
-- **Set 2** — frontier `shared ∪ set2`, blocks `set1`.
+The **Editing** selector picks the tree that receives edits. Main starts at
+`shared` and blocks all set branches. A set starts at `shared ∪ setN` and
+blocks all other branches. Only a build with Manifold Master can edit Set 3.
 
 Per-mode frontier/blocked sets come from `frontierForMode` / `blockedForMode`.
 Weapon-set paths can start from an allocated Path Seeker option. Select or
@@ -106,21 +112,21 @@ Constraint gates, radius anchors, and optionless multiple-choice hubs are
 recomputed until the cascade settles. Replacing a multiple-choice option
 prunes the previous option's dependent branch in the same undoable edit.
 Switching ascendancy removes the previous ascendancy's skills and revalidates
-the remaining main tree and both sets, then clears history and transient context.
+the remaining main tree and all sets, then clears history and transient context.
 
 ## Rendering
 
-Both trees are always visible. Nodes paint with the normal allocated frame; the
-**edge colour** carries the set identity ([`edgeState.ts`](../src/render/tree/edgeState.ts)):
-main = gold, Set 1 = green, Set 2 = red. A Set 1 ↔ Set 2 edge belongs to neither
-tree and stays uncoloured.
+All branches remain visible. Allocated nodes share a frame. The
+[edge colour](../src/render/tree/edgeState.ts) identifies Main in gold,
+Set 1 in green, Set 2 in red and Set 3 in violet (`#C292FA`). An edge between
+different exclusive sets stays uncoloured.
 
-All five edge states (including blue path preview) share the stroke system in
+All six edge states (including blue path preview) share the stroke system in
 `src/render/tree/edgeStyle.ts`, also used by ascendancy connections. Base widths
 at the initial fitted camera are 1.65 CSS px for inactive, 2.7 px for
-allocated/shared and both weapon sets, and 3 px for preview. Widths grow with the zoom ratio
+allocated/shared and all weapon sets, and 3 px for preview. Widths grow with the zoom ratio
 to the power 0.35, clamped to 0.7–2.2 px for inactive, 1.25–3.4 px for allocated
-paths, and 1.45–3.6 px for preview. Allocated gold/green/red paths additionally
+paths, and 1.45–3.6 px for preview. Allocated paths additionally
 receive a 10% width reduction at the initial fit and below (2.43 px at fit),
 easing smoothly back to their previous width between 1× and 2× fitted zoom.
 The 1.25 px minimum still applies; inactive and blue preview widths are unchanged.
@@ -143,28 +149,27 @@ A "Weapon Sets" checkbox (off by default) gates the whole feature. When off:
 the edit selector is hidden, editing is forced to the main tree, counters
 collapse to a single passive counter with the effective cap for shared-only
 builds, and tooltips omit weapon-set wording. Builds retaining set allocations
-keep both active totals, remaining points and the shared/specialization breakdown
+keep all active totals, remaining points and the shared/specialization breakdown
 visible, with a note to enable the controls to edit those allocations.
 It's a free user preference (not persisted); loading a build that already uses
 sets flips it on so points are never hidden.
 
-The toggle, **Editing: Main / Set 1 / Set 2**, and point overview share one
-toolbar area. Both active passive totals and remaining points stay visible;
-only the edited set is emphasized, with neither card selected in Main. Cards
-are labelled **Set 1 passives** / **Set 2 passives** and show remaining points.
-A three-column breakdown shows shared passives and each set's specialization
-usage/cap, with labels above values. Ascendancy points have
-a separate row. These counters use `countBudgets` and `effectiveBudgetCaps`.
-Turning the toggle off preserves set allocations and their budget counters.
+The toolbar shows each available set's active total and remaining points.
+It highlights the edited set. The breakdown lists shared passives, each
+set's specialization usage and a separate ascendancy row. These counters
+use `countBudgets` and `effectiveBudgetCaps`. Mastery selectors stay available
+while Manifold Master is allocated, even with branch editing turned off.
 
 ## Persistence
 
-`BuildSnapshot` stores `shared` / `set1` / `set2`, plus optional
+`BuildSnapshot` stores `shared`, `set1`, `set2`, optional `set3` and `masteries`, plus
 [attribute choices and a default](attribute-selection.md)
 ([`persistence.ts`](../src/state/persistence.ts),
 [`shareHash.ts`](../src/state/shareHash.ts)). Backward compatible: a
 pre-weapon-set build (single `allocated` list, or share hash with only `n=`)
-loads as shared-only. Share hash adds `w1=` / `w2=` for the set branches.
+loads as shared-only. The hash includes `w1=`, `w2=` and `w3=` for
+nonempty branches. Optional `wm=` stores three comma-separated mastery keys
+in set order. Empty slots keep their positions.
 Boot selects the installed URL version first, then the active saved build's
 installed version, then the default. The [local build library](build-library.md)
 stores independent named snapshots and an unnamed draft. Shared links open a
@@ -183,6 +188,17 @@ ascendancy connection is independent of the weapon-set branch.
 
 ## In-game Build Planner export
 
+For 1.0.0 variant skills the planner exports the positioned passive ID and
+recommends the option through `additional_text`. The embedded link restores
+the exact choice. [GGG's BuildPassive documentation](https://www.pathofexile.com/developer/docs/game#buildplanner)
+lists `weapon_set` indices 0–2 and has no separate variant field. Whether the
+client accepts an override ID directly is unverified.
+
+The file includes Main and Sets 1 and 2. Weapon Mastery nodes include
+`additional_text` naming their assigned set. Set 3 allocations are preserved
+in the embedded planner link only. The download dialog and file description
+flag this when the third branch has nodes.
+
 `src/state/gggBuild.ts` serializes a snapshot to GGG's experimental v1
 [`.build` format](https://www.pathofexile.com/developer/docs/game#buildplanner).
 Shared passives use string IDs; exclusive passives use `{ id, weapon_set: 1 | 2 }`.
@@ -191,7 +207,7 @@ retaining the same IDs and weapon-set assignments.
 IDs come from each node's `id` (the PassiveSkills table string), never its numeric
 tree key. Ascendancy passives remain shared, and implicit start nodes are omitted.
 Missing IDs, unavailable passives, and locked nodes fail export rather than losing
-allocations silently. Export includes both weapon sets even when their UI toggle is off.
+allocations silently. Turning off the UI toggle leaves the export unchanged.
 
 The mobile export dialog downloads the file and links to GGG's account upload
 page. It does not sign in or upload on the user's behalf.

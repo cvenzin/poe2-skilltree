@@ -12,7 +12,7 @@ export default function RemovalConfirmation() {
   useEffect(() => { if (pending && !inline) button.current?.focus(); }, [pending, inline]);
   if (!pending || inline) return null;
   const { proposal, data, source } = pending;
-  const groups = (['shared', 'set1', 'set2'] as const).flatMap((mode) => {
+  const groups = (['shared', 'set1', 'set2', 'set3'] as const).flatMap((mode) => {
     const count = proposal.removed.filter((key) => source[mode].has(key)).length;
     return count ? [`${modeName[mode]}: ${count}`] : [];
   });

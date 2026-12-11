@@ -74,8 +74,9 @@ export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: Tr
         </label>
         <section aria-label="Download your build">
           <h3>1. Save your build</h3>
-          <p>Download the file to Files or Downloads on your device. Shared passives and both weapon sets are included.</p>
-          <p>Chosen attribute bonuses appear as recommendations on nodes in-game. Unspecified nodes have no recommendation.</p>
+          <p>The file includes shared passives and weapon sets 1 and 2.</p>
+          {allocation.set3.size > 0 && <p role="note"><strong>Set 3 is only in the planner link.</strong> GGG’s documented file format covers two sets. The link inside the file keeps all three.</p>}
+          <p>Attribute bonuses, ascendancy choices and mastery assignments appear as recommendations on nodes in-game.</p>
           {count === 0 && <p>Allocate at least one passive to download a build.</p>}
           <button className="build-export__action build-export__primary" type="submit" disabled={!name.trim() || count === 0}>
             Download build

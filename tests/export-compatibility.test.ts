@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { RawTreeData } from '../src/data/types';
 import { normalizeTreeData, startNodeKeyForClass } from '../src/data/normalize';
 import { VERSIONS } from '../src/data/versions';
+import { classOverrides } from '../src/data/passiveDisplay';
 import { applyPathAllocation, bfsShortestPath, buildBlockedKeys, resolveCascade } from '../src/interaction/pathing';
 import { spritesForNode } from '../src/render/frameForNode';
 import { EMPTY_ALLOCATION, buildAllocation, pruneAllocation, removeKey } from '../src/state/allocation';
@@ -16,7 +17,7 @@ interface Atlas {
 
 describe.each(VERSIONS)('bundled export %s', (version) => {
   const folder = resolve('public', 'trees', version);
-  const data = normalizeTreeData(JSON.parse(readFileSync(resolve(folder, 'data.json'), 'utf8')) as RawTreeData);
+  const data = normalizeTreeData(JSON.parse(readFileSync(resolve(folder, 'data.json'), 'utf8')) as RawTreeData, version);
 
   it('has valid graph endpoints and starts for every playable class', () => {
     expect(data.playableClassIndices.length).toBeGreaterThan(0);
@@ -40,11 +41,20 @@ describe.each(VERSIONS)('bundled export %s', (version) => {
       expect(invalid, filename).toEqual([]);
       atlases.set(filename.slice(0, -5), atlas);
     }
+    const rendered = Object.entries(data.nodes);
     for (const index of data.playableClassIndices) {
-      expect(atlases.has(`background-${data.classes[index]!.name.toLowerCase()}`)).toBe(true);
+      const cls = data.classes[index]!;
+      const background = atlases.get(`background-${cls.name.toLowerCase()}`);
+      expect(background?.frames[`class${cls.name}:Class0`]).toBeDefined();
+      cls.ascendancies.forEach((asc, i) => {
+        if (data.playableAscendancyIds.has(asc.id)) {
+          expect(background?.frames[`class${cls.name}:Class${i + 1}`], asc.id).toBeDefined();
+        }
+      });
+      rendered.push(...Object.entries(classOverrides(data, cls.name)));
     }
     const missing: string[] = [];
-    for (const [key, node] of Object.entries(data.nodes)) {
+    for (const [key, node] of rendered) {
       if (node.ascendancyId && !data.playableAscendancyIds.has(node.ascendancyId)) continue;
       for (const state of ['idle', 'preview', 'allocated'] as const) {
         const sprites = spritesForNode(node, state);

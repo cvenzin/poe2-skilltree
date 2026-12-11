@@ -55,7 +55,7 @@ export interface UnlockConstraint {
 }
 
 // One entry in the top-level `nodes` map. The synthetic "root" node only has
-// `group/orbit/orbitIndex/out/in/edges` — every other field is optional from
+// `group/orbit/orbitIndex/out/in` and in older trees `edges`. Other fields are optional from
 // its perspective. We keep them all optional to avoid runtime narrowing pain.
 export interface TreeNode {
   id?: string | null;
@@ -78,7 +78,7 @@ export interface TreeNode {
   recipe?: string[];
   grantedPassivePoints?: number;
   weaponPassivePointsGranted?: number;
-  /** Multiple-choice hub: a stat-less ascendancy notable whose options are
+  /** Multiple-choice hub: an ascendancy notable whose options are
    *  mutually-exclusive. The hub itself doesn't cost a point; the chosen
    *  option does. 5 such hubs in 0.5.0 — Path Seeker, Projectile Proximity
    *  Specialisation, Lucid Dreaming, Brew Concoction, Implanted Gems. */
@@ -89,6 +89,13 @@ export interface TreeNode {
    *  tree regions; Brew Concoction's elemental options are dead-ends),
    *  so the flag is set explicitly in the data rather than inferred. */
   isMultipleChoiceOption?: boolean;
+  /** From 1.0.0, some choices reference skillOverrides instead of positioned nodes. */
+  isMultipleChoiceVariant?: boolean;
+  variantEffects?: { effect: number; stats: string[] }[];
+  /** Normalized, positionless option of a variant skill. */
+  variantParent?: string;
+  /** Overrides can pack their icon under a different kind from the base frame. */
+  overrideIconKind?: 'normal' | 'notable';
   group: number;
   orbit: number;
   orbitIndex: number;
@@ -96,7 +103,8 @@ export interface TreeNode {
   y?: number;
   in: string[];
   out: string[];
-  edges: number[];
+  edges?: number[];
+  connections?: Omit<Edge, 'from'>[];
   reminderText?: string[];
   flavourText?: string[];
   masteryEffects?: MasteryEffect[];
@@ -130,6 +138,9 @@ export interface Edge {
 
 export interface SkillOverride {
   id?: string;
+  isNotable?: boolean;
+  ascendancyId?: string;
+  grantedPassivePoints?: number;
   name: string;
   icon: string;
   stats: string[];
@@ -143,7 +154,7 @@ export interface RawTreeData {
   classes: ClassEntry[];
   groups: Record<string, Group>;
   nodes: Record<string, TreeNode>;
-  edges: RawEdge[];
+  edges?: RawEdge[];
   skillOverrides?: Record<string, SkillOverride>;
   jewelSlots: number[];
   min_x: number;
@@ -155,6 +166,7 @@ export interface RawTreeData {
 // Post-normalization. Same data + derived lookups, edges with string endpoints,
 // playable-classes filter, and a few O(1) helpers attached.
 export interface TreeData extends Omit<RawTreeData, 'edges'> {
+  version?: string;
   edges: Edge[];
   // Reverse lookups
   nodeBySkillId: Map<number, string>;          // skill (number) → node key

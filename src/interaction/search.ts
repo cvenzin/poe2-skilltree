@@ -1,6 +1,7 @@
 import type { TreeData } from '../data/types';
 import { stripStatsMarkup } from './statsMarkup';
 import { computeConstraintHiddenKeys } from '../data/normalize';
+import { classOverrides } from '../data/passiveDisplay';
 
 /**
  * Search index for a single loaded tree.
@@ -24,9 +25,11 @@ export interface SearchEntry {
   haystack: string;
 }
 
-export function buildSearchIndex(data: TreeData): SearchEntry[] {
+export function buildSearchIndex(data: TreeData, className: string | null = null): SearchEntry[] {
   const out: SearchEntry[] = [];
-  for (const [key, node] of Object.entries(data.nodes)) {
+  const overrides = classOverrides(data, className);
+  for (const [key, base] of Object.entries(data.nodes)) {
+    const node = overrides[key] ?? base;
     if (key === 'root') continue;
     if (node.isMastery) continue;
     if (node.x === undefined || node.y === undefined) continue;
@@ -34,22 +37,26 @@ export function buildSearchIndex(data: TreeData): SearchEntry[] {
 
     const name = node.name ?? '';
     const stats = (node.stats ?? []).map(stripStatsMarkup).join(' ');
-    const haystack = normalizeForSearch(`${name} ${stats}`);
+    const variants = node.variantEffects?.map(({ effect }) => {
+      const option = data.nodes[effect];
+      return [option?.name, ...(option?.stats ?? [])].join(' ');
+    }).join(' ') ?? '';
+    const haystack = normalizeForSearch(`${name} ${stats} ${stripStatsMarkup(variants)}`.trim());
     if (haystack.trim().length === 0) continue;
     out.push({ key, haystack });
   }
   return out;
 }
 
-const indices = new WeakMap<TreeData, SearchEntry[]>();
+const indices = new WeakMap<TreeData, { className: string | null; index: SearchEntry[] }>();
 
-export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>) {
-  let index = indices.get(data);
-  if (!index) {
-    index = buildSearchIndex(data);
-    indices.set(data, index);
+export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>, className: string | null = null) {
+  let cached = indices.get(data);
+  if (cached?.className !== className) {
+    cached = { className, index: buildSearchIndex(data, className) };
+    indices.set(data, cached);
   }
-  return filterConstraintHidden(findMatches(query, index), data, ascendancyId, allocated);
+  return filterConstraintHidden(findMatches(query, cached.index), data, ascendancyId, allocated);
 }
 
 /** Case- and accent-insensitive normalisation. NFD decomposes a base

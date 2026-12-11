@@ -57,14 +57,14 @@ export default function ResetButton() {
         onClick={onClick}
         style={buttonStyle}
         disabled={allocCount === 0}
-        title="Reset all allocations in Main and both weapon sets (R). Recover with Undo."
+        title="Reset all allocations in Main and all weapon sets (R). Recover with Undo."
         aria-label="Reset all allocations"
       >
         Reset
       </button>
       {open && (
         <div ref={popoverRef} className="reset-confirmation" style={popoverStyle} role="dialog" aria-label="Reset allocation" aria-modal="false">
-          <div style={{ marginBottom: 8 }}>Reset <strong>{allocCount}</strong> allocated nodes across Main and both weapon sets? Recover with Undo.</div>
+          <div style={{ marginBottom: 8 }}>Reset <strong>{allocCount}</strong> allocated nodes across Main and all weapon sets? Recover with Undo.</div>
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
             <button type="button" onClick={() => setOpen(false)} style={cancelStyle}>Cancel</button>
             <button type="button" onClick={onConfirm} style={confirmStyle} autoFocus>Confirm</button>

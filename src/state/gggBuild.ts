@@ -1,10 +1,13 @@
-import type { TreeData } from '../data/types';
+import type { TreeData, TreeNode } from '../data/types';
 import { allocationBudgetError } from './budgets';
 import type { BuildSnapshot } from './store';
-import { exclusiveAllocationError, shareAscendancyAllocation } from './buildRules';
-import { buildAllocation, pruneAllocation } from './allocation';
+import { exclusiveAllocationError, multipleChoiceAllocationError, shareAscendancyAllocation } from './buildRules';
+import { selectedVariant } from '../data/passiveDisplay';
+import { stripStatsMarkup } from '../interaction/statsMarkup';
+import { hasThirdSet } from './weaponMasteries';
+import { buildAllocation, pruneAllocation, type Allocation } from './allocation';
 import { encodeShareHash } from './shareHash';
-import { attributeNode, attributeRecommendation, reconcileAttributeChoices } from './attributes';
+import { type AttributeChoice, attributeNode, attributeRecommendation, reconcileAttributeChoices } from './attributes';
 
 /** GGG Build Planner v1 (experimental), passive-tree subset.
  * https://www.pathofexile.com/developer/docs/game#buildplanner
@@ -24,6 +27,22 @@ export function gggBuildFilename(name: string, version: string): string {
   return `${slug || 'poe2-build'}-${patch}.build`;
 }
 
+// GGG documents recommendations on the positioned passive. The embedded
+// link carries the exact variant and mastery slot, including Set 3.
+function recommendation(
+  key: string, node: TreeNode, data: TreeData, allocation: Allocation, choice?: AttributeChoice,
+): string | undefined {
+  const variant = selectedVariant(node, allocation.shared, data);
+  if (variant) {
+    const label = variant.name === node.name
+      ? stripStatsMarkup(variant.stats?.[0] ?? '').replace(/^Grants Skill: /, '') : variant.name;
+    return `Choose ${label}`;
+  }
+  const slot = Object.entries(allocation.masteries ?? {}).find(([, skill]) => skill === key)?.[0];
+  if (slot) return `Weapon Mastery for Set ${slot.slice(-1)}`;
+  if (choice) return `${attributeRecommendation(attributeNode(node, choice, data))} is recommended`;
+}
+
 export function createGggBuild(
   snapshot: BuildSnapshot,
   data: TreeData,
@@ -39,11 +58,17 @@ export function createGggBuild(
     throw new Error('Select an ascendancy that belongs to your class before exporting.');
   }
 
-  const allocation = shareAscendancyAllocation(buildAllocation(snapshot.shared, snapshot.set1, snapshot.set2), data);
+  const allocation = shareAscendancyAllocation(buildAllocation(
+    snapshot.shared, snapshot.set1, snapshot.set2, snapshot.set3, snapshot.masteries,
+  ), data);
+  if (allocation.set3.size && !hasThirdSet(data, allocation.shared)) {
+    throw new Error('Set 3 requires Manifold Master.');
+  }
   if (pruneAllocation(allocation, snapshot.ascendancyId, data) !== allocation) {
     throw new Error('Some allocated passives are locked. Update your tree before exporting.');
   }
-  const invalid = exclusiveAllocationError(allocation, data) ?? allocationBudgetError(allocation, snapshot.ascendancyId, data)?.message;
+  const invalid = exclusiveAllocationError(allocation, data) ?? multipleChoiceAllocationError(allocation, data) ??
+    allocationBudgetError(allocation, snapshot.ascendancyId, data)?.message;
   if (invalid) throw new Error(invalid);
   const passives: GggBuild['passives'] = [];
   const choices = reconcileAttributeChoices(snapshot.attributeChoices ?? {}, allocation, data, snapshot.ascendancyId);
@@ -52,14 +77,13 @@ export function createGggBuild(
       const node = data.nodes[key];
       if (!node) throw new Error('Some allocated passives are unavailable in this tree version.');
       // Starts are implicit; masteries are unused PoE 1 data, not PoE 2 passives.
-      if (key === 'root' || node.classStartIndex || node.isAscendancyStart || node.isMastery) continue;
+      if (key === 'root' || node.classStartIndex || node.isAscendancyStart || node.isMastery || node.variantParent) continue;
       if (!node.id) throw new Error('Some allocated passives cannot be exported for this tree version.');
       if (node.ascendancyId && node.ascendancyId !== snapshot.ascendancyId) {
         throw new Error('Some passives belong to another ascendancy. Update your tree before exporting.');
       }
       // Ascendancy passives are always shared, including legacy snapshots.
-      const choice = choices[key];
-      const additionalText = choice ? `${attributeRecommendation(attributeNode(node, choice, data))} is recommended` : null;
+      const additionalText = recommendation(key, node, data, allocation, choices[key]);
       const set = weaponSet === 0 || node.ascendancyId ? null : weaponSet;
       passives.push(additionalText || set ? {
         id: node.id, ...(set ? { weapon_set: set } : {}), ...(additionalText ? { additional_text: additionalText } : {}),
@@ -72,11 +96,13 @@ export function createGggBuild(
   url.hash = encodeShareHash({
     version: snapshot.version, className: snapshot.className, ascendancyId: snapshot.ascendancyId,
     sharedKeys: [...allocation.shared], set1Keys: [...allocation.set1], set2Keys: [...allocation.set2],
+    set3Keys: [...allocation.set3], masteries: allocation.masteries,
     attributeChoices: choices, defaultAttribute: snapshot.defaultAttribute,
   });
   return {
     name: name.trim(),
-    description: `${snapshot.className} passive tree planned for Path of Exile 2 ${snapshot.version}.`,
+    description: `${snapshot.className} passive tree planned for Path of Exile 2 ${snapshot.version}.` +
+      (allocation.set3.size ? ' See the planner link for Set 3 allocations.' : ''),
     link: url.href,
     ...(snapshot.ascendancyId ? { ascendancy: snapshot.ascendancyId } : {}),
     passives,

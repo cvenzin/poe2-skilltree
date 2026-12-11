@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { TreeData } from '../../data/types';
 import type { PathingContext } from '../../interaction/pathingContext';
 import type { MountContext } from './types';
-import { MEDIUM_RADIUS } from '../../interaction/pathing';
+import { passiveRadii } from '../../interaction/pathing';
 import { ringRadiusForWrap, destroyChildren } from './nodes';
 import { isUnlockConstraintSatisfied } from '../../data/normalize';
 
@@ -10,12 +10,6 @@ import { isUnlockConstraintSatisfied } from '../../data/normalize';
  *  The export doesn't identify the equipped jewel, so show all three tiers.
  *  Each tier gets its own colour so the player can read which radius covers
  *  which nearby nodes. */
-const JEWEL_RADIUS_SMALL = 1200;
-
-const JEWEL_RADIUS_MEDIUM = MEDIUM_RADIUS;
-
-const JEWEL_RADIUS_LARGE = 1560;
-
 const JEWEL_RING_SMALL_COLOR = 0x80ffc0;
 
 const JEWEL_RING_MEDIUM_COLOR = 0xa0e0ff;
@@ -70,6 +64,7 @@ export function applyJewelOverlay(
   if (!node || node.isBlighted) return;
   const wrap = wraps.get(hovered.nodeKey);
   if (!wrap) return;
+  const radii = passiveRadii(data);
 
   // Keystone hover, Entwined Realities allocated → visualise the Medium Radius
   // that defines which non-keystone passives become free-allocatable. Drawn in
@@ -78,7 +73,7 @@ export function applyJewelOverlay(
   if (node.isKeystone && pathing?.entwinedActive) {
     const pos = worldContainer.toLocal(wrap.getGlobalPosition());
     const ring = new Graphics()
-      .circle(pos.x, pos.y, MEDIUM_RADIUS)
+      .circle(pos.x, pos.y, radii.medium)
       .stroke({ color: UNLOCK_RING_COLOR, width: 4, alpha: 0.55 });
     ring.eventMode = 'none';
     layer.addChild(ring);
@@ -91,9 +86,9 @@ export function applyJewelOverlay(
 
   // Draw Large first so the inner rings paint on top — useful when one
   // tier's stroke happens to overlap a notable/keystone the player is reading.
-  addRadiusRing(layer, pos, JEWEL_RADIUS_LARGE, JEWEL_RING_LARGE_COLOR);
-  addRadiusRing(layer, pos, JEWEL_RADIUS_MEDIUM, JEWEL_RING_MEDIUM_COLOR);
-  addRadiusRing(layer, pos, JEWEL_RADIUS_SMALL, JEWEL_RING_SMALL_COLOR);
+  addRadiusRing(layer, pos, radii.large, JEWEL_RING_LARGE_COLOR);
+  addRadiusRing(layer, pos, radii.medium, JEWEL_RING_MEDIUM_COLOR);
+  addRadiusRing(layer, pos, radii.small, JEWEL_RING_SMALL_COLOR);
 
   if (!node.keystonesInRadius) return;
   for (const skillId of node.keystonesInRadius) {
@@ -140,7 +135,7 @@ export function applyUnlockHighlight(
     ringKeys.add(key);
     for (const skillId of constraint.nodes) {
       const gateKey = data.nodeBySkillId.get(skillId);
-      if (gateKey) ringKeys.add(gateKey);
+      if (gateKey) ringKeys.add(data.nodes[gateKey]?.variantParent ?? gateKey);
     }
   }
   if (ringKeys.size === 0) return;

@@ -10,9 +10,9 @@ export const WEAPON_SET_CAP = 24;
 
 /** Budget counts derived from an {@link Allocation}.
  *
- *  Shared allocations are active in *both* weapon sets, so each set's active
+ *  Shared allocations are active in all weapon sets, so each set's active
  *  total is `shared + setN` and is validated against the passive-point budget
- *  (base `PASSIVE_CAP` plus bonuses) independently — the two sets can have different active totals
+ *  (base `PASSIVE_CAP` plus bonuses) independently — sets can have different active totals
  *  and different unspent remainders. The set-specific counts additionally have
  *  their own weapon-set specialization cap (base `WEAPON_SET_CAP` plus bonuses).
  *
@@ -20,16 +20,18 @@ export const WEAPON_SET_CAP = 24;
  *  bucket (they should always be `shared`, but the count is defensive).
  *  Ascendancy starts, multiple-choice hubs and isFree skills are never counted. */
 export interface BudgetCounts {
-  /** Main-tree (shared) passive nodes — active in both weapon sets. */
+  /** Main-tree (shared) passive nodes — active in all weapon sets. */
   shared: number;
   /** Weapon Set 1-only nodes (weapon-set 1 specialization used). */
   set1: number;
   /** Weapon Set 2-only nodes (weapon-set 2 specialization used). */
   set2: number;
+  set3: number;
   /** Passive points active in Weapon Set 1 (`shared + set1`). */
   activeIn1: number;
   /** Passive points active in Weapon Set 2 (`shared + set2`). */
   activeIn2: number;
+  activeIn3: number;
   /** Ascendancy nodes matching the selected ascendancy. */
   ascendancy: number;
 }
@@ -42,6 +44,7 @@ export function countBudgets(
   let shared = 0;
   let set1 = 0;
   let set2 = 0;
+  let set3 = 0;
   let ascendancy = 0;
 
   const classify = (key: string, bucket: AllocationMode): void => {
@@ -62,14 +65,16 @@ export function countBudgets(
     }
     if (bucket === 'shared') shared++;
     else if (bucket === 'set1') set1++;
-    else set2++;
+    else if (bucket === 'set2') set2++;
+    else set3++;
   };
 
   for (const key of allocation.shared) classify(key, 'shared');
   for (const key of allocation.set1) classify(key, 'set1');
   for (const key of allocation.set2) classify(key, 'set2');
+  for (const key of allocation.set3) classify(key, 'set3');
 
-  return { shared, set1, set2, activeIn1: shared + set1, activeIn2: shared + set2, ascendancy };
+  return { shared, set1, set2, set3, activeIn1: shared + set1, activeIn2: shared + set2, activeIn3: shared + set3, ascendancy };
 }
 
 export function effectiveBudgetCaps(allocation: Allocation, ascendancyId: string | null, data: TreeData) {
@@ -81,11 +86,11 @@ export function allocationBudgetError(allocation: Allocation, ascendancyId: stri
   const counts = countBudgets(allocation, ascendancyId, data);
   const caps = effectiveBudgetCaps(allocation, ascendancyId, data);
   if (counts.ascendancy > ASCENDANCY_CAP) return { tick: 'ascendancyRejectionTick', message: 'Ascendancy point limit exceeded (8).' } as const;
-  for (const set of [1, 2] as const) {
-    if (counts[set === 1 ? 'activeIn1' : 'activeIn2'] > caps.passive)
+  for (const set of [1, 2, 3] as const) {
+    if (counts[`activeIn${set}`] > caps.passive)
       return { tick: 'passiveRejectionTick', message: 'Weapon Set ' + set + ' would exceed the passive point limit (' + caps.passive + '). Refund passive points first.' } as const;
-    if (counts[set === 1 ? 'set1' : 'set2'] > caps.weaponSet)
-      return { tick: set === 1 ? 'weaponSet1RejectionTick' : 'weaponSet2RejectionTick', message: 'Weapon Set ' + set + ' would exceed the weapon set point limit (' + caps.weaponSet + '). Refund weapon set points first.' } as const;
+    if (counts[`set${set}`] > caps.weaponSet)
+      return { tick: `weaponSet${set}RejectionTick`, message: 'Weapon Set ' + set + ' would exceed the weapon set point limit (' + caps.weaponSet + '). Refund weapon set points first.' } as const;
   }
   return null;
 }

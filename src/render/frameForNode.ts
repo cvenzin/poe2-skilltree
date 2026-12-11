@@ -107,7 +107,7 @@ function jewelSocketFrame(state: NodeState): string {
 
 function pickIcon(node: TreeNode, state: NodeState): NodeSprites['icon'] {
   if (!node.icon) return null;
-  const kind = pickIconKind(node);
+  const kind = node.overrideIconKind ?? pickIconKind(node);
   if (state === 'idle') {
     return { atlas: 'skills-disabled', key: `${kind}Inactive:${node.icon}` };
   }

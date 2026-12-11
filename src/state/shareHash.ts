@@ -1,3 +1,5 @@
+import { WEAPON_MODES, type WeaponMasteries } from './allocation';
+import { parseMasteries } from './weaponMasteries';
 import type { TreeData } from '../data/types';
 import type { BuildSnapshot } from './store';
 import { reconcileSnapshot } from './persistence';
@@ -7,7 +9,7 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
 /**
  * URL share-hash format:
  *
- *   #v=<version>&c=<className>&a=<ascendancyId>&n=<…>&w1=<…>&w2=<…>&ws=<1|2>
+ *   #v=<version>&c=<className>&a=<ascendancyId>&n=<…>&w1=<…>&w2=<…>&w3=<…>
  *
  *   v   version string (e.g. "0.5.0")
  *   c   class name (e.g. "Witch"). Position-independent (survives export
@@ -19,7 +21,8 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
  *       LEB128 varints, base64url
  *   w1  Weapon Set 1-only allocations (same encoding), omitted when empty
  *   w2  Weapon Set 2-only allocations (same encoding), omitted when empty
- *   ws  active weapon set (1 or 2), omitted when 1
+ *   w3  optional third branch for Manifold Master
+ *   wm  comma-separated mastery keys in set order, with empty slots preserved
  *   at_<choice>  node keys for each chosen attribute bonus (same encoding)
  *   ad  default bonus for future attribute allocations, omitted when unspecified
  *
@@ -31,7 +34,7 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
  * stable identifiers (the store keys off them), so they don't shift when the
  * export reorders or renames display labels. Legacy `p=` / `ap=` cap params
  * from earlier builds are ignored — caps derive from game rules and allocated
- * ascendancy bonuses. Masteries (`m`) are out of scope — PoE 2 has none.
+ * ascendancy bonuses. Legacy PoE 1 mastery data (`m`) is unrelated to `wm`.
  */
 
 export interface ShareHashRaw {
@@ -41,6 +44,8 @@ export interface ShareHashRaw {
   sharedKeys: string[];
   set1Keys: string[];
   set2Keys: string[];
+  set3Keys?: string[];
+  masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
   defaultAttribute?: AttributeChoice;
 }
@@ -54,6 +59,8 @@ export function encodeShareHash(s: Readonly<ShareHashRaw>): string {
   if (s.sharedKeys.length > 0) parts.push(`n=${encodeNodeKeys(s.sharedKeys)}`);
   if (s.set1Keys.length > 0) parts.push(`w1=${encodeNodeKeys(s.set1Keys)}`);
   if (s.set2Keys.length > 0) parts.push(`w2=${encodeNodeKeys(s.set2Keys)}`);
+  if (s.set3Keys?.length) parts.push(`w3=${encodeNodeKeys(s.set3Keys)}`);
+  if (s.masteries) parts.push(`wm=${WEAPON_MODES.map((mode) => s.masteries?.[mode] ?? '').join(',')}`);
   for (const choice of ATTRIBUTE_CHOICES) {
     const keys = Object.entries(s.attributeChoices ?? {}).filter(([, value]) => value === choice).map(([key]) => key);
     if (keys.length) parts.push(`at_${choice}=${encodeNodeKeys(keys)}`);
@@ -75,6 +82,8 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
   const choices = Object.fromEntries(ATTRIBUTE_CHOICES.flatMap((choice) =>
     decodeNodeKeys(params.get(`at_${choice}`) ?? '').map((key) => [key, choice])));
   const defaultAttribute = params.get('ad');
+  const slots = params.get('wm')?.split(',');
+  const masteries = slots && parseMasteries(Object.fromEntries(WEAPON_MODES.map((mode, i) => [mode, slots[i]])));
   return {
     version,
     className,
@@ -82,6 +91,8 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
     sharedKeys: decodeNodeKeys(params.get('n') ?? ''),
     set1Keys: decodeNodeKeys(params.get('w1') ?? ''),
     set2Keys: decodeNodeKeys(params.get('w2') ?? ''),
+    ...(params.has('w3') && { set3Keys: decodeNodeKeys(params.get('w3') ?? '') }),
+    ...(masteries && { masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
     ...(isAttributeChoice(defaultAttribute) ? { defaultAttribute } : {}),
   };
@@ -98,7 +109,7 @@ export function reconcileShareHash(
 ): Omit<BuildSnapshot, 'version'> | null {
   return reconcileSnapshot({
     version: raw.version, className: raw.className, ascendancyId: raw.ascendancyId,
-    shared: raw.sharedKeys, set1: raw.set1Keys, set2: raw.set2Keys,
+    shared: raw.sharedKeys, set1: raw.set1Keys, set2: raw.set2Keys, set3: raw.set3Keys, masteries: raw.masteries,
     attributeChoices: raw.attributeChoices, defaultAttribute: raw.defaultAttribute,
   }, data);
 }

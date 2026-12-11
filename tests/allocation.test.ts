@@ -8,7 +8,7 @@ import { makeTree } from './fixtures/tree';
 describe('allocation buckets', () => {
   it('deduplicates imported nodes with shared > set1 > set2 precedence', () => {
     expect(buildAllocation(['2', '2'], ['2', '3'], ['2', '3', '4'])).toEqual({
-      shared: new Set(['2']), set1: new Set(['3']), set2: new Set(['4']),
+      shared: new Set(['2']), set1: new Set(['3']), set2: new Set(['4']), set3: new Set(),
     });
   });
 

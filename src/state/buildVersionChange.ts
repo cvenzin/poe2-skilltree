@@ -75,8 +75,8 @@ export async function changeBuildVersion(targetVersion: string, {
     return;
   }
 
-  const kept = new Set([...snapshot.shared, ...snapshot.set1, ...snapshot.set2]);
-  const droppedKeys = [...before.shared, ...before.set1, ...before.set2].filter((key) => !kept.has(key));
+  const kept = new Set([...snapshot.shared, ...snapshot.set1, ...snapshot.set2, ...(snapshot.set3 ?? [])]);
+  const droppedKeys = [...before.shared, ...before.set1, ...before.set2, ...(before.set3 ?? [])].filter((key) => !kept.has(key));
   const droppedAttributeChoices = Object.entries(before.attributeChoices ?? {})
     .filter(([key, choice]) => snapshot.attributeChoices?.[key] !== choice).length;
   const ascendancyCleared = before.ascendancyId !== snapshot.ascendancyId;

@@ -1,13 +1,30 @@
 # Passive effects on tree planning
 
 The bundled GGG exports remain unchanged. Allocation rules and derived tooltip
-values use these adapters for 0.5.0 through 0.5.5.
+values use these adapters for the bundled 0.5.x and 1.0.0 trees.
+
+## Variant skills and starting regions in 1.0.0
+
+For each `isMultipleChoiceVariant` skill, the normalizer resolves
+`variantEffects` against `skillOverrides`. Each effect becomes a positionless
+option with its upstream skill key. The existing multiple-choice rules charge
+one point for the chosen option and keep the parent free. Path Seeker restores
+the two alternate starts and their four-point bonuses. Lessons in War uses
+the chosen effect as the gate for four warband skills. Four overlapping blank
+slots are excluded from search, rendering and allocation.
+
+The current class's `overridePairs` control starting-region icons, names and
+stats while allocation uses the original graph keys. Two Druid pairs refer
+to absent base nodes (19680 and 55194) and are skipped.
 
 ## Free ascendancy skills and unlocks
 
 `TreeNode.isFree` makes a skill cost zero points while retaining its normal
 connectivity and prerequisite checks. This applies to Sanguimancy, Smith's
-Masterwork and Sacred Unity. The same budget counter validates edits, imports
+Masterwork, Sacred Unity and the seven Weapon Mastery options attached to
+Manifold Master. The planner allows one mastery per set, with up to three
+distinct choices. See [weapon sets](weapon-set-support.md#master-at-arms-in-100).
+The same budget counter validates edits, imports
 and in-game exports, allowing eight paid ascendancy points alongside a free skill.
 
 Sacred Unity requires Vivid Stampede, Wild Protector and Primal Bounty. Locked
@@ -16,10 +33,20 @@ main-tree nodes. Overlay registrations are removed when switching ascendancy.
 
 ## Entwined Realities and radius previews
 
-PoE 2 radius sizes are Small 1000, Medium 1150 and Large 1300, multiplied by
-the passive-tree distance multiplier of 1.2. The corresponding rendered world
-radii are **1200, 1380 and 1560**. Allocation, cascade retention and the Oracle
-keystone hover ring all use the same Medium radius of 1380.
+Allocation, cascade retention and the Oracle keystone hover ring use the same
+Medium radius. The jewel preview shows all three sizes in world units.
+
+| Tree | Small | Medium | Large |
+| --- | ---: | ---: | ---: |
+| 0.5.x | 1200 | 1380 | 1560 |
+| 1.0.0 | 840 | 966 | 1092 |
+
+[GGG's 1.0.0 patch notes](https://pathofexile2.com/community/post/683)
+reduce jewel radii by 30%. Applying the same Medium change to Entwined
+Realities is supported by the export's `keystonesInRadius` distances. The
+farthest listed pair is 964.66 units apart. The nearest ungated ordinary
+passive without a listed keystone is 966.48 units from its closest keystone.
+The Oracle boundary has not been measured in the game client.
 
 Sources checked on 2026-10-31:
 
@@ -37,7 +64,7 @@ Only keystones connected to the class tree grant radius access. Disconnected
 radius allocations survive individually and cannot act as starting points for
 paths beyond the radius or sustain their own keystone.
 
-Removing an anchor or Entwined Realities revalidates shared and both weapon-set
+Removing an anchor or Entwined Realities revalidates shared and all weapon-set
 branches. Ordinary paths can preserve nodes that have an independent connection.
 
 ## Derived tooltip values
@@ -49,7 +76,9 @@ upstream data, allocation, IDs or build serialization.
   1.5. Attribute travel nodes, ascendancy skills, notables and keystones are
   excluded. Integer magnitudes truncate; life regeneration percentages retain
   two decimals. Damage ranges scale both endpoints; condition distances and
-  additional-projectile counts are unchanged. The adapter handles the stat
+  additional-projectile counts are unchanged. Sword Range in 1.0.0 retains
+  one decimal place, matching the exported precision. Its in-game rounding
+  under Hulking Form is unverified. The adapter handles the stat
   forms present in the bundled exports and needs review when new forms arrive.
 - Allocated Smith's Masterwork shows its current +200 Armour bonus per
   allocated adjacent notable, alongside the original rule text.

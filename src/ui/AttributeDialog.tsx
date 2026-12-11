@@ -3,7 +3,7 @@ import type { TreeData } from '../data/types';
 import { useStore, type AttributeEditor } from '../state/store';
 import { allAllocated, bucketOf } from '../state/allocation';
 import { attributeOptions, attributeRecommendation, type AttributeChoice } from '../state/attributes';
-import { pathCost } from '../interaction/nodeActions';
+import { modeName, pathCost } from '../interaction/nodeActions';
 import AttributeRemoval from './AttributeRemoval';
 
 export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeData; editor: AttributeEditor }>) {
@@ -22,7 +22,8 @@ export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeD
   const pending = editor.kind === 'default' ? editor.pending : undefined;
   const pendingCount = pending ? [...allAllocated(pending)].filter((key) =>
     data.nodes[key]?.isGenericAttribute && bucketOf(allocation, key) === null).length : 0;
-  const editable = nodeKey === null || bucketOf(allocation, nodeKey) === mode;
+  const owner = nodeKey ? bucketOf(allocation, nodeKey) : null;
+  const editable = nodeKey === null || owner === mode;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -71,7 +72,7 @@ export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeD
       {pending && <p>Path cost: {pathCost(allocation, pending, data, ascendancyId)}</p>}
       {nodeKey && <p className="attribute-dialog__status">{selected
         ? `Selected: ${options.find((option) => option.choice === selected)?.override.name ?? 'Unspecified'}` : 'Selected: Unspecified'}
-        {bucketOf(allocation, nodeKey) === 'shared' ? ' · Shared' : mode === 'set1' ? ' · Weapon Set 1' : ' · Weapon Set 2'}</p>}
+        {owner && owner !== 'shared' ? ` · Weapon ${modeName[owner]}` : ' · Shared'}</p>}
       <div className="attribute-dialog__options" aria-label="Node bonus">
         {options.map(({ choice, override }) => (
           <button key={choice} type="button" className={`attribute-dialog__option attribute-dialog__option--${choice}`}

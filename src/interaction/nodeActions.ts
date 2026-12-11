@@ -6,7 +6,7 @@ import { multipleChoiceAllocationError, revalidateAllocation } from '../state/bu
 import { buildPathingContext, type PathingContext } from './pathingContext';
 import { allocationPath } from './allocationPath';
 
-export const modeName = { shared: 'Main', set1: 'Set 1', set2: 'Set 2' };
+export const modeName = { shared: 'Main', set1: 'Set 1', set2: 'Set 2', set3: 'Set 3' };
 export interface EditProposal {
   next: Allocation;
   added: readonly string[];
@@ -28,7 +28,7 @@ export function proposeNodeEdit(key: string, data: TreeData, state: ProposalStat
   if (node.isBlighted) return 'Instilling only. Cannot be allocated with passive points.';
   if (node.classStartIndex?.length) return 'Class starts are implicit. Use Reset in the build controls to clear the build.';
   if (node.isAscendancyStart) return 'Ascendancy starts are included automatically.';
-  if (node.isMultipleChoice) return 'Select an option connected to this skill.';
+  if (node.isMultipleChoice && !node.isMultipleChoiceVariant) return 'Select an option connected to this skill.';
   if (node.isMastery || key === 'root') return 'This node cannot be allocated.';
   const bucket = bucketOf(state.allocation, key);
   if (bucket && bucket !== state.allocationMode) return `Switch Editing to ${modeName[bucket]} to edit this node.`;
@@ -56,7 +56,7 @@ export function proposeNodeEdit(key: string, data: TreeData, state: ProposalStat
 
 export function editSummary(before: Allocation, next: Allocation, data: TreeData, ascendancyId: string | null): string {
   const a = countBudgets(before, ascendancyId, data), b = countBudgets(next, ascendancyId, data);
-  const parts = (['shared', 'set1', 'set2', 'ascendancy'] as const).flatMap((key) => {
+  const parts = (['shared', 'set1', 'set2', 'set3', 'ascendancy'] as const).flatMap((key) => {
     const delta = b[key] - a[key];
     if (!delta) return [];
     const label = key === 'ascendancy' ? 'ascendancy' : key === 'shared' ? 'Main passive' : `${modeName[key]} passive / specialization`;
@@ -68,11 +68,11 @@ export function editSummary(before: Allocation, next: Allocation, data: TreeData
 /** A single cost line for informational tooltips; no node or refund counters. */
 export function pathCost(before: Allocation, next: Allocation, data: TreeData, ascendancyId: string | null): string {
   const a = countBudgets(before, ascendancyId, data), b = countBudgets(next, ascendancyId, data);
-  const parts = (['shared', 'set1', 'set2', 'ascendancy'] as const).flatMap((key) => {
+  const parts = (['shared', 'set1', 'set2', 'set3', 'ascendancy'] as const).flatMap((key) => {
     const points = b[key] - a[key];
     if (points <= 0) return [];
     const label = key === 'ascendancy' ? 'ascendancy' : 'passive';
-    const set = key === 'set1' || key === 'set2' ? ` (${modeName[key]})` : '';
+    const set = key === 'set1' || key === 'set2' || key === 'set3' ? ` (${modeName[key]})` : '';
     return [`${points} ${label} ${points === 1 ? 'point' : 'points'}${set}`];
   });
   return parts.join(' · ') || 'Free';
@@ -81,7 +81,7 @@ export function pathCost(before: Allocation, next: Allocation, data: TreeData, a
 /** Compact point impact shared by inline and standalone removal reviews. */
 export function removalImpact(before: Allocation, next: Allocation, data: TreeData, ascendancyId: string | null): string {
   const a = countBudgets(before, ascendancyId, data), b = countBudgets(next, ascendancyId, data);
-  return (['shared', 'set1', 'set2', 'ascendancy'] as const).flatMap((key) => {
+  return (['shared', 'set1', 'set2', 'set3', 'ascendancy'] as const).flatMap((key) => {
     const refund = a[key] - b[key];
     if (!refund) return [];
     const label = key === 'shared' ? 'passive' : key === 'ascendancy' ? 'ascendancy' : modeName[key];

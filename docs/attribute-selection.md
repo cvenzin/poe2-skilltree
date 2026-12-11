@@ -32,9 +32,9 @@ inspection retain their gesture suppression.
 
 Older builds remain **Unspecified**. **Unspecified allocated nodes** displays
 their count below the default; selecting it opens the picker, which offers
-**Apply default to unspecified nodes**, including both weapon sets. This is one
+**Apply default to unspecified nodes**, including all weapon sets. This is one
 undoable edit and preserves all existing choices. Each shared node has one choice
-active in both sets; each exclusive node's choice belongs to that branch.
+active in every set. Each exclusive node's choice belongs to that branch.
 This count describes existing nodes awaiting a bonus choice, not unspent points;
 it does not block sharing or export.
 
@@ -64,8 +64,9 @@ choices rather than interpreting a node's table ID as an attribute selection.
 ## Export
 
 GGG's [Build Planner v1 format](https://www.pathofexile.com/developer/docs/game#buildplanner)
-supports recommendations through `additional_text`. A chosen attribute exports
+supports recommendations through `additional_text`. A chosen attribute in Main, Set 1 or Set 2 exports
 as an object retaining its original node ID and weapon-set assignment, with text
 such as `+5 to Intelligence is recommended`. Unspecified nodes carry no
-recommendation. The exported link also preserves the choices and default.
+recommendation. The exported link preserves all choices and the default,
+including bonuses on Manifold Master's third branch.
 Players still select the recommended bonus when allocating points in-game.

@@ -1,3 +1,4 @@
+import { parseMasteries } from './weaponMasteries';
 import type { BuildSnapshot } from './store';
 import { isAttributeChoice, parseAttributeChoices } from './attributes';
 
@@ -30,6 +31,8 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
     ascendancyId: typeof parsed.ascendancyId === 'string' ? parsed.ascendancyId : null,
     shared: strings(Array.isArray(parsed.shared) ? parsed.shared : parsed.allocated),
     set1: strings(parsed.set1), set2: strings(parsed.set2),
+    ...(Array.isArray(parsed.set3) && { set3: strings(parsed.set3) }),
+    ...(parsed.masteries ? { masteries: parseMasteries(parsed.masteries) } : {}),
     ...(parsed.attributeChoices ? { attributeChoices: parseAttributeChoices(parsed.attributeChoices) } : {}),
     ...(isAttributeChoice(parsed.defaultAttribute) ? { defaultAttribute: parsed.defaultAttribute } : {}),
   };

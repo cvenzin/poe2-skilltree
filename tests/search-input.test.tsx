@@ -169,7 +169,7 @@ it('keeps the draft through no-op context selections and ordinary allocation cha
   type('life');
   useStore.getState().setClass('Witch');
   useStore.getState().setAscendancy(null);
-  useStore.getState().commitAllocation({ shared: new Set(['2']), set1: new Set(), set2: new Set() });
+  useStore.getState().commitAllocation({ shared: new Set(['2']), set1: new Set(), set2: new Set(), set3: new Set() });
   render(); vi.advanceTimersByTime(200);
   expect(useStore.getState().searchQuery).toBe('life');
   expect(useStore.getState().searchMatches).toEqual(['2', '3']);

@@ -12,7 +12,7 @@ export interface WorldSize {
 }
 
 /** Repaints an edge group, colouring each edge by the bucket of its endpoints
- *  (shared/gold, set1/green, set2/red, plus idle/preview). Bound to a specific
+ *  (shared/gold, set1/green, set2/red, set3/violet, plus idle/preview). Bound to a specific
  *  group's container at creation time; call it whenever `allocation` /
  *  `previewPath` changes. */
 export type EdgeRedraw = (allocation: Allocation, previewPath: readonly string[] | null) => void;

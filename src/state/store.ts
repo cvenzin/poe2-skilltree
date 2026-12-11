@@ -9,11 +9,13 @@ import { allocationBudgetError } from './budgets';
 import { allAllocated, isAllocated, buildAllocation } from './allocation';
 import { createAttributeState, type AttributeState } from './attributeState';
 export type { AttributeEditor } from './attributeState';
+import { hasThirdSet } from './weaponMasteries';
 import { pushHistory, type BuildEdit } from './buildHistory';
 import { createNodeActionState, type NodeActionState } from './nodeActionState';
 import {
   type Allocation,
   type AllocationMode,
+  type WeaponMasteries,
   EMPTY_ALLOCATION,
   isEmptyAllocation,
 } from './allocation';
@@ -46,12 +48,14 @@ export interface BuildSnapshot {
   version: string;
   className: string;
   ascendancyId: string | null;
-  /** Main-tree (shared) allocations — active in both weapon sets. */
+  /** Main-tree (shared) allocations — active in all weapon sets. */
   shared: string[];
   /** Weapon Set 1 branch allocations. */
   set1: string[];
   /** Weapon Set 2 branch allocations. */
   set2: string[];
+  set3?: string[];
+  masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
   defaultAttribute?: AttributeChoice;
 }
@@ -72,8 +76,8 @@ export interface AppState extends AttributeState, NodeActionState {
   /** Transient validation message shown when an action is blocked (cap
    *  reached). Null when nothing to show; the toast auto-dismisses. */
   validationMessage: string | null;
-  /** Allocation buckets: main tree (`shared`) + the two weapon-set branches
-   *  (`set1` / `set2`). Class and ascendancy starts are implicit — never stored
+  /** Allocation buckets: Main and the available weapon-set branches.
+   *  Class and ascendancy starts are implicit — never stored
    *  here, but always part of the allocation frontier (see pathing.ts). */
   allocation: Allocation;
   /** Which tree the user is currently editing — clicks add/remove nodes in this
@@ -101,6 +105,7 @@ export interface AppState extends AttributeState, NodeActionState {
   ascendancyRejectionTick: number;
   weaponSet1RejectionTick: number;
   weaponSet2RejectionTick: number;
+  weaponSet3RejectionTick: number;
 
   /** Popover visibility for the reset-confirm prompt. In the store (not local
    *  to ResetButton) so the `R` hotkey can open it and a second `R` can confirm. */
@@ -142,7 +147,7 @@ export interface AppState extends AttributeState, NodeActionState {
   setPreviewPath: (path: readonly string[] | null) => void;
   setValidationMessage: (msg: string | null) => void;
 
-  /** Set which tree the user is editing (Main / Set 1 / Set 2). */
+  /** Set which tree the user is editing (Main or an unlocked weapon set). */
   setAllocationMode: (mode: AllocationMode) => void;
   /** Toggle the weapon-set UI. Turning it off snaps editing back to the main
    *  tree. */
@@ -201,6 +206,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   ascendancyRejectionTick: 0,
   weaponSet1RejectionTick: 0,
   weaponSet2RejectionTick: 0,
+  weaponSet3RejectionTick: 0,
   resetConfirmOpen: false,
   searchQuery: '',
   searchResetToken: 0,
@@ -249,6 +255,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   }),
   setAscendancy: (id) => set((s) => {
     if (s.ascendancyId === id) return s;
+    if (s.allocation.set3.size) return { validationMessage: 'Refund Set 3 or Manifold Master before changing ascendancy.' };
     const data = s.status.kind === 'ready' ? s.status.data : null;
     if (data && id && !data.classes.find((cls) => cls.name === s.className)?.ascendancies
       .some((asc) => asc.id === id && data.playableAscendancyIds.has(id))) return s;
@@ -285,8 +292,11 @@ export const useStore = create<AppState>()((set, get, api) => ({
 
   // Switching the edited tree clears any in-flight preview (it was computed
   // for the old tree's frontier).
-  setAllocationMode: (mode) => set({ allocationMode: mode, previewPath: null, attributeEditor: null }),
-  // Turning sets off snaps editing back to the main tree so a stale Set 1/2
+  setAllocationMode: (mode) => set((s) => {
+    if (mode === 'set3' && (s.status.kind !== 'ready' || !hasThirdSet(s.status.data, s.allocation.shared))) return s;
+    return { allocationMode: mode, previewPath: null, attributeEditor: null };
+  }),
+  // Turning sets off snaps editing back to the main tree so a stale weapon-set
   // mode can't allocate into a hidden bucket.
   setWeaponSetsEnabled: (enabled) => set(enabled
     ? { weaponSetsEnabled: true }
@@ -407,7 +417,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   }),
 
   loadSnapshot: (snap) => set((s) => {
-    let allocation = buildAllocation(snap.shared, snap.set1, snap.set2);
+    let allocation = buildAllocation(snap.shared, snap.set1, snap.set2, snap.set3, snap.masteries);
     if (s.status.kind === 'ready') {
       const data = s.status.data;
       const cls = data.classes.find((entry, index) => entry.name === snap.className && data.playableClassIndices.includes(index));
@@ -436,7 +446,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
       attributeEditor: null,
       allocation,
       // Reveal the sets UI only when the loaded build actually uses sets.
-      weaponSetsEnabled: allocation.set1.size > 0 || allocation.set2.size > 0,
+      weaponSetsEnabled: allocation.set1.size > 0 || allocation.set2.size > 0 || allocation.set3.size > 0,
       past: [], future: [], previewPath: null,
     };
   }),
@@ -444,8 +454,11 @@ export const useStore = create<AppState>()((set, get, api) => ({
 
 // Invalidate inspection synchronously even when edits originate outside the canvas.
 useStore.subscribe((s, prev) => {
+  if (s.allocationMode === 'set3' && (s.status.kind !== 'ready' || !hasThirdSet(s.status.data, s.allocation.shared))) {
+    s.setAllocationMode('shared');
+  }
   if (s.allocation !== prev.allocation && s.searchQuery.trim() && s.status.kind === 'ready') {
-    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation));
+    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation), s.className);
     if (matches.length !== s.searchMatches.length || matches.some((key, i) => key !== s.searchMatches[i])) {
       s.setSearch(s.searchQuery, matches);
     }

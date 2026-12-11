@@ -46,7 +46,7 @@ describe('budgets and history', () => {
 
   it('counts each active tree separately, with free ascendancy starts and hubs', () => {
     expect(countBudgets(buildAllocation(['2', '10', '11', '2000'], ['3'], ['4', '5']), 'Witch1', data))
-      .toEqual({ shared: 1, set1: 1, set2: 2, activeIn1: 2, activeIn2: 3, ascendancy: 1 });
+      .toEqual({ shared: 1, set1: 1, set2: 2, set3: 0, activeIn1: 2, activeIn2: 3, activeIn3: 1, ascendancy: 1 });
   });
 
   it('accepts exactly the passive limit independently in both weapon sets', () => {

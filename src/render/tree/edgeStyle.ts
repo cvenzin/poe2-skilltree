@@ -6,6 +6,7 @@ export const EDGE_STYLE = {
   allocated: { color: 0xe1c36c, alpha: 0.96, width: 2.7, min: 1.25, max: 3.4 },
   set1:      { color: 0x70c991, alpha: 0.98, width: 2.7, min: 1.25, max: 3.4 },
   set2:      { color: 0xe27273, alpha: 1, width: 2.7, min: 1.25, max: 3.4 },
+  set3:      { color: 0xc292fa, alpha: 1, width: 2.7, min: 1.25, max: 3.4 },
   preview:   { color: 0x779fff, alpha: 1, width: 3, min: 1.45, max: 3.6 },
 } as const satisfies Record<EdgeState, object>;
 

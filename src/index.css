@@ -83,6 +83,10 @@ canvas { -webkit-touch-callout: none; user-select: none; }
 .keyboard-node-inspector::backdrop { background: #0008; }
 .keyboard-node-actions { padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .keyboard-node-actions p { flex-basis: 100%; }
+.keyboard-node-actions .passive-variant { flex-basis: 100%; padding: 9px 12px; text-align: left; }
+.passive-variant span { display: block; white-space: pre-line; }
+.keyboard-node-actions .passive-variant:is(:hover, [aria-pressed="true"]) { border-color: var(--node-accent); }
+.passive-variant strong { color: var(--node-accent); }
 .keyboard-node-actions p, .removal-confirmation p { margin: 0 0 8px; }
 .keyboard-node-actions button, .removal-confirmation button { min-height: 34px; padding: 4px 12px; margin-right: 6px; border: 1px solid var(--node-border); border-radius: 5px; background: var(--node-field); color: var(--node-text); cursor: pointer; font: inherit; font-size: var(--font-ui); touch-action: manipulation; }
 .keyboard-node-actions button:focus-visible, .removal-confirmation button:focus-visible, .node-tooltip-close:focus-visible { outline: 2px solid var(--node-accent, #5db4ff); outline-offset: 2px; }

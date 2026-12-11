@@ -32,7 +32,8 @@ function isSmallPassive(node: TreeNode): boolean {
  */
 function scaleSmallPassiveLine(line: string): string {
   let remaining = /^Adds \d+ to \d+ /.test(line) ? 2 : 1;
-  const precision = /^Regenerate .*% .*per second$/.test(line) ? 100 : 1;
+  const precision = /^Regenerate .*% .*per second$/.test(line) ? 100 :
+    /^\+\d+\.\d+ metres to .* Range/.test(line) ? 10 : 1;
   return line.replace(/\[[^\]]*\]|[+-]?\d+(?:\.\d+)?/g, (token) => {
     if (token.startsWith('[') || remaining === 0) return token;
     remaining--;

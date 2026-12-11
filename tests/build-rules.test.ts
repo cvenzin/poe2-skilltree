@@ -69,12 +69,12 @@ describe('shared special skills and replacement cascades', () => {
 });
 
 describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
-  const data = normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData);
+  const data = normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
 
   it.each(['set1', 'set2'] as const)('supports Weapon Master beyond 24 specialized points in %s', (mode) => {
     const state = ready(data, 'Mercenary', 'Mercenary2');
     const base = addPath(data, EMPTY_ALLOCATION, 'Mercenary', 'Mercenary2', '8272');
-    const next = addPath(data, base, 'Mercenary', 'Mercenary2', '712', mode);
+    const next = addPath(data, base, 'Mercenary', 'Mercenary2', version === '1.0.0' ? '28975' : '712', mode);
     expect(countBudgets(next, 'Mercenary2', data)[mode]).toBeGreaterThan(24);
     expect(effectiveBudgetCaps(next, 'Mercenary2', data)).toEqual({ passive: 123, weaponSet: 124 });
     expect(state.tryAllocate(next, data)).toBe(true);
@@ -191,12 +191,13 @@ describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
     const ascendancy = useStore.getState().allocation;
     state.requestNodeAllocation('52', data);
     state.setAllocationMode('set1');
-    state.requestNodeAllocation('33393', data);
-    expect(useStore.getState().allocation.set1).toEqual(new Set(['33393']));
+    const dependent = version === '1.0.0' ? '36333' : '33393';
+    state.requestNodeAllocation(dependent, data);
+    expect(useStore.getState().allocation.set1).toEqual(new Set([dependent]));
     state.setAllocationMode('shared');
     const before = useStore.getState().allocation;
     state.requestRemoval('50084', data);
-    expect(useStore.getState().pendingRemoval?.proposal.removed).toEqual(expect.arrayContaining(['50084', '52', '33393']));
+    expect(useStore.getState().pendingRemoval?.proposal.removed).toEqual(expect.arrayContaining(['50084', '52', dependent]));
     state.confirmRemoval();
     expect(useStore.getState().allocation).toEqual(ascendancy);
     state.undo();
@@ -211,20 +212,21 @@ describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
     allocation = addPath(data, allocation, 'Druid', 'Druid1', '52');
     const ctx = buildPathingContext(data, startNodeKeyForClass('Druid', data), 'Druid1',
       frontierKeysFor(data, 'Druid', 'Druid1'), allocation);
-    expect(ctx.entwinedKeys.has('2672')).toBe(true);
+    const dependent = version === '1.0.0' ? '11525' : '2672';
+    expect(ctx.entwinedKeys.has(dependent)).toBe(true);
     for (const mode of ['shared', 'set1', 'set2'] as const) {
-      const withRadius = applyPathAllocation(data, allocation, ['2672'], [], mode);
+      const withRadius = applyPathAllocation(data, allocation, [dependent], [], mode);
       const imported = reconcileSnapshot({ version, className: 'Druid', ascendancyId: 'Druid1',
         shared: [...withRadius.shared], set1: [...withRadius.set1], set2: [...withRadius.set2] }, data)!;
-      expect(imported[mode]).toContain('2672');
+      expect(imported[mode]).toContain(dependent);
       const result = resolveCascade(data, removeKey(withRadius, '11335'), frontierKeysFor(data, 'Druid', 'Druid1'), 'Druid1');
-      expect(result[mode].has('2672')).toBe(false);
+      expect(result[mode].has(dependent)).toBe(false);
       expect(resolveCascade(data, result, frontierKeysFor(data, 'Druid', 'Druid1'), 'Druid1')).toBe(result);
       useStore.setState({ allocation: withRadius, past: [], future: [] });
       state.commitAllocation(removeKey(withRadius, '11335'), data);
-      expect(useStore.getState().allocation[mode].has('2672')).toBe(false);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(false);
       state.undo();
-      expect(useStore.getState().allocation[mode].has('2672')).toBe(true);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(true);
     }
   });
 

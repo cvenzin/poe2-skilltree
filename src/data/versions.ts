@@ -1,8 +1,8 @@
 // Hardcoded list of skill-tree export versions staged under `public/trees/<version>/`.
 // Follow the repository's update-poe2-tree skill when importing a version.
 
-export const VERSIONS = ['0.5.5', '0.5.2', '0.5.1', '0.5.0'] as const;
-export const DEFAULT_VERSION: (typeof VERSIONS)[number] = '0.5.5';
+export const VERSIONS = ['1.0.0', '0.5.5', '0.5.2', '0.5.1', '0.5.0'] as const;
+export const DEFAULT_VERSION: (typeof VERSIONS)[number] = '1.0.0';
 
 /** Return the newest installed patch in the same major/minor line, if newer. */
 export function getPatchUpdateVersion(version: string | null): string | null {

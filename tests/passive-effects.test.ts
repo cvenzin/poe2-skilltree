@@ -18,7 +18,7 @@ import { makeTree } from './fixtures/tree';
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
 
 describe.each(VERSIONS)('passive effects in export %s', (version) => {
-  const data = normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData);
+  const data = normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
 
   it.each([
     ['Witch', 'Witch2', '8415', []],
@@ -68,8 +68,9 @@ describe.each(VERSIONS)('passive effects in export %s', (version) => {
     expect(useStore.getState().allocation.shared.has(freeKey)).toBe(false);
   });
 
-  it('previews, commits, restores and cascades real nodes beyond the former radius in every mode', () => {
-    // Shock Chance is 1328 units from Oasis: inside PoE 2's 1380 radius.
+  it('previews, commits, restores and cascades real nodes near the radius boundary in every mode', () => {
+    // Oasis moved. Resolute Reprisal is 953 units away in 1.0.0, Shock Chance 1328 in 0.5.x.
+    const dependent = version === '1.0.0' ? '56860' : '4';
     const start = startNodeKeyForClass('Druid', data);
     const roots = frontierKeysFor(data, 'Druid', 'Druid1');
     let base = EMPTY_ALLOCATION;
@@ -82,19 +83,19 @@ describe.each(VERSIONS)('passive effects in export %s', (version) => {
       useStore.setState({ status: { kind: 'ready', version, data, atlases: {} as never },
         className: 'Druid', ascendancyId: 'Druid1', defaultAttribute: 'strength', allocation: base, past: [], future: [] });
       const ctx = buildPathingContext(data, start, 'Druid1', roots, base);
-      expect(computePreviewPathForNode('4', data, ctx, mode)).toEqual(['4']);
-      const next = applyPathAllocation(data, base, ['4'], [], mode);
+      expect(computePreviewPathForNode(dependent, data, ctx, mode)).toEqual([dependent]);
+      const next = applyPathAllocation(data, base, [dependent], [], mode);
       const state = useStore.getState();
       expect(state.tryAllocate(next, data)).toBe(true);
-      expect(useStore.getState().allocation[mode].has('4')).toBe(true);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(true);
       expect(reconcileSnapshot({ version, className: 'Druid', ascendancyId: 'Druid1',
-        shared: [...next.shared], set1: [...next.set1], set2: [...next.set2] }, data)![mode]).toContain('4');
+        shared: [...next.shared], set1: [...next.set1], set2: [...next.set2] }, data)![mode]).toContain(dependent);
       state.commitAllocation(removeKey(useStore.getState().allocation, '25100'), data);
-      expect(useStore.getState().allocation[mode].has('4')).toBe(false);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(false);
       state.undo();
-      expect(useStore.getState().allocation[mode].has('4')).toBe(true);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(true);
       state.redo();
-      expect(useStore.getState().allocation[mode].has('4')).toBe(false);
+      expect(useStore.getState().allocation[mode].has(dependent)).toBe(false);
     }
   });
 });

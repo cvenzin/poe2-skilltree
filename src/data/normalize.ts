@@ -1,4 +1,5 @@
 import { runExportDiagnostics } from './exportDiagnostics';
+import { expandVariants, normalizeEdges } from './treeGraph';
 import type { RawTreeData, TreeData, TreeNode, Edge, UnlockConstraint } from './types';
 
 /** Some exports retain linked records for skills unavailable in that version. */
@@ -10,14 +11,8 @@ export function isPassivePlaceholder(node: TreeNode): boolean {
 // data.json arrives with mixed-type edge endpoints ("root" string, otherwise
 // numeric). The renderer + pathing code only deals in node *keys*, which are
 // always strings. Stringify everything once at load.
-export function normalizeTreeData(raw: RawTreeData): TreeData {
-  const edges: Edge[] = raw.edges.map((e) => ({
-    from: String(e.from),
-    to: String(e.to),
-    orbit: e.orbit,
-    orbitX: e.orbitX,
-    orbitY: e.orbitY,
-  }));
+export function normalizeTreeData(raw: RawTreeData, version?: string): TreeData {
+  const edges: Edge[] = normalizeEdges(raw);
 
   // Drop the "Voices" Sinister Jewel Sockets (ids `voices_jewel_slot1..5`).
   // They're placed on the tree but graph-disconnected (no in/out/edges): in
@@ -31,6 +26,7 @@ export function normalizeTreeData(raw: RawTreeData): TreeData {
   const nodes = Object.fromEntries(
     Object.entries(raw.nodes).filter(([, n]) => !n.id?.startsWith('voices_jewel_slot'))
   );
+  expandVariants(nodes, raw);
 
   // skill (numeric) → node key. The key is often the same string, but not
   // guaranteed — always look up via this map when you only have the skill id.
@@ -92,6 +88,7 @@ export function normalizeTreeData(raw: RawTreeData): TreeData {
 
   return {
     ...raw,
+    version,
     nodes,
     edges,
     nodeBySkillId,

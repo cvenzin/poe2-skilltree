@@ -4,8 +4,10 @@ The toolbar's **My builds** selector manages named builds. New drafts autosave,
 but must be named to stay in the list after another build opens. Names are
 trimmed and required; duplicate names are allowed because builds use stable IDs.
 Each saved entry contains its name, update timestamp, and complete
-`BuildSnapshot`: tree version, class, ascendancy, shared and both weapon-set
-allocations, attribute choices, and default attribute.
+`BuildSnapshot`: tree version, class, ascendancy, shared and set-specific
+allocations, mastery assignments, attribute choices, and default attribute.
+The optional `set3` and `masteries` fields are omitted for older builds.
+Restoring a build without Manifold Master clears both fields.
 
 The selector keeps the build name, class, ascendancy, and patch together.
 The info button beside a named build reveals its full name and details on

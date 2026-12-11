@@ -29,7 +29,7 @@ export function drawOverlayEdges(
 }
 
 /** Build the main-tree edge layers. Returns a redraw closure that partitions
- *  cached paths into the five existing colour states — call
+ *  cached paths into the edge colour states — call
  *  it once initially and again whenever state changes.
  *
  *  Ascendancy edges are handled separately by {@link drawAscendancyOverlay}.
@@ -59,7 +59,7 @@ function isMainTreeEdge(pair: DrawableEdge): boolean {
   return !pair.a.ascendancyId && !pair.b.ascendancyId;
 }
 
-const EDGE_STATES: readonly EdgeState[] = ['idle', 'allocated', 'set1', 'set2', 'preview'];
+const EDGE_STATES: readonly EdgeState[] = ['idle', 'allocated', 'set1', 'set2', 'set3', 'preview'];
 
 interface CachedEdge {
   from: string;
@@ -109,7 +109,7 @@ function redrawEdgeLayers(
   previewPath: readonly string[] | null,
   edgeCtx: EdgeRedrawContext,
 ): void {
-  const paths: Record<EdgeState, EdgeStrokePath[]> = { idle: [], allocated: [], set1: [], set2: [], preview: [] };
+  const paths: Record<EdgeState, EdgeStrokePath[]> = { idle: [], allocated: [], set1: [], set2: [], set3: [], preview: [] };
   const previewSet = previewPath ? new Set(previewPath) : null;
 
   for (const edge of edges) {

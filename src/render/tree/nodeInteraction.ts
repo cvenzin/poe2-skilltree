@@ -73,6 +73,12 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
       return;
     }
     if (typeof proposal === 'string') { s.setValidationMessage(proposal); return; }
+    if (data.nodes[nodeKey]?.isMultipleChoiceVariant) {
+      // Opening the inspector doesn't spend points. Picking an option there
+      // is the explicit confirmation for mouse, touch and keyboard alike.
+      s.setHoverState({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 }, proposal.path);
+      return;
+    }
     const bucket = bucketOf(s.allocation, nodeKey);
     if (bucket) {
       if (data.nodes[nodeKey]?.isGenericAttribute) s.openAttributeEditor({ kind: 'node', nodeKey });
@@ -119,7 +125,8 @@ export function computePreviewPathForNode(
   mode: AllocationMode,
 ): readonly string[] | null {
   const node = data.nodes[nodeKey];
-  if (!pathing || !node || node.isBlighted || node.isAscendancyStart || node.isMultipleChoice || pathing.allAllocated.has(nodeKey)) return null;
+  if (!pathing || !node || node.isBlighted || node.isAscendancyStart ||
+    (node.isMultipleChoice && !node.isMultipleChoiceVariant) || pathing.allAllocated.has(nodeKey)) return null;
   return allocationPath(data, pathing, mode, nodeKey)?.path ?? null;
 }
 

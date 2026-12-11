@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useStore } from '../state/store';
 import { allAllocated } from '../state/allocation';
 import type { TreeData } from '../data/types';
+import { classOverrides } from '../data/passiveDisplay';
 import { visibleSearchMatches } from '../interaction/search';
 import { palette, controlHeight } from './theme';
 import { proposeNodeEdit } from '../interaction/nodeActions';
@@ -19,8 +20,7 @@ interface SearchInputProps {
  *   `[🔍 input                         ] [×]`
  *
  * Debounces the keystroke → matches recompute by 120 ms so per-keystroke
- * scans coalesce. The search index itself is memoised on `data` — rebuilt
- * only when a different version is loaded.
+ * scans coalesce. The search index is cached for the active tree and class.
  *
  * Keyboard handled here (not in the global hook): Enter / Shift+Enter step
  * through matches; Alt+Enter inspects the selected node; Esc clears.
@@ -29,6 +29,7 @@ interface SearchInputProps {
  */
 export default function SearchInput({ data, inputRef }: Readonly<SearchInputProps>) {
   const query = useStore((s) => s.searchQuery);
+  const overrides = classOverrides(data, useStore((s) => s.className));
   const resetToken = useStore((s) => s.searchResetToken);
   const matches = useStore((s) => s.searchMatches);
   const cursor = useStore((s) => s.searchCursor);
@@ -65,7 +66,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
         return;
       }
       const state = useStore.getState();
-      setSearch(draft, visibleSearchMatches(draft, data, state.ascendancyId, allAllocated(state.allocation)));
+      setSearch(draft, visibleSearchMatches(draft, data, state.ascendancyId, allAllocated(state.allocation), state.className));
     }, DEBOUNCE_MS);
     return () => { globalThis.clearTimeout(timer); };
   }, [draft, query, resetToken, data, matches.length, setSearch]);
@@ -88,7 +89,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
             globalThis.clearTimeout(pendingTimer.current);
             const state = useStore.getState();
             setSearch(draft, visibleSearchMatches(draft, data,
-              state.ascendancyId, allAllocated(state.allocation)));
+              state.ascendancyId, allAllocated(state.allocation), state.className));
             if (e.altKey) {
               if (useStore.getState().searchCursor < 0) stepSearch(1);
               inspectSearchResult(data);
@@ -110,7 +111,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
       />
       <span className="visually-hidden" id="tree-search-help">Enter: next match. Shift+Enter: previous match. Alt+Enter: inspect and edit the selected node.</span>
       <span className="visually-hidden" role="status">{cursor >= 0 && matches[cursor]
-        ? `Result ${cursor + 1} of ${matches.length}: ${data.nodes[matches[cursor]]?.name ?? 'Node'}` : `${matches.length} matches`}</span>
+        ? `Result ${cursor + 1} of ${matches.length}: ${overrides[matches[cursor]]?.name ?? data.nodes[matches[cursor]]?.name ?? 'Node'}` : `${matches.length} matches`}</span>
       {hasQuery && (
         <button
           type="button"

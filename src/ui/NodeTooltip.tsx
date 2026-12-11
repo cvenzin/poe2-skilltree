@@ -1,11 +1,13 @@
+import { hasThirdSet, isWeaponMastery } from '../state/weaponMasteries';
 import { useStore } from '../state/store';
 import { bucketOf, type AllocationMode } from '../state/allocation';
 import { tokenizeStatLine } from '../interaction/statsMarkup';
 import { useMemo } from 'react';
 import KeyboardNodeInspector from './KeyboardNodeInspector';
-import { pathCost, proposeNodeEdit } from '../interaction/nodeActions';
+import { modeName, pathCost, proposeNodeEdit } from '../interaction/nodeActions';
 import { palette, fontDisplay } from './theme';
 import type { TreeNode } from '../data/types';
+import { classOverrides, selectedVariant } from '../data/passiveDisplay';
 import { attributeNode } from '../state/attributes';
 import { passiveTooltipNode } from '../interaction/passiveEffects';
 import NodeTooltipFrame from './NodeTooltipFrame';
@@ -37,9 +39,11 @@ export default function NodeTooltip() {
     ? proposeNodeEdit(nodeKey, data, { allocation, ascendancyId, className, allocationMode }) : null,
     [nodeKey, data, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
   if (!hovered || !data || pending) return null;
-  const original = data.nodes[hovered.nodeKey];
+  const original = classOverrides(data, className)[hovered.nodeKey] ?? data.nodes[hovered.nodeKey];
   if (!original?.name) return null;
   const node = passiveTooltipNode(attributeNode(original, choices[hovered.nodeKey], data), data, allocation, ascendancyId);
+  const variant = selectedVariant(node, allocation.shared, data);
+  const masterySlot = Object.entries(allocation.masteries ?? {}).find(([, key]) => key === hovered.nodeKey)?.[0];
   // Ascendancy nodes aren't weapon-set-split — suppress the allocation-state
   // block for them (always shared). Also suppress entirely when the sets UI is
   // off, so new users never see weapon-set wording.
@@ -49,12 +53,22 @@ export default function NodeTooltip() {
 
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
   const contents = <>
-    <NodeTooltipContents node={node} bucket={bucket} dismissible={isMobile} />
+    <NodeTooltipContents node={node} bucket={bucket} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    {node.variantEffects && hovered.inputType !== 'keyboard' && <>
+      {variant && <NodeTooltipContents node={variant} bucket={null} />}
+      <div className="node-tooltip-note">{variant ? 'Change choice or refund' : 'Choose an option'}</div>
+    </>}
+    {node.id === 'AscendancyDuelist1ThreeWeaponSetsNode_' &&
+      <div className="node-tooltip-note">Unlocks Set 3 and the Weapon Masteries controls.</div>}
+    {isWeaponMastery(node) && <div className="node-tooltip-note">
+      {masterySlot ? `Assigned to Set ${masterySlot.slice(-1)}. ` : 'Fills the first empty set. '}
+      Choose a specific set under Weapon Masteries.
+    </div>}
     {proposal && typeof proposal !== 'string' && proposal.path.length > 0 &&
       <div className="node-tooltip-note">{pathCost(allocation, proposal.next, data, ascendancyId)}</div>}
     {error && hovered.inputType !== 'keyboard' && <div className="node-tooltip-note">{error}</div>}
     {refund && <div className="node-tooltip-note">{refund === 'Free' ? 'No points refunded' : `${refund} refunded`}</div>}
-    {isMobile && previewPath?.length && proposal && typeof proposal !== 'string' && !proposal.error
+    {isMobile && !node.variantEffects && previewPath?.length && proposal && typeof proposal !== 'string' && !proposal.error
       ? <div className="node-tooltip-note">Tap again to allocate</div> : null}
   </>;
   if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
@@ -65,7 +79,7 @@ export default function NodeTooltip() {
   );
 }
 
-function NodeTooltipContents({ node, bucket, dismissible }: Readonly<{ node: TreeNode; bucket: AllocationMode | null; dismissible?: boolean }>) {
+function NodeTooltipContents({ node, bucket, dismissible, third }: Readonly<{ node: TreeNode; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean }>) {
   const stats = node.stats ?? [];
   return (
     <>
@@ -83,7 +97,7 @@ function NodeTooltipContents({ node, bucket, dismissible }: Readonly<{ node: Tre
           ))}
         </ul>
       )}
-      {bucket && <AllocationState bucket={bucket} />}
+      {bucket && <AllocationState bucket={bucket} third={third} />}
       {node.isBlighted && <InstillingInfo node={node} />}
     </>
   );
@@ -91,8 +105,16 @@ function NodeTooltipContents({ node, bucket, dismissible }: Readonly<{ node: Tre
 
 /** Footer block showing the weapon-set allocation state of an allocated node:
  *  which bucket it's in and which weapon sets it's active / inactive in. */
-function AllocationState({ bucket }: Readonly<{ bucket: AllocationMode }>) {
-  const lines = ALLOCATION_STATE_LINES[bucket];
+function AllocationState({ bucket, third }: Readonly<{ bucket: AllocationMode; third?: boolean }>) {
+  const sets = third ? ['set1', 'set2', 'set3'] as const : ['set1', 'set2'] as const;
+  const lines = bucket === 'shared' ? [
+    { label: 'Allocated', value: 'Shared' },
+    { label: 'Active in', value: third ? 'All three weapon sets' : 'Weapon Set 1 and Weapon Set 2' },
+  ] : [
+    { label: 'Allocated', value: `Weapon ${modeName[bucket]} only` },
+    { label: 'Active in', value: `Weapon ${modeName[bucket]}` },
+    { label: 'Inactive in', value: sets.filter((key) => key !== bucket).map((key) => `Weapon ${modeName[key]}`).join(' and ') },
+  ];
   return (
     <div style={allocStateStyle}>
       {lines.map((line) => (
@@ -104,24 +126,6 @@ function AllocationState({ bucket }: Readonly<{ bucket: AllocationMode }>) {
     </div>
   );
 }
-
-const ALLOCATION_STATE_LINES: Record<AllocationMode, ReadonlyArray<{ label: string; value: string }>> = {
-  shared: [
-    { label: 'Allocated', value: 'Shared' },
-    { label: 'Active in', value: 'Weapon Set 1 and Weapon Set 2' },
-  ],
-  set1: [
-    { label: 'Allocated', value: 'Weapon Set 1 only' },
-    { label: 'Active in', value: 'Weapon Set 1' },
-    { label: 'Inactive in', value: 'Weapon Set 2' },
-  ],
-  set2: [
-    { label: 'Allocated', value: 'Weapon Set 2 only' },
-    { label: 'Active in', value: 'Weapon Set 2' },
-    { label: 'Inactive in', value: 'Weapon Set 1' },
-  ],
-};
-
 
 // A single stat string may itself contain `\n`-separated lines and embedded
 // `• ` sub-bullets (see Hollow Palm Technique, Runic Meridians, etc.).

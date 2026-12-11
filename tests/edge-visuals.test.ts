@@ -13,7 +13,7 @@ describe('edge stroke sizing', () => {
     for (const reference of [0.03, 0.1, 0.5]) {
       expect(edgeScreenWidth('idle', reference, reference)).toBe(1.65);
       expect(edgeScreenWidth('preview', reference, reference)).toBe(3);
-      for (const state of ['allocated', 'set1', 'set2'] as const) {
+      for (const state of ['allocated', 'set1', 'set2', 'set3'] as const) {
         expect(edgeScreenWidth(state, reference, reference)).toBeCloseTo(2.43);
         expect(edgeScreenWidth(state, reference / 100, reference)).toBe(1.25);
         expect(edgeScreenWidth(state, reference * 100, reference)).toBe(3.4);
@@ -22,7 +22,7 @@ describe('edge stroke sizing', () => {
   });
 
   it('tapers only allocated paths at far zoom and preserves normal widths and preview', () => {
-    for (const state of ['allocated', 'set1', 'set2'] as const) {
+    for (const state of ['allocated', 'set1', 'set2', 'set3'] as const) {
       expect(edgeScreenWidth(state, 0.05, 0.1)).toBeCloseTo(2.7 * 0.5 ** 0.35 * 0.9);
       expect(edgeScreenWidth(state, 0.15, 0.1)).toBeCloseTo(2.7 * 1.5 ** 0.35 * 0.95);
       expect(edgeScreenWidth(state, 0.2, 0.1)).toBe(3.4);

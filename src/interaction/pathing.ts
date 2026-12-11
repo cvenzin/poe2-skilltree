@@ -1,4 +1,5 @@
 import type { TreeData, TreeNode } from '../data/types';
+import { hasThirdSet } from '../state/weaponMasteries';
 import { computeConstraintHiddenKeys, isPassivePlaceholder } from '../data/normalize';
 import {
   type Allocation,
@@ -150,7 +151,7 @@ function expandFrom(ctx: BfsContext, current: string): boolean {
  *  This is the *base* block set (class / ascendancy / mastery / constraint).
  *  Weapon-set exclusions are mode-dependent and added at edit time by the
  *  caller (see {@link blockedForMode}) — the main tree can't route through
- *  weapon-set nodes, and the two sets can't route through each other. */
+ *  weapon-set nodes, and sets can't route through each other. */
 export function buildBlockedKeys(
   data: TreeData,
   selectedClassStartKey: string,
@@ -191,7 +192,12 @@ export function buildBlockedKeys(
  *  See docs/passive-tree-effects.md for sources and export cross-checks. */
 const ENTWINED_REALITIES_SKILL_ID = 32905;
 export const MEDIUM_RADIUS = 1380;
-const MEDIUM_RADIUS_SQ = MEDIUM_RADIUS * MEDIUM_RADIUS;
+const legacyRadii = { small: 1200, medium: MEDIUM_RADIUS, large: 1560 };
+const releaseRadii = { small: 840, medium: 966, large: 1092 };
+
+export function passiveRadii(data: TreeData) {
+  return data.version === '1.0.0' ? releaseRadii : legacyRadii;
+}
 
 export function isEntwinedRealitiesActive(
   data: TreeData,
@@ -225,10 +231,11 @@ export function computeEntwinedAllocatableKeys(
   }
   if (keystonePoints.length === 0) return new Set();
 
+  const radiusSq = passiveRadii(data).medium ** 2;
   const out = new Set<string>();
   for (const [key, n] of Object.entries(data.nodes)) {
     if (!isEntwinedEligible(key, n, hiddenKeys)) continue;
-    if (isWithinAnyRadius(n.x!, n.y!, keystonePoints)) out.add(key);
+    if (isWithinAnyRadius(n.x!, n.y!, keystonePoints, radiusSq)) out.add(key);
   }
   return out;
 }
@@ -249,11 +256,11 @@ function isEntwinedEligible(
   return true;
 }
 
-function isWithinAnyRadius(x: number, y: number, points: readonly { x: number; y: number }[]): boolean {
+function isWithinAnyRadius(x: number, y: number, points: readonly { x: number; y: number }[], radiusSq: number): boolean {
   for (const p of points) {
     const dx = x - p.x;
     const dy = y - p.y;
-    if (dx * dx + dy * dy <= MEDIUM_RADIUS_SQ) return true;
+    if (dx * dx + dy * dy <= radiusSq) return true;
   }
   return false;
 }
@@ -343,6 +350,7 @@ export function applyPathAllocation(
   autoOptions: readonly string[],
   mode: AllocationMode,
 ): Allocation {
+  if (mode === 'set3' && !hasThirdSet(data, allocation.shared)) return allocation;
   const ascKeys: string[] = [];
   const mainKeys: string[] = [];
   const newKeys = [...path, ...autoOptions];
@@ -448,22 +456,21 @@ export function resolveCascade(
   hiddenKeys: ReadonlySet<string> = EMPTY_SET,
 ): Allocation {
   const sharedSurvive = pruneTreeToReachable(data, allocation.shared, frontierKeys, ascendancyId, hiddenKeys);
-  const set1Survive = intersect(
-    allocation.set1,
-    pruneTreeToReachable(data, union(sharedSurvive, allocation.set1), frontierKeys, ascendancyId, hiddenKeys),
+  const survive = (branch: ReadonlySet<string>) => branch.size === 0 ? branch : intersect(
+    branch, pruneTreeToReachable(data, union(sharedSurvive, branch), frontierKeys, ascendancyId, hiddenKeys),
   );
-  const set2Survive = intersect(
-    allocation.set2,
-    pruneTreeToReachable(data, union(sharedSurvive, allocation.set2), frontierKeys, ascendancyId, hiddenKeys),
-  );
+  const set1Survive = survive(allocation.set1);
+  const set2Survive = survive(allocation.set2);
+  const set3Survive = allocation.set3.size && !hasThirdSet(data, sharedSurvive)
+    ? EMPTY_SET : survive(allocation.set3);
   if (
     sharedSurvive.size === allocation.shared.size &&
     set1Survive.size === allocation.set1.size &&
-    set2Survive.size === allocation.set2.size
+    set2Survive.size === allocation.set2.size && set3Survive.size === allocation.set3.size
   ) {
     return allocation;
   }
-  return { shared: sharedSurvive, set1: set1Survive, set2: set2Survive };
+  return { ...allocation, shared: sharedSurvive, set1: set1Survive, set2: set2Survive, set3: set3Survive };
 }
 
 /** `a ∩ b` as a new Set. */
