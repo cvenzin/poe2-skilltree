@@ -1,7 +1,8 @@
 import type { TreeData } from '../data/types';
 import { VERSIONS, DEFAULT_CLASS } from '../data/versions';
 import { useStore } from './store';
-import { clearBuildHash, forgetBuildHash, loadPersistedSnapshot, reconcileSnapshot, rememberBuildHash } from './persistence';
+import { clearBuildHash, forgetBuildHash, reconcileSnapshot, rememberBuildHash } from './persistence';
+import { loadBootSnapshot } from './bootVersion';
 import { decodeShareHash, reconcileShareHash } from './shareHash';
 import { beginSharedDraft, saveBeforeLeaving } from './buildActions';
 
@@ -48,7 +49,7 @@ export function applyBootSnapshot(
       return;
     }
   }
-  const persisted = loadPersistedSnapshot(version);
+  const persisted = loadBootSnapshot(version);
   const reconciledLs = persisted ? reconcileSnapshot(persisted, data) : null;
   if (reconciledLs) { loadSnapshot(reconciledLs); return; }
 
@@ -78,7 +79,7 @@ export function resolveBootClassName(version: string, data: TreeData): string | 
     const reconciled = reconcileShareHash(hashRaw, data);
     if (reconciled) return reconciled.className;
   }
-  const persisted = loadPersistedSnapshot(version);
+  const persisted = loadBootSnapshot(version);
   const reconciledLs = persisted ? reconcileSnapshot(persisted, data) : null;
   if (reconciledLs) return reconciledLs.className;
 
@@ -104,5 +105,5 @@ export function bootClassNameWithoutData(version: string): string {
 
   const hashRaw = decodeShareHash(globalThis.location.hash);
   if (hashRaw?.version === version) return hashRaw.className;
-  return loadPersistedSnapshot(version)?.className ?? DEFAULT_CLASS;
+  return loadBootSnapshot(version)?.className ?? DEFAULT_CLASS;
 }

@@ -1,29 +1,13 @@
-// Hardcoded list of skill-tree export versions staged under `public/trees/<version>/`.
+// Bundled trees in public/trees/<version>/, newest first.
 // Follow the repository's update-poe2-tree skill when importing a version.
 
 export const VERSIONS = ['1.0.0', '0.5.5', '0.5.2', '0.5.1', '0.5.0'] as const;
 export const DEFAULT_VERSION: (typeof VERSIONS)[number] = '1.0.0';
 
-/** Return the newest installed patch in the same major/minor line, if newer. */
+/** Offer the current default across release lines, including 0.5.x → 1.0.0. */
 export function getPatchUpdateVersion(version: string | null): string | null {
-  if (!version) return null;
-  const current = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
-  if (!current) return null;
-
-  const [, major, minor, patch] = current;
-  const currentPatch = Number(patch);
-  let update: { version: string; patch: number } | null = null;
-
-  for (const candidate of VERSIONS) {
-    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(candidate);
-    if (!match || match[1] !== major || match[2] !== minor) continue;
-    const candidatePatch = Number(match[3]);
-    if (candidatePatch > currentPatch && (!update || candidatePatch > update.patch)) {
-      update = { version: candidate, patch: candidatePatch };
-    }
-  }
-
-  return update?.version ?? null;
+  const index = VERSIONS.findIndex((v) => v === version);
+  return index > VERSIONS.indexOf(DEFAULT_VERSION) ? DEFAULT_VERSION : null;
 }
 
 // The class a fresh visitor (no share hash, no saved build) lands on. Should

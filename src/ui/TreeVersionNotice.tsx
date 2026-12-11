@@ -4,7 +4,7 @@ import { getPatchUpdateVersion } from '../data/versions';
 import { changeBuildVersion, commitBuildVersionChange, type BuildVersionChange } from '../state/buildVersionChange';
 import { useBuildLibrary } from '../state/buildLibrary';
 import type { TreeData } from '../data/types';
-import { palette, fontBody, controlHeight } from './theme';
+import { palette, fontBody } from './theme';
 
 export default function TreeVersionNotice({ data }: Readonly<{ data: TreeData }>) {
   const activeVersion = useStore((s) => s.activeVersion);
@@ -53,7 +53,7 @@ export default function TreeVersionNotice({ data }: Readonly<{ data: TreeData }>
 
   return (
     <>
-      <div style={noticeStyle}>
+      <div role="region" aria-label="Tree update" style={noticeStyle}>
         <span>Patch {targetVersion} available</span>
         <button type="button" onClick={() => { void checkUpdate(); }} disabled={checking} style={updateButtonStyle}>
           {checking ? 'Checking…' : 'Update a copy'}
@@ -109,8 +109,13 @@ const noticeStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
+  justifyContent: 'space-between',
   gap: 7,
-  minHeight: controlHeight,
+  padding: '7px 10px',
+  borderRadius: 6,
+  background: palette.runeDark,
+  boxShadow: `inset 2px 0 ${palette.rune}`,
+  flexShrink: 0,
   boxSizing: 'border-box',
   color: palette.textStat,
   fontSize: 'var(--font-hint)',
@@ -118,7 +123,7 @@ const noticeStyle: React.CSSProperties = {
 };
 
 const updateButtonStyle: React.CSSProperties = {
-  height: controlHeight,
+  minHeight: 'var(--toolbar-control-height)',
   padding: '0 9px',
   boxSizing: 'border-box',
   border: `1px solid ${palette.rune}`,

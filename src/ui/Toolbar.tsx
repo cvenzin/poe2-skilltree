@@ -80,7 +80,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
             <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          {patchUpdateVersion && <span className="toolbar-update">Update</span>}
+          {patchUpdateVersion && <span className="toolbar-update">Update to {patchUpdateVersion}</span>}
         </button>
         {/* Keep node and first-allocation dialogs available with the menu closed. */}
         <AttributeControls data={data} showTrigger={false} />

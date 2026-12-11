@@ -41,13 +41,12 @@ it('loads per-node connections once, preserving straight links, arcs and the ups
   } finally { vi.unstubAllGlobals(); }
 });
 
-it('selects only named, populated ascendancies and leaves patch notices within the 0.5 line', () => {
+it('selects only named, populated ascendancies', () => {
   const names = data.playableClassIndices.map((i) => data.classes[i]!.name);
   expect(DEFAULT_VERSION).toBe(version);
   expect(names[0]).toBe(DEFAULT_CLASS);
   expect(names).toHaveLength(10);
   expect(data.playableAscendancyIds.size).toBe(26);
-  expect(getPatchUpdateVersion('0.5.5')).toBeNull();
   for (const id of ['Duelist1', 'Duelist2', 'Shadow1', 'Shadow2']) {
     expect(data.playableAscendancyIds.has(id)).toBe(true);
     expect(ascendancyStartKey(data, id)).toBeTruthy();
@@ -55,6 +54,15 @@ it('selects only named, populated ascendancies and leaves patch notices within t
   for (const id of ['Duelist3', 'Shadow3', 'Witch3b']) expect(data.playableAscendancyIds.has(id)).toBe(false);
   for (const key of data.constrainedNodeKeys) {
     for (const skill of data.nodes[key]!.unlockConstraint!.nodes) expect(data.nodeBySkillId.has(skill)).toBe(true);
+  }
+});
+
+it('offers 1.0.0 directly on every installed older tree', () => {
+  for (const older of ['0.5.0', '0.5.1', '0.5.2', '0.5.5']) {
+    expect(getPatchUpdateVersion(older)).toBe(version);
+  }
+  for (const current of [null, version, 'unknown', '1.1.0']) {
+    expect(getPatchUpdateVersion(current)).toBeNull();
   }
 });
 

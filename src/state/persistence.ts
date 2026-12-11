@@ -95,15 +95,15 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
  *
  *  Backward compatibility: pre-weapon-set builds stored a single `allocated`
  *  list. Those load as shared-only — `allocated` → `shared`, all exclusive branches empty. */
-export function loadPersistedSnapshot(version?: string): BuildSnapshot | null {
+export function loadPersistedSnapshot(version?: string, select = selectedSnapshot): BuildSnapshot | null {
   try {
     const state = useBuildLibrary.getState();
     let snapshot: BuildSnapshot | null;
-    if (state.initialized) snapshot = selectedSnapshot(state.library);
+    if (state.initialized) snapshot = select(state.library);
     else {
       const libraryRaw = localStorage.getItem(LIBRARY_KEY);
       const raw = localStorage.getItem(STORAGE_KEY);
-      snapshot = libraryRaw ? selectedSnapshot(parseLibrary(libraryRaw)) : raw ? parseSnapshot(JSON.parse(raw)) : null;
+      snapshot = libraryRaw ? select(parseLibrary(libraryRaw)) : raw ? parseSnapshot(JSON.parse(raw)) : null;
     }
     return snapshot && (version === undefined || snapshot.version === version) ? snapshot : null;
   } catch {

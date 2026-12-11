@@ -30,8 +30,16 @@ there is no library. Its original entry remains as a backup. An existing empty
 library takes precedence over that entry, so deleted builds never return.
 The original `allocated` array is still accepted as shared-only allocation.
 
-Boot precedence remains URL hash, active library snapshot, defaults. Opening a
-shared URL creates an independent draft; saving it creates a new named entry.
+Boot precedence remains URL hash, active library snapshot, defaults. When an
+older, installed tree has an active unnamed draft with no shared or set-specific
+allocations, opening the base URL upgrades that draft in place to the default
+tree. The class, ascendancy and default attribute carry over when compatible.
+Autosave persists the upgrade after loading. No named copy is created. Named
+builds (including empty ones) and populated drafts keep their saved versions.
+Explicit shared links always request their own bundled tree, even if empty.
+
+Opening a shared URL creates an independent draft. Saving it creates a new
+named entry.
 **Share** copies the current snapshot and puts its link in the address bar.
 The first build edit after sharing or opening a link saves immediately, then
 removes the old snapshot from the address bar so a refresh restores the edit.
@@ -72,7 +80,9 @@ the existing reconciliation rules. Allocations or choices removed by a version
 change require confirmation. An unnamed source draft is first saved as
 **My build**, so the original is retained as well.
 
-The selector and patch notice use the same version-change workflow. A newer
+The banner and collapsed toolbar offer the default tree for every older
+bundled version, including upgrades from 0.5.x to 1.0.0. **Update a copy**
+uses the same version-change workflow as the selector. A newer
 choice supersedes an earlier load or confirmation. Editing or switching the
 source build invalidates a pending copy.
 

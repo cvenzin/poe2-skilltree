@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_VERSION } from '../src/data/versions';
 import { initializeBuildLibrary, useBuildLibrary } from '../src/state/buildLibrary';
 import { newBuild, shareCurrentBuild } from '../src/state/buildActions';
 import { LIBRARY_KEY, parseLibrary, type BuildLibrary } from '../src/state/buildStorage';
 import { applyBootSnapshot, handleSharedHashChange } from '../src/state/buildRestore';
 import { flushPersistence, loadPersistedSnapshot, readSnapshot, startPersistence } from '../src/state/persistence';
-import { resolveBootVersion } from '../src/state/bootVersion';
+import { loadBootSnapshot, resolveBootVersion } from '../src/state/bootVersion';
 import { useStore, type BuildSnapshot } from '../src/state/store';
 import { buildAllocation } from '../src/state/allocation';
 import { makeTree } from './fixtures/tree';
@@ -54,6 +55,67 @@ afterEach(() => {
   stop?.(); stop = undefined;
   useBuildLibrary.setState(useBuildLibrary.getInitialState(), true);
   vi.useRealTimers(); vi.unstubAllGlobals();
+});
+
+describe('returning visitors', () => {
+  const empty: BuildSnapshot = { version: '0.5.5', className: 'Witch', ascendancyId: 'Witch1',
+    shared: [], set1: [], set2: [] };
+
+  function setDraft(draft: BuildSnapshot) {
+    const library = parseLibrary(storage.get(LIBRARY_KEY)!);
+    storage.set(LIBRARY_KEY, JSON.stringify({ ...library, activeId: null, draft }));
+  }
+
+  it('upgrades an empty draft in place after loading and keeps the character and named builds', () => {
+    setDraft(empty);
+    reload();
+    const updated = { ...empty, version: DEFAULT_VERSION };
+    expect(useStore.getState().activeVersion).toBe(DEFAULT_VERSION);
+    expect(readSnapshot(DEFAULT_VERSION)).toEqual(updated);
+    const library = parseLibrary(storage.get(LIBRARY_KEY)!);
+    expect(library.activeId).toBeNull();
+    expect(library.draft).toEqual(updated);
+    expect(library.builds.map((b) => b.snapshot)).toEqual([original]);
+    reload();
+    expect(loadPersistedSnapshot()).toEqual(updated);
+  });
+
+  it('preloads the draft class and preferences without writing before a successful load', () => {
+    const draft: BuildSnapshot = { ...empty, className: 'Ranger', ascendancyId: null, defaultAttribute: 'strength' };
+    setDraft(draft);
+    useBuildLibrary.setState(useBuildLibrary.getInitialState(), true);
+    expect(resolveBootVersion('')).toBe(DEFAULT_VERSION);
+    expect(loadBootSnapshot(DEFAULT_VERSION)).toEqual({ ...draft, version: DEFAULT_VERSION });
+    expect(loadPersistedSnapshot()).toEqual(draft);
+  });
+
+  it.each(['shared', 'set1', 'set2', 'set3'])('keeps a draft with %s allocations pinned', (bucket) => {
+    setDraft({ ...empty, [bucket]: ['2'] });
+    useBuildLibrary.setState(useBuildLibrary.getInitialState(), true);
+    initializeBuildLibrary();
+    expect(resolveBootVersion('')).toBe(empty.version);
+  });
+
+  it('keeps an empty named build on its original version', () => {
+    const library = parseLibrary(storage.get(LIBRARY_KEY)!);
+    library.builds[0]!.snapshot = empty;
+    storage.set(LIBRARY_KEY, JSON.stringify(library));
+    reload();
+    expect(useStore.getState().activeVersion).toBe(empty.version);
+    expect(useBuildLibrary.getState().library.activeId).toBe('original');
+    expect(loadPersistedSnapshot()).toEqual(empty);
+  });
+
+  it('respects an explicit empty share link until the visitor returns without the link', () => {
+    setDraft(empty);
+    location.hash = '#v=0.5.2&c=Witch';
+    reload();
+    expect(useStore.getState().activeVersion).toBe('0.5.2');
+    expect(loadPersistedSnapshot()?.version).toBe('0.5.2');
+    location.hash = '';
+    reload();
+    expect(useStore.getState().activeVersion).toBe(DEFAULT_VERSION);
+  });
 });
 
 describe('refresh after sharing', () => {
@@ -177,8 +239,9 @@ describe('build restore save failures', () => {
     // A base-URL reload selects the recovered draft, keeping the source available.
     location.hash = '';
     reload();
-    expect(resolveBootVersion('')).toBe('0.5.2');
-    expect(loadPersistedSnapshot()).toEqual(library.draft);
+    const expectedVersion = mode === 'blank fallback' ? DEFAULT_VERSION : '0.5.2';
+    expect(useStore.getState().activeVersion).toBe(expectedVersion);
+    expect(loadPersistedSnapshot()).toEqual({ ...library.draft, version: expectedVersion });
     expect(useBuildLibrary.getState().library.builds[0]!.snapshot).toEqual(original);
   });
 
