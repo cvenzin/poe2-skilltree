@@ -1,11 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_VERSION } from './src/data/versions.ts'
+import { sitemapDates } from './scripts/sitemap.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
-  plugins: [react()],
+  define: {
+    'import.meta.env.TREE_PATCH': JSON.stringify(DEFAULT_VERSION),
+  },
+  plugins: [react(), sitemapDates()],
   build: {
     chunkSizeWarningLimit: 750,
     rolldownOptions: {

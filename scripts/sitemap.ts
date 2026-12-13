@@ -1,0 +1,42 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Plugin } from 'vite';
+import { DEFAULT_VERSION } from '../src/data/versions.ts';
+
+const sources = {
+  'https://poe2planner.app/': [
+    'index.html', 'src/App.tsx', 'src/ui', 'src/data/versions.ts',
+    `public/trees/${DEFAULT_VERSION}/data.json`,
+  ],
+  'https://poe2planner.app/guides/export-to-poe2/': ['guides/export-to-poe2/index.html', 'public/guides'],
+};
+
+function git(...args: string[]) {
+  const result = spawnSync('git', args, { encoding: 'utf8' });
+  return result.status === 0 ? result.stdout.trim() : '';
+}
+
+export function addSitemapDates(xml: string, lastChange: (paths: string[]) => string) {
+  for (const [url, paths] of Object.entries(sources)) {
+    const date = lastChange(paths);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const location = `<loc>${url}</loc>`;
+    xml = xml.replace(location, `${location}\n    <lastmod>${date}</lastmod>`);
+  }
+  return xml;
+}
+
+/** Only annotate the production copy. A shallow checkout can give every file the same date. */
+export function sitemapDates(): Plugin {
+  return {
+    name: 'sitemap-dates',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (!dir || git('rev-parse', '--is-shallow-repository') !== 'false') return;
+      const file = join(dir, 'sitemap.xml');
+      const xml = readFileSync(file, 'utf8');
+      writeFileSync(file, addSitemapDates(xml, (paths) => git('log', '-1', '--format=%cs', '--', ...paths)));
+    },
+  };
+}

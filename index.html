@@ -12,8 +12,8 @@
          mitigation, not a guarantee. -->
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
-    <title>PoE 2 Passive Skill Tree Planner | PoE 2 Planner</title>
-    <meta name="description" content="Create and share your Path of Exile 2 builds with a free passive skill tree planner for mobile and desktop. No account needed." />
+    <title>PoE2 Passive Skill Tree Planner – Path of Exile 2</title>
+    <meta name="description" content="Explore the Path of Exile 2 passive skill tree for patch %TREE_PATCH%. Search passives, choose an ascendancy, plan weapon sets and export your build to PoE 2." />
     <link rel="canonical" href="https://poe2planner.app/" />
     <meta name="robots" content="index, follow" />
 
@@ -32,27 +32,29 @@
     <meta name="theme-color" content="#141a24" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="PoE 2 Passive Skill Tree Planner | PoE 2 Planner" />
-    <meta property="og:description" content="Create and share your Path of Exile 2 builds with a free passive skill tree planner for mobile and desktop. No account needed." />
+    <meta property="og:title" content="PoE2 Passive Skill Tree Planner – Path of Exile 2" />
+    <meta property="og:description" content="Plan your PoE 2 passive tree for patch %TREE_PATCH% on mobile or desktop. Preview paths, share a build link or export your tree to the in-game Build Planner." />
     <meta property="og:url" content="https://poe2planner.app/" />
     <meta property="og:image" content="https://poe2planner.app/social-preview.png" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="PoE 2 Planner — Forge your own path. A gold and teal gem emblem beside an illuminated passive skill tree. Free for mobile and desktop." />
+    <meta property="og:image:alt" content="PoE 2 Planner — Forge your own path. A gold and teal gem emblem beside an illuminated passive skill tree." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="PoE 2 Planner" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PoE 2 Passive Skill Tree Planner | PoE 2 Planner" />
-    <meta name="twitter:description" content="Create and share your Path of Exile 2 builds with a free passive skill tree planner for mobile and desktop. No account needed." />
+    <meta name="twitter:title" content="PoE2 Passive Skill Tree Planner – Path of Exile 2" />
+    <meta name="twitter:description" content="Plan your PoE 2 passive tree for patch %TREE_PATCH% on mobile or desktop. Preview paths, share a build link or export your tree to the in-game Build Planner." />
     <meta name="twitter:image" content="https://poe2planner.app/social-preview.png" />
-    <meta name="twitter:image:alt" content="PoE 2 Planner — Forge your own path. A gold and teal gem emblem beside an illuminated passive skill tree. Free for mobile and desktop." />
+    <meta name="twitter:image:alt" content="PoE 2 Planner — Forge your own path. A gold and teal gem emblem beside an illuminated passive skill tree." />
 
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://poe2planner.app/#website",
       "name": "PoE 2 Planner",
+      "alternateName": "PoE2 Planner",
       "url": "https://poe2planner.app/"
     }
     </script>
@@ -60,9 +62,19 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
+      "@id": "https://poe2planner.app/#planner",
       "name": "PoE 2 Planner",
       "url": "https://poe2planner.app/",
-      "description": "Create and share your Path of Exile 2 builds with a free passive skill tree planner for mobile and desktop. No account needed.",
+      "isPartOf": { "@id": "https://poe2planner.app/#website" },
+      "inLanguage": "en",
+      "description": "Plan and share Path of Exile 2 passive skill trees on mobile and desktop, including patch %TREE_PATCH%.",
+      "featureList": [
+        "Search passive skills by name or stat",
+        "Preview paths and point costs for your class and ascendancy",
+        "Plan separate weapon sets",
+        "Save builds in your browser and share them by link",
+        "Export a .build file for the in-game Build Planner"
+      ],
       "applicationCategory": "GameApplication",
       "operatingSystem": "Web",
       "browserRequirements": "Requires JavaScript and a modern browser with WebGL support.",
@@ -73,9 +85,9 @@
     </script>
   </head>
   <body>
-    <div id="root">
+    <main id="root" aria-label="PoE 2 passive skill tree planner">
       <noscript>
-        <main style="max-width: 720px; margin: 4em auto; padding: 0 1.5em; font-family: system-ui, sans-serif; color: #ddd;">
+        <div style="max-width: 720px; margin: 4em auto; padding: 0 1.5em; font-family: system-ui, sans-serif; color: #ddd;">
           <h1>PoE 2 Planner</h1>
           <p>
             Create and share your Path of Exile 2 builds with a free passive
@@ -90,9 +102,9 @@
             <a href="https://github.com/cvenzin/poe2-skilltree">source on GitHub</a>
             for screenshots and project details.
           </p>
-        </main>
+        </div>
       </noscript>
-    </div>
+    </main>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
