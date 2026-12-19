@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fontBody, palette } from './theme';
+import { fontBody } from './theme';
 
 const displayFace = 'OptimusPrincepsSemiBold';
 const displayFont = `700 30px ${displayFace}`;
@@ -19,11 +19,12 @@ export default function LoadingScreen({ version }: Readonly<{ version: string | 
   }, []);
 
   return (
-    <div style={overlayStyle}>
+    <div className="loading-screen">
       {titleFont && (
-        <div role="status" style={{ textAlign: 'center' }}>
-          <h1 style={{ ...titleStyle, fontFamily: titleFont }}>PoE 2 Skill Tree</h1>
-          <p className="loading-subtitle" style={{ marginTop: '0.6rem' }}>
+        <div role="status">
+          <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="44" height="44" alt="" />
+          <h1 style={{ fontFamily: titleFont }}>PoE 2 Skill Tree</h1>
+          <p className="loading-subtitle">
             {version ? `Loading skill tree ${version}…` : 'Initialising…'}
           </p>
         </div>
@@ -31,24 +32,3 @@ export default function LoadingScreen({ version }: Readonly<{ version: string | 
     </div>
   );
 }
-
-const overlayStyle: React.CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: 16,
-  fontFamily: fontBody,
-  color: palette.textPrimary,
-  background: palette.panelBgSolid,
-};
-
-const titleStyle: React.CSSProperties = {
-  margin: 0,
-  fontWeight: 700,
-  fontSize: 30,
-  letterSpacing: 1,
-  color: palette.textTitle,
-  textShadow: `0 0 12px ${palette.runeGlow}, 0 1px 2px rgba(0, 0, 0, 0.8)`,
-};

@@ -1,3 +1,4 @@
+import ControlIcon from './ControlIcon';
 import { hasThirdSet, isWeaponMastery } from '../state/weaponMasteries';
 import { useStore } from '../state/store';
 import { bucketOf, type AllocationMode } from '../state/allocation';
@@ -12,6 +13,7 @@ import { attributeNode } from '../state/attributes';
 import { passiveTooltipNode } from '../interaction/passiveEffects';
 import NodeTooltipFrame from './NodeTooltipFrame';
 import InstillingInfo from './InstillingInfo';
+import './NodeTooltip.css';
 
 /**
  * DOM-overlay tooltip anchored near the cursor at the hovered node's client
@@ -53,7 +55,7 @@ export default function NodeTooltip() {
 
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
   const contents = <>
-    <NodeTooltipContents node={node} bucket={bucket} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    <NodeTooltipContents node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>
       {variant && <NodeTooltipContents node={variant} bucket={null} />}
       <div className="node-tooltip-note">{variant ? 'Change choice or refund' : 'Choose an option'}</div>
@@ -65,13 +67,16 @@ export default function NodeTooltip() {
       Choose a specific set under Weapon Masteries.
     </div>}
     {proposal && typeof proposal !== 'string' && proposal.path.length > 0 &&
-      <div className="node-tooltip-note">{pathCost(allocation, proposal.next, data, ascendancyId)}</div>}
-    {error && hovered.inputType !== 'keyboard' && <div className="node-tooltip-note">{error}</div>}
-    {refund && <div className="node-tooltip-note">{refund === 'Free' ? 'No points refunded' : `${refund} refunded`}</div>}
+      <div className="node-tooltip-cost">
+        <span>Path cost</span>
+        <strong>{pathCost(allocation, proposal.next, data, ascendancyId)}</strong>
+      </div>}
+    {error && hovered.inputType !== 'keyboard' && <div className="node-tooltip-note ui-warning">{error}</div>}
+    {refund && <div className="node-tooltip-cost">{refund === 'Free' ? 'No points refunded' : `${refund} refunded`}</div>}
     {isMobile && !node.variantEffects && previewPath?.length && proposal && typeof proposal !== 'string' && !proposal.error
       ? <div className="node-tooltip-note">Tap again to allocate</div> : null}
   </>;
-  if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
+  if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector title={node.name ?? original.name} nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
   return (
     <NodeTooltipFrame key={`${isMobile}:${hovered.nodeKey}`} hovered={hovered} isMobile={isMobile}>
       {contents}
@@ -79,19 +84,19 @@ export default function NodeTooltip() {
   );
 }
 
-function NodeTooltipContents({ node, bucket, dismissible, third }: Readonly<{ node: TreeNode; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean }>) {
+function NodeTooltipContents({ node, bucket, dismissible, third, showTitle = true }: Readonly<{ node: TreeNode; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean; showTitle?: boolean }>) {
   const stats = node.stats ?? [];
   return (
     <>
-      <div style={dismissible ? { ...headerStyle, position: 'sticky', top: 0, zIndex: 1, padding: '8px 40px', background: palette.panelBgSolid } : headerStyle}>
-        {node.name}
+      {showTitle && <div className="node-tooltip-title" style={{ fontFamily: fontDisplay, color: palette.textTitle }}>
+        <span>{node.name}</span>
         {dismissible && <button className="node-tooltip-close" type="button" aria-label="Dismiss node inspection"
-          onClick={() => useStore.getState().dismissInspection()}>×</button>}
-      </div>
+          onClick={() => useStore.getState().dismissInspection()}><ControlIcon name="close" /></button>}
+      </div>}
       {stats.length > 0 && (
         <ul style={statsListStyle}>
           {stats.map((s) => (
-            <li key={s} style={statLineStyle}>
+            <li key={s}>
               <StatBody text={s} />
             </li>
           ))}
@@ -179,7 +184,7 @@ function StatTokens({ text }: Readonly<{ text: string }>) {
 
 const underlineStyle: React.CSSProperties = {
   textDecoration: 'underline',
-  textDecorationColor: palette.textMetal,
+  textUnderlineOffset: '0.15em',
 };
 
 // Allocation-state footer: a separated block under the stats listing the
@@ -209,35 +214,14 @@ const allocLabelStyle: React.CSSProperties = {
   flexShrink: 0,
 };
 
-const headerStyle: React.CSSProperties = {
-  textAlign: 'center',
-  fontSize: 'var(--font-node-title)',
-  fontWeight: 700,
-  fontFamily: fontDisplay,
-  color: palette.textTitle,
-  background: palette.headerBg,
-  padding: '8px 14px',
-  borderBottom: `1px solid ${palette.border}`,
-  letterSpacing: 0.6,
-  textShadow: `0 0 8px ${palette.runeGlow}, 0 1px 2px rgba(0, 0, 0, 0.8)`,
-};
-
 const statsListStyle: React.CSSProperties = {
   margin: 0,
-  padding: '10px 14px',
+  color: palette.textStat,
+  padding: '11px 15px',
   listStyle: 'none',
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
-};
-
-// Each top-level entry gets a left-border accent stripe so adjacent entries
-// stay visually distinct even when one entry wraps to multiple lines or
-// contains an embedded sub-bullet list. The stripe is the entry boundary.
-const statLineStyle: React.CSSProperties = {
-  color: palette.textMetal,
-  borderLeft: `2px solid ${palette.runeDark}`,
-  paddingLeft: 8,
 };
 
 const statBodyStyle: React.CSSProperties = {

@@ -7,11 +7,11 @@ interface BudgetChipProps {
   cap?: number;
   kind: 'passive' | 'ascendancy' | 'weaponSet1' | 'weaponSet2' | 'weaponSet3';
   note?: string;
-  emphasized?: boolean;
+  inTable?: boolean;
 }
 
 /** Rejection ticks remount the affected counter to replay its feedback. */
-export default function BudgetChip({ label, count, cap, kind, note, emphasized = false }: Readonly<BudgetChipProps>) {
+export default function BudgetChip({ label, count, cap, kind, note, inTable = false }: Readonly<BudgetChipProps>) {
   const tick = useStore((s) => {
     switch (kind) {
       case 'passive': return s.passiveRejectionTick;
@@ -23,11 +23,14 @@ export default function BudgetChip({ label, count, cap, kind, note, emphasized =
   });
   const over = cap !== undefined && count > cap;
   return (
-    <div key={tick} className="budget-chip" data-kind={kind} data-emphasized={emphasized}
+    <div key={tick} className="budget-chip" data-kind={kind}
       data-over={over} data-rejected={tick > 0}>
-      <span className="budget-chip__label">{label}</span>
-      <span className="budget-chip__value">{count}{cap !== undefined && <><span className="budget-chip__cap"> / {cap}</span></>}</span>
+      <span className={inTable ? 'visually-hidden' : 'budget-chip__label'}>{label}</span>
+      <span className="budget-chip__value">{count}{cap !== undefined && <span className="budget-chip__cap"> / {cap}</span>}</span>
       {note && <span className="budget-chip__note">{note}</span>}
+      {!inTable && cap !== undefined && (
+        <meter aria-hidden="true" min={0} max={cap} value={count} className="budget-chip__meter" />
+      )}
     </div>
   );
 }

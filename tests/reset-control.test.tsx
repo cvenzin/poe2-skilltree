@@ -40,6 +40,8 @@ it('shows the R confirmation in a collapsed toolbar before accepting a second de
     expect(render()).toContain('Open build controls');
     press();
     expect(render()).toContain('aria-label="Reset allocation"');
+    expect(render()).toContain('Reset 11 nodes');
+    expect(render()).toMatch(/<button[^>]+autofocus=""[^>]*>Cancel<\/button>/i);
     press(true);
     expect(useStore.getState().allocation).toBe(source);
     press();

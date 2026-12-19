@@ -62,7 +62,7 @@ const containerStyle: CSSProperties = {
   pointerEvents: 'none',
   background: palette.panelBg,
   border: `1px solid ${palette.border}`,
-  borderRadius: 6,
+  borderRadius: 3,
   overflowY: 'auto',
   maxHeight: 'calc(100dvh - 16px)',
   touchAction: 'pan-y',

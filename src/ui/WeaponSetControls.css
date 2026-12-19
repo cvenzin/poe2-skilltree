@@ -1,0 +1,153 @@
+.toolbar-points {
+  --set-color: var(--ui-text-title);
+  position: relative;
+  container-type: inline-size;
+  padding-top: 6px;
+  border-top: 1px solid var(--ui-border);
+}
+.toolbar-points [data-mode=set1] { --set-color: #70c991; }
+.toolbar-points [data-mode=set2] { --set-color: #e27273; }
+.toolbar-points [data-mode=set3] { --set-color: #c292fa; }
+.points-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+.points-heading h2, .toolbar-masteries legend {
+  margin: 0;
+  font: 600 1rem/1.4 var(--ui-display-font);
+  color: var(--ui-text-title);
+  letter-spacing: .35px;
+}
+.toolbar-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--toolbar-control-height);
+  cursor: pointer;
+}
+.toolbar-checkbox input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--field-edge);
+  background: var(--ui-field-bg);
+  box-shadow: inset 0 1px 4px #000;
+  cursor: pointer;
+}
+.toolbar-checkbox input:checked { border-color: var(--edge-highlight); }
+.toolbar-checkbox input:checked::after {
+  content: '';
+  height: 5px;
+  width: 10px;
+  border: solid var(--ui-text-title);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+@media (hover: hover) {
+  .toolbar-checkbox:hover input { border-color: var(--ui-text-title); }
+}
+.toolbar-checkbox:active input { background: var(--ui-header-bg); }
+.toolbar-editing, .toolbar-masteries { min-width: 0; margin: 0; padding: 0; border: 0; }
+.toolbar-segments { display: flex; align-items: center; gap: 5px; margin: 4px 0 10px; }
+.toolbar-segments > span { margin-right: 5px; color: var(--ui-text-metal); }
+.toolbar-segments .ui-button {
+  flex: 1 1 0;
+  position: relative;
+  padding: 4px 2px;
+  color: color-mix(in srgb, var(--set-color) 90%, white);
+  font-weight: 600;
+  background: linear-gradient(#232325, #151517);
+  border-color: #625a4c;
+}
+.toolbar-segments .ui-button[aria-pressed=true] {
+  border-color: var(--set-color);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--set-color) 20%, #141414), #171718);
+  box-shadow: inset 0 -2px var(--set-color), inset 0 1px 3px #040404;
+}
+.toolbar-segments .ui-button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top-color: var(--set-color);
+  border-bottom: 0;
+}
+.toolbar-hint { margin: 4px 0 8px; color: var(--ui-text-muted); font-size: var(--font-hint); line-height: 1.4; }
+
+.weapon-budgets {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: var(--ui-field-bg);
+  border: 1px solid var(--ui-divider);
+}
+.weapon-budgets th, .weapon-budgets td { padding: 7px 9px; }
+.weapon-budgets th:first-child { text-align: left; padding-left: 14px; }
+.weapon-budgets thead th {
+  font-size: var(--font-hint);
+  font-weight: 500;
+  color: var(--ui-text-metal);
+  background: var(--ui-header-bg);
+}
+.weapon-budgets tbody th { color: var(--set-color); font-weight: 600; white-space: nowrap; }
+.weapon-budgets tbody :is(th, td) { border-top: 1px solid #332f28; }
+.weapon-budgets tr[data-editing=true] { background: color-mix(in srgb, var(--set-color) 11%, var(--ui-field-bg)); }
+.weapon-budgets [data-editing=true] th { position: relative; box-shadow: inset 2px 0 var(--set-color); }
+.weapon-budgets [data-editing=true] th::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: calc(50% - 4px);
+  border: 4px solid transparent;
+  border-left-color: currentColor;
+}
+.points-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 6px 0 2px; }
+.points-summary .budget-chip:has(.budget-chip__note) { flex-basis: 100%; }
+.points-summary .budget-chip:not(:has(.budget-chip__note)) { justify-content: space-between; }
+.points-summary:has(.budget-chip + .budget-chip) .budget-chip:not(:has(.budget-chip__note)) { flex: 1 1 9rem; }
+.weapon-budgets + .points-summary .budget-chip__meter { display: none; }
+.toolbar-masteries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.toolbar-masteries legend { padding: 0 0 6px; }
+.toolbar-masteries label { display: grid; gap: 4px; font-size: var(--font-label); color: var(--set-color); }
+.toolbar-masteries select { width: 100%; }
+@media (min-width: 1025px) and (pointer: fine) {
+  .tree-toolbar .toolbar-masteries select { padding-inline: 4px 19px; background-position: right 2px center; }
+}
+
+@container (max-width: 22rem) {
+  .weapon-budgets th, .weapon-budgets td { padding-inline: 5px; }
+  .weapon-budgets th:first-child { padding-left: 10px; }
+  .weapon-budgets thead th { font-size: .8125rem; }
+}
+@container (max-width: 19rem) {
+  .toolbar-segments { flex-wrap: wrap; }
+  .toolbar-segments > span { flex: 0 0 100%; font-size: var(--font-label); }
+  .weapon-budgets, .weapon-budgets tbody { display: block; }
+  .weapon-budgets thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; width: 1px; }
+  .weapon-budgets tr { display: grid; grid-template-columns: 1fr 1fr 1.35fr; border-top: 1px solid var(--ui-divider); }
+  .weapon-budgets tr:first-child { border-top: 0; }
+  .weapon-budgets tbody th { grid-column: 1 / -1; padding: 6px 12px 2px; }
+  .weapon-budgets tbody :is(th, td) { border-top: 0; }
+  .weapon-budgets td { text-align: center; padding: 0 1px 7px; font-size: .9375rem; }
+  .weapon-budgets td::before { display: block; font-size: .75rem; color: var(--ui-text-muted); margin-bottom: 4px; }
+  .weapon-budgets td:nth-child(2)::before { content: 'Active' / ''; }
+  .weapon-budgets td:nth-child(3)::before { content: 'Remaining' / ''; }
+  .weapon-budgets td:nth-child(4)::before { content: 'Specialization' / ''; }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .toolbar-masteries { grid-template-columns: 1fr; }
+  .toolbar-masteries label { grid-template-columns: 4rem minmax(0, 1fr); align-items: center; }
+}
+@media (forced-colors: active) {
+  .toolbar-checkbox input { appearance: auto; }
+  .toolbar-checkbox input:checked::after { display: none; }
+  .toolbar-segments .ui-button[aria-pressed=true] { outline: 1px solid Highlight; }
+}

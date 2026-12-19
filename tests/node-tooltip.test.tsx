@@ -35,6 +35,7 @@ it.each([['touch', 100, 'bottom'], ['touch', 700, 'top'], ['mouse', 100, null]] 
       expect(html).not.toContain('Click node');
       expect(html).toContain('pointer-events:none');
     }
+    expect(html).toContain('Path cost');
     expect(html).toContain('2 passive points');
     expect(html).not.toContain('nodes added');
     expect(html).not.toContain('nodes removed');
@@ -71,6 +72,7 @@ it('shows a concise refund for destructive mouse hover without action buttons', 
   useStore.setState({ hovered: { nodeKey: '3', clientX: 100, clientY: 100, inputType: 'mouse' } });
   const html = renderToStaticMarkup(<NodeTooltip />);
   expect(html).toContain('2 passive points refunded');
+  expect(html).not.toContain('Path cost');
   expect(html).not.toContain('<button');
   expect(html).not.toContain('nodes removed');
 });
@@ -125,7 +127,8 @@ it('keeps keyboard details and actions separate from ordinary mouse inspection',
   const html = renderToStaticMarkup(<NodeTooltip />);
   expect(html).toContain('<dialog');
   expect(html).toContain('Allocate path');
-  expect(html).toContain('Close');
+  expect(html).toContain('Close inspection');
+  expect(html.match(/>Target</g)).toHaveLength(1);
 });
 
 it('shows the touch cue only for a valid pending preview', () => {
@@ -167,6 +170,7 @@ it.each(['mouse', 'touch', 'keyboard'] as const)('shows anoint ingredients in or
   useStore.setState({ hovered: { nodeKey: '3', clientX: 100, clientY: 100, inputType }, previewPath: ['3'] });
   const html = renderToStaticMarkup(<NodeTooltip />);
   expect(html).toContain('Instilling only');
+  expect(html).not.toContain('Path cost');
   expect(html).toContain('Cannot be allocated with passive points.');
   expect(html).toContain('+5% to Quality of all Skills');
   expect(html).toContain('aria-label="Instilling recipe"');

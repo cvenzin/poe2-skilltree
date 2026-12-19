@@ -1,0 +1,72 @@
+.site-info {
+  --right: max(12px, env(safe-area-inset-right));
+  --bottom: max(12px, env(safe-area-inset-bottom));
+  position: fixed;
+  right: var(--right);
+  bottom: var(--bottom);
+  z-index: 50;
+  pointer-events: auto;
+}
+.site-info-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 9px;
+  color: var(--ui-text-title);
+  background: var(--title-rail);
+  border: 1px solid var(--ui-border);
+  border-radius: 3px;
+  box-shadow: var(--ui-panel-shadow);
+  font: var(--font-hint) var(--ui-body-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.site-info-button span {
+  padding-right: 9px;
+  border-right: 1px solid var(--ui-border);
+}
+.site-info-button svg { color: var(--ui-rune); }
+.site-info-button[aria-expanded=true] {
+  background: var(--ui-rune-dark);
+  border-color: var(--ui-rune);
+}
+.site-info-button:active { box-shadow: var(--pressed-shadow); }
+@media (hover: hover) {
+  .site-info-button:hover { border-color: var(--edge-highlight); filter: brightness(1.15); }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .site-info-button { min-height: 44px; min-width: 44px; justify-content: center; }
+}
+.site-info__panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - var(--right) - max(12px, env(safe-area-inset-left))));
+  max-height: calc(100dvh - var(--bottom) - 64px - env(safe-area-inset-top));
+  padding: 0 16px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.site-info__panel header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -16px 12px;
+  padding: 0 52px 0 14px;
+  min-height: 52px;
+  background: var(--title-rail);
+}
+.site-info__panel h2 { margin: 0; color: var(--ui-text-title); font: 600 1.125rem var(--ui-display-font); }
+.site-info__panel p { margin: 0; }
+.site-info__panel footer {
+  margin: 4px -16px 0;
+  padding: 12px 16px 16px;
+  background: rgb(0 0 0 / 18%);
+  border-top: 1px solid var(--ui-divider);
+  color: var(--ui-text-muted);
+  font-size: var(--font-ui);
+}

@@ -32,15 +32,15 @@ export default function AttributeRemoval({ nodeKey, data, editable }: Readonly<{
         {removalImpact(review.source, review.proposal.next, data, review.ascendancyId)}.
       </p>
       <div className="attribute-dialog__remove-actions">
-        <button ref={cancel} type="button" className="attribute-dialog__action"
+        <button ref={cancel} type="button" className="ui-button attribute-dialog__action"
           onClick={() => { const live = useStore.getState(); if (live.pendingRemoval === review) live.cancelRemoval(); }}>Cancel</button>
-        <button type="button" className="attribute-dialog__action attribute-dialog__danger" aria-describedby="attribute-removal-impact"
+        <button type="button" className="ui-button ui-danger attribute-dialog__action" aria-describedby="attribute-removal-impact"
           onClick={() => { const live = useStore.getState(); if (live.pendingRemoval === review) live.confirmRemoval(); }}>Remove</button>
       </div>
     </> : <>
       <p>Removing this node also removes any passives that depend on its path.</p>
       {error && <p role="status">{error}</p>}
-      <button ref={button} type="button" className="attribute-dialog__action attribute-dialog__danger" disabled={!editable || !!error}
+      <button ref={button} type="button" className="ui-button ui-danger attribute-dialog__action" disabled={!editable || !!error}
         onPointerEnter={() => { hovering.current = true; useStore.getState().setAttributeRemovalPreview(nodeKey); }}
         onPointerLeave={(event) => {
           hovering.current = false;

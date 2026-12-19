@@ -154,9 +154,11 @@ visible, with a note to enable the controls to edit those allocations.
 It's a free user preference (not persisted); loading a build that already uses
 sets flips it on so points are never hidden.
 
-The toolbar shows each available set's active total and remaining points.
-It highlights the edited set. The breakdown lists shared passives, each
-set's specialization usage and a separate ascendancy row. These counters
+Each set has a row for its active total, remaining points and specialization usage.
+The selected set button and matching row carry a notch and the set’s tree color.
+Shared passives and ascendancy points appear separately below the rows.
+A shared-only build with the toggle off shows its remaining points and usage
+bars for the passive budget and any selected ascendancy. These counters
 use `countBudgets` and `effectiveBudgetCaps`. Mastery selectors stay available
 while Manifold Master is allocated, even with branch editing turned off.
 

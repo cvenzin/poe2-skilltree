@@ -1,0 +1,49 @@
+.node-tooltip-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--title-rail);
+  box-shadow: inset 0 1px rgb(255 232 172 / 18%);
+  text-align: center;
+  font-size: var(--font-node-title);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 2px black;
+}
+/* Short tapered ornaments can shrink to leave room for long passive names. */
+.node-tooltip-title::before, .node-tooltip-title::after {
+  content: '';
+  flex: 1 1 0;
+  max-width: 65px;
+  height: 9px;
+  background: linear-gradient(90deg, #6c5532, #dabc81);
+  clip-path: polygon(0 50%, calc(100% - 9px) 40%, calc(100% - 5px) 0,
+    100% 50%, calc(100% - 5px) 100%, calc(100% - 9px) 60%);
+}
+.node-tooltip-title::after { transform: scaleX(-1); }
+.node-tooltip-title:has(.node-tooltip-close) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 44px;
+}
+.node-tooltip-close { position: absolute; top: 0; right: 0; }
+.node-tooltip-cost {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ui-divider);
+  background: rgb(255 221 159 / 4%);
+  color: var(--ui-text-metal);
+  padding: 7px 15px;
+  font-size: var(--font-ui);
+}
+.node-tooltip-cost strong { color: var(--ui-text-title); font-weight: 600; }
+.node-tooltip-note { padding: 5px 15px 8px; font-size: var(--font-hint); }

@@ -1,9 +1,9 @@
+import ControlIcon from './ControlIcon';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
 import { allAllocated } from '../state/allocation';
 import { attributeOptions } from '../state/attributes';
 import AttributeDialog from './AttributeDialog';
-import { controlHeight, fontBody, fontDisplay, palette, panelShadow } from './theme';
 import './AttributeControls.css';
 
 export default function AttributeControls({ data, showTrigger = true }: Readonly<{ data: TreeData; showTrigger?: boolean }>) {
@@ -17,13 +17,13 @@ export default function AttributeControls({ data, showTrigger = true }: Readonly
   const unspecified = [...allAllocated(allocation)].filter((key) => data.nodes[key]?.isGenericAttribute && !choices[key]).length;
 
   return (
-    <div className="attribute-controls" style={themeVars}>
+    <div className="attribute-controls">
       {showTrigger && <div className="attribute-controls__area">
         <span className="attribute-controls__label">Default for new attribute nodes</span>
-        <button type="button" className="attribute-controls__trigger" onClick={() => openEditor({ kind: 'default' })}
+        <button type="button" className="ui-field attribute-controls__trigger" onClick={() => openEditor({ kind: 'default' })}
         aria-haspopup="dialog"
         aria-label={`Default for new attribute nodes: ${selected?.override.name ?? 'Choose'}`}>
-        <strong>{selected?.override.name ?? 'Choose bonus'}</strong><span aria-hidden="true">▾</span>
+        <strong>{selected?.override.name ?? 'Choose bonus'}</strong><ControlIcon name="down" size={16} />
         </button>
         {unspecified > 0 && <button type="button" className="attribute-controls__unspecified"
           aria-haspopup="dialog" onClick={() => openEditor({ kind: 'default' })}>
@@ -34,13 +34,3 @@ export default function AttributeControls({ data, showTrigger = true }: Readonly
     </div>
   );
 }
-
-const themeVars = {
-  '--attribute-bg': palette.panelBgSolid, '--attribute-field': palette.fieldBg,
-  '--attribute-border': palette.border, '--attribute-text': palette.textPrimary,
-  '--attribute-muted': palette.textMuted, '--attribute-title': palette.textTitle,
-  '--attribute-accent': palette.rune, '--attribute-danger': palette.dangerText,
-  '--attribute-body-font': fontBody, '--attribute-title-font': fontDisplay,
-  '--attribute-shadow': panelShadow,
-  '--attribute-control-height': controlHeight,
-} as React.CSSProperties;

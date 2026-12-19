@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useStore } from '../state/store';
-import { palette, fontBody } from './theme';
 
 const DISMISS_MS = 3200;
 
@@ -23,28 +22,8 @@ export default function ValidationToast() {
   if (!message) return null;
 
   return (
-    <output style={toastStyle} aria-live="assertive">
+    <output className="ui-warning validation-toast" aria-live="assertive">
       {message}
     </output>
   );
 }
-
-const toastStyle: React.CSSProperties = {
-  position: 'fixed',
-  top: 16,
-  left: '50%',
-  transform: 'translateX(-50%)',
-  maxWidth: 'min(520px, calc(100vw - 32px))',
-  boxSizing: 'border-box',
-  padding: '8px 16px',
-  background: palette.dangerBg,
-  border: `1px solid ${palette.dangerBorder}`,
-  borderRadius: 6,
-  color: palette.dangerText,
-  fontFamily: fontBody,
-  fontSize: 'var(--font-ui)',
-  textAlign: 'center',
-  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.55)',
-  zIndex: 130,
-  pointerEvents: 'none',
-};

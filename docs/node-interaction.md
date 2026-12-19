@@ -69,7 +69,10 @@ Traditions of Combat retains separate clickable option nodes.
 
 ## Keyboard access
 
-Search highlights matching nodes on the tree. Unlocking or refunding a skill refreshes
+Search highlights matching nodes on the tree and shows the count or “No matches” for a nonblank query. Stepping
+through results shows the current position and total. On desktop, focused search
+shows keyboard hints. An empty result suggests a shorter search and shows how
+to clear it with Escape. Unlocking or refunding a skill refreshes
 those highlights even with the toolbar collapsed. Enter and Shift+Enter move
 through matches; Alt+Enter opens a separate accessible inspector for the
 current match. It provides the full node details and an action to allocate,
@@ -77,7 +80,8 @@ edit an attribute, or remove. Escape closes it and returns focus to search.
 Keyboard cascade removals use a confirmation. Undo and redo remain in the
 Build menu and are also available through their keyboard shortcuts. For more
 than ten allocated nodes, R opens the build controls and shows the reset
-confirmation. A second press confirms it. Holding R leaves the dialog open.
+confirmation with Cancel focused and the node count on the reset button.
+A second press of R confirms it. Holding R leaves the dialog open.
 
 ## Shared behavior
 

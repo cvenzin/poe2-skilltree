@@ -1,11 +1,12 @@
+import ControlIcon from './ControlIcon';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useStore } from '../state/store';
 import { allAllocated } from '../state/allocation';
 import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
 import { visibleSearchMatches } from '../interaction/search';
-import { palette, controlHeight } from './theme';
 import { proposeNodeEdit } from '../interaction/nodeActions';
+import './SearchInput.css';
 
 const DEBOUNCE_MS = 120;
 
@@ -17,7 +18,7 @@ interface SearchInputProps {
 /**
  * Search input on the toolbar.
  *
- *   `[🔍 input                         ] [×]`
+ *   `[🔍 input                  count   ×]`
  *
  * Debounces the keystroke → matches recompute by 120 ms so per-keystroke
  * scans coalesce. The search index is cached for the active tree and class.
@@ -72,12 +73,21 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
   }, [draft, query, resetToken, data, matches.length, setSearch]);
 
   const hasQuery = draft.length > 0;
+  // Don't report stale matches while the latest input is being debounced.
+  const feedback = draft === query && draft.trim() ? matchSummary(matches.length, cursor) : '';
+
+  const noResults = Boolean(feedback) && matches.length === 0;
+  const selected = cursor >= 0 ? matches[cursor] : undefined;
+  const announcement = feedback && selected
+    ? `Result ${cursor + 1} of ${matches.length}: ${overrides[selected]?.name ?? data.nodes[selected]?.name ?? 'Node'}`
+    : feedback;
 
   return (
-    <div className="tree-search" style={containerStyle}>
+    <div className="tree-search ui-field" data-empty={noResults || undefined}>
       <input
         ref={inputRef}
         type="search"
+        id="tree-search-input"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
@@ -107,24 +117,41 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
         aria-label="Search passive tree"
         aria-describedby="tree-search-help"
         aria-keyshortcuts="Alt+Enter"
-        style={inputStyle}
       />
-      <span className="visually-hidden" id="tree-search-help">Enter: next match. Shift+Enter: previous match. Alt+Enter: inspect and edit the selected node.</span>
-      <span className="visually-hidden" role="status">{cursor >= 0 && matches[cursor]
-        ? `Result ${cursor + 1} of ${matches.length}: ${overrides[matches[cursor]]?.name ?? data.nodes[matches[cursor]]?.name ?? 'Node'}` : `${matches.length} matches`}</span>
+      <span className="visually-hidden" id="tree-search-help">
+        {noResults ? 'Try a shorter search. Escape clears the search.'
+          : 'Enter: next match. Shift+Enter: previous match. Alt+Enter: inspect and edit the selected node.'}
+      </span>
+      <span className="visually-hidden" role="status">{announcement}</span>
+      <label className="tree-search__icon" htmlFor="tree-search-input" aria-hidden="true">
+        <ControlIcon name="search" size={16} />
+      </label>
+      <span className="tree-search__shortcuts" aria-hidden="true">
+        {noResults ? <><span>Try a shorter search</span><span><kbd>Esc</kbd> Clear</span></> : <>
+          <span><kbd>Enter</kbd> Next</span>
+          <span><kbd>Shift+Enter</kbd> Previous</span>
+          <span><kbd>Alt+Enter</kbd> Inspect</span>
+        </>}
+      </span>
+      {feedback && <span className="tree-search__count" aria-hidden="true">{feedback}</span>}
       {hasQuery && (
         <button
           type="button"
           onClick={() => { globalThis.clearTimeout(pendingTimer.current); setDraft(''); clearSearch(); inputRef.current?.focus(); }}
-          style={clearButtonStyle}
           title="Clear search (Esc)"
           aria-label="Clear search"
         >
-          ×
+          <ControlIcon name="close" size={16} />
         </button>
       )}
     </div>
   );
+}
+
+function matchSummary(count: number, cursor: number) {
+  if (count === 0) return 'No matches';
+  if (cursor >= 0) return `${cursor + 1} / ${count}`;
+  return count === 1 ? '1 match' : `${count} matches`;
 }
 
 /** Search is the keyboard entry point; its details never change the mouse tooltip. */
@@ -138,40 +165,3 @@ function inspectSearchResult(data: TreeData): void {
   state.setHoverState({ nodeKey: key, clientX: 0, clientY: 0, inputType: 'keyboard' },
     typeof proposal === 'string' ? null : proposal.path);
 }
-
-const containerStyle: React.CSSProperties = {
-  // Full-width search at the top of the toolbar content.
-  display: 'flex',
-  flexShrink: 0,
-  minWidth: 0,
-  alignItems: 'center',
-  gap: 4,
-  padding: '0 8px',
-  background: palette.fieldBg,
-  border: `1px solid ${palette.border}`,
-  borderRadius: 5,
-  minHeight: controlHeight,
-  boxSizing: 'border-box',
-};
-
-const inputStyle: React.CSSProperties = {
-  background: 'transparent',
-  color: palette.textPrimary,
-  border: 'none',
-  outline: 'none',
-  fontSize: 'var(--font-input)',
-  fontFamily: 'inherit',
-  flex: 1,
-  minWidth: 0,
-  padding: 0,
-};
-
-const clearButtonStyle: React.CSSProperties = {
-  background: 'transparent',
-  color: palette.textMuted,
-  border: 'none',
-  fontSize: '1rem',
-  lineHeight: 1,
-  cursor: 'pointer',
-  padding: '0 2px',
-};

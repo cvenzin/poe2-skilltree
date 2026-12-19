@@ -37,7 +37,7 @@ Live: <https://poe2planner.app/>
 - Shareable URL hash encodes class, ascendancy, allocations, and version.
 - Returning visitors with an unnamed draft and no allocated nodes start on
   the latest default tree. Named builds, populated drafts and shared links
-  keep their version. **Update a copy** offers the latest tree across releases,
+  keep their version. The copy action beside **Game patch** offers the latest tree,
   previews any lost allocations or choices and preserves the original build.
 - Manifold Master unlocks Set 3 for the Master at Arms. Assign a free Weapon
   Mastery to each set, and save or share all three branches.
@@ -46,19 +46,14 @@ Live: <https://poe2planner.app/>
   Follow the link inside the file to reopen the full plan, including Set 3.
 - Pan, wheel-zoom, and pinch-zoom on touch.
   Node interaction resumes after interrupted or cancelled touch gestures.
-- Responsive toolbar: Build toggle with a chevron in the heading font,
-  in-panel close button, full-width search, paired class/ascendancy controls,
-  and an accented export action. Mobile
-  controls have 44px touch targets and a shared, root-relative type scale: 16px
-  inputs and node descriptions, 15px buttons, 14px labels/hints, and 12px
-  metadata at the default browser font size. This reading scale applies up to
-  1024px wide and on devices with a coarse primary pointer, keeping landscape
-  phones and tablets readable too. The toolbar heading stays at 16px on small
-  screens. Tree zoom gestures control the camera independently of text sizing.
-  Labels wrap as needed; the panel scrolls on short screens while its
-  header stays visible. Mobile action rows scroll with the settings, with bottom
-  spacing to keep the final controls clear of the panel edge. The toolbar opens by default on desktop and starts
-  collapsed on mobile; opening and closing it keeps keyboard focus on the toggle.
+- The toolbar opens by default on desktop and starts collapsed on phones.
+  Opening or closing it keeps keyboard focus on the toggle. My builds and
+  search sit above class and ascendancy. The point budget compares each set’s
+  active, remaining and specialization points. Undo, redo, reset, share and
+  export stay visible while you scroll, except on very short screens where
+  the entire panel scrolls under its heading.
+  Phones, tablets up to 1024px and coarse pointers use 44px touch targets
+  and 16px inputs by default. Tree zoom remains independent of text size.
   Ctrl/Cmd+F opens collapsed controls and focuses search. Each new query starts
   with all matches highlighted; Enter selects its first result.
 - Mobile tooltips appear at the opposite screen edge
@@ -132,7 +127,7 @@ Shallow clones and source archives keep the undated sitemap.
 
 ### Saved builds
 
-Open the toolbar and use **Save to my builds** to name your current draft.
+Open the toolbar and use **Save** to name your current draft.
 The **My builds** selector lists each saved build with its class, ascendancy,
 and game patch. Use **New Build** for a blank draft. Open **Build actions** (•••)
 for **Rename** to change a name, **Duplicate** to experiment with a copy,
@@ -141,7 +136,7 @@ after confirmation. Changes save automatically; switching saves pending edits
 and clears undo/redo so history stays within one build.
 
 Existing single-build saves become **My build** automatically. A shared link
-opens as an independent draft; use **Save to my builds** to keep it. Changing
+opens as an independent draft; use **Save** to keep it. Changing
 tree versions creates a separate saved copy and keeps the original. The export
 dialog starts with the saved build's name.
 

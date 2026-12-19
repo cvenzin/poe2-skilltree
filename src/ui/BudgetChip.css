@@ -1,19 +1,40 @@
 .budget-chip {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
-  min-width: 0; padding: 6px 0; color: var(--toolbar-text);
-  font: var(--font-ui) var(--toolbar-body-font); font-variant-numeric: tabular-nums;
-  border-radius: 5px;
+  min-width: 0;
+  font: var(--font-ui)/1.4 var(--ui-body-font);
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
 }
-.budget-chip__label { color: var(--toolbar-metal); }
-.budget-chip__value { color: var(--toolbar-title); font-weight: 600; white-space: nowrap; }
-.budget-chip__cap { color: var(--toolbar-muted); font-weight: 400; }
-.budget-chip__note { color: var(--toolbar-metal); font-size: var(--font-hint); }
-.budget-chip[data-emphasized=true] { border-color: var(--toolbar-accent); background: var(--toolbar-field); }
-.budget-chip[data-over=true] { background: var(--toolbar-danger-bg); color: var(--toolbar-danger); }
-.budget-chip[data-over=true] .budget-chip__value { color: var(--toolbar-danger); }
+.points-summary .budget-chip {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 5px;
+  flex: 1 1 auto;
+}
+.budget-chip__label { color: var(--ui-text-metal); }
+.budget-chip__value { color: var(--ui-text-title); font-size: .9375rem; font-weight: 600; white-space: nowrap; }
+.budget-chip__cap { color: var(--ui-text-muted); font-size: var(--font-ui); font-weight: 400; }
+.budget-chip__note { color: var(--ui-text-metal); font-size: var(--font-hint); margin-left: auto; }
+.budget-chip__meter {
+  --fill: linear-gradient(90deg, #916537, #e4c384);
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  background: #33302a;
+  border: 0;
+}
+[data-kind=ascendancy] .budget-chip__meter { --fill: linear-gradient(90deg, #437b91, var(--ui-rune)); }
+.budget-chip__meter::-webkit-meter-bar { background: transparent; border: 0; height: 4px; border-radius: 0; }
+.budget-chip__meter::-webkit-meter-optimum-value { background: var(--fill); }
+.budget-chip__meter::-moz-meter-bar { background: var(--fill); }
+.budget-chip[data-over=true] { background: var(--ui-danger-bg); color: var(--ui-danger-text); }
+.budget-chip[data-over=true] .budget-chip__value { color: var(--ui-danger-text); }
 .budget-chip[data-rejected=true] { animation: poe2-shake 250ms, budget-rejection 650ms; }
 @keyframes budget-rejection {
-  0%, 50% { background: var(--toolbar-danger-bg); outline: 1px solid var(--toolbar-danger); }
+  0%, 50% { background: var(--ui-danger-bg); outline: 1px solid var(--ui-danger-text); }
 }
 @media (prefers-reduced-motion: reduce) {
   .budget-chip[data-rejected=true] { animation: budget-rejection 650ms; }

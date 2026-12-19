@@ -1,8 +1,8 @@
-.instilling-info { padding: 10px 14px; border-top: 1px solid; font-size: var(--font-hint); }
+.instilling-info { padding: 12px 16px; border-top: 1px solid; font-size: var(--font-body); line-height: 1.5; background: rgb(0 0 0 / 16%); }
 .instilling-info-title { font-weight: 600; }
 .instilling-info p { margin: 4px 0 10px; }
-.instilling-info-label { margin-bottom: 5px; }
-.instilling-info ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.instilling-info-label { margin-bottom: 8px; font-size: var(--font-ui); }
+.instilling-info ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .instilling-info li { display: flex; align-items: center; gap: 8px; }
 .instilling-info img { flex: 0 0 32px; object-fit: contain; }
-.instilling-step { opacity: .65; font-variant-numeric: tabular-nums; }
+.instilling-step { color: var(--ui-text-title); min-width: 1.2em; font-variant-numeric: tabular-nums; }

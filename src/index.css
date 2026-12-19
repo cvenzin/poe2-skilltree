@@ -1,7 +1,7 @@
-/* OptimusPrinceps SemiBold — carved Roman display face for the runic UI
+/* OptimusPrinceps SemiBold — carved Roman display face for the planner UI
  * titles. By Manfred Klein, free for personal + commercial use (redistribution
  * allowed). Self-hosted so it renders for every visitor; `swap` shows the
- * Cinzel fallback until it loads. See src/ui/theme.ts `fontDisplay`. */
+ * Cinzel fallback until it loads. See src/ui/theme.css. */
 @font-face {
   font-family: 'OptimusPrincepsSemiBold';
   src: url('/fonts/OptimusPrincepsSemiBold.ttf') format('truetype');
@@ -11,7 +11,7 @@
 }
 
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--ui-body-font);
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -43,27 +43,35 @@ body {
 a { color: inherit; }
 canvas { -webkit-touch-callout: none; user-select: none; }
 
-/* Loading-splash pulse: the subtitle's rune-blue glow breathes in and out so
- * the splash reads as "working", not frozen, while the tree data + image
- * atlases download. A glow (not a text-reveal sweep) so it looks right even
- * when loading finishes in a single pulse. */
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, var(--ui-panel-bg-solid), var(--ui-field-bg) 72%);
+}
+.loading-screen h1 {
+  margin: 8px 0 0;
+  font-size: 30px;
+  letter-spacing: 1px;
+  color: var(--ui-text-title);
+  text-shadow: 0 1px 2px black;
+}
 .loading-subtitle {
-  animation: poe2-glow-pulse 1.6s ease-in-out infinite;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  background: linear-gradient(90deg, transparent, var(--ui-border), transparent) center top / 100% 1px no-repeat;
+  color: var(--ui-rune);
+  font-size: var(--font-body);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .loading-subtitle { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-subtitle { animation: poe2-glow-pulse 1.6s ease-in-out infinite alternate; }
 }
-
 @keyframes poe2-glow-pulse {
-  0%, 100% {
-    opacity: 0.65;
-    text-shadow: 0 0 4px rgba(93, 180, 255, 0.25);
-  }
-  50% {
-    opacity: 1;
-    text-shadow: 0 0 10px rgba(93, 180, 255, 0.65), 0 0 22px rgba(93, 180, 255, 0.35);
-  }
+  from { opacity: .8; }
+  to { text-shadow: 0 0 10px rgb(147 214 237 / 50%); }
 }
 
 @keyframes poe2-shake {
@@ -76,20 +84,3 @@ canvas { -webkit-touch-callout: none; user-select: none; }
 }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.node-tooltip-note { padding: 3px 14px 7px; opacity: .85; font-size: var(--font-hint); }
-.node-tooltip .node-tooltip-close { position: absolute; top: 0; right: 0; margin: 0; width: 40px; height: 100%; border: 0; background: transparent; color: inherit; font-size: 18px; cursor: pointer; touch-action: manipulation; }
-.keyboard-node-inspector, .removal-confirmation { background: var(--node-bg); color: var(--node-text); border: 1px solid var(--node-border); border-radius: 6px; font: var(--font-node)/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
-.keyboard-node-inspector { padding: 0; width: min(420px, calc(100vw - 32px)); max-height: calc(85dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; touch-action: pan-y; }
-.keyboard-node-inspector::backdrop { background: #0008; }
-.keyboard-node-actions { padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.keyboard-node-actions p { flex-basis: 100%; }
-.keyboard-node-actions .passive-variant { flex-basis: 100%; padding: 9px 12px; text-align: left; }
-.passive-variant span { display: block; white-space: pre-line; }
-.keyboard-node-actions .passive-variant:is(:hover, [aria-pressed="true"]) { border-color: var(--node-accent); }
-.passive-variant strong { color: var(--node-accent); }
-.keyboard-node-actions p, .removal-confirmation p { margin: 0 0 8px; }
-.keyboard-node-actions button, .removal-confirmation button { min-height: 34px; padding: 4px 12px; margin-right: 6px; border: 1px solid var(--node-border); border-radius: 5px; background: var(--node-field); color: var(--node-text); cursor: pointer; font: inherit; font-size: var(--font-ui); touch-action: manipulation; }
-.keyboard-node-actions button:focus-visible, .removal-confirmation button:focus-visible, .node-tooltip-close:focus-visible { outline: 2px solid var(--node-accent, #5db4ff); outline-offset: 2px; }
-.removal-confirmation { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 110; width: min(320px, calc(100vw - 48px)); max-height: 55dvh; overflow-y: auto; padding: 12px; touch-action: pan-y; }
-.removal-confirmation h2 { font-size: .9375rem; margin: 0 0 8px; }
-@media (max-width: 640px) { .keyboard-node-actions button, .removal-confirmation button { min-height: 44px; } }

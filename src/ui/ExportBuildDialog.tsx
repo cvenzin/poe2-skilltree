@@ -1,4 +1,7 @@
+import ControlIcon from './ControlIcon';
+import DialogHeader from './DialogHeader';
 import { useEffect, useId, useRef, useState } from 'react';
+import BuildNameField from './BuildNameField';
 import type { TreeData } from '../data/types';
 import { useStore } from '../state/store';
 import { readSnapshot } from '../state/persistence';
@@ -6,7 +9,6 @@ import { currentBuildName } from '../state/buildLibrary';
 import { createGggBuild, gggBuildFilename } from '../state/gggBuild';
 import { allocationSize } from '../state/allocation';
 import { downloadBuildFile } from './buildDownload';
-import { fontBody, fontDisplay, palette, panelShadow } from './theme';
 import './ExportBuildDialog.css';
 
 const UPLOAD_URL = 'https://pathofexile2.com/my-account/builds/upload';
@@ -55,56 +57,44 @@ export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: Tr
   };
 
   return (
-    <dialog ref={dialogRef} className="build-export" style={themeVars} aria-labelledby={titleId}
+    <dialog ref={dialogRef} className="ui-dialog build-export" aria-labelledby={titleId}
       aria-describedby={descriptionId} onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onKeyDown={(event) => event.stopPropagation()}>
-      <header className="build-export__header">
-        <h2 id={titleId}>Export to PoE 2</h2>
-        <button type="button" className="build-export__close" aria-label="Close export" onClick={dismiss}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-      </header>
-      <p id={descriptionId}>Take your passive tree into the in-game Build Planner.</p>
-      <p className="build-export__summary">{className}{ascendancy?.name ? ` · ${ascendancy.name}` : ''} · Tree {version}</p>
-      <form onSubmit={onDownload}>
-        <label className="build-export__label">Build name
-          <input value={name} maxLength={100} required onChange={(event) => setName(event.target.value)} />
-        </label>
-        <section aria-label="Download your build">
-          <h3>1. Save your build</h3>
-          <p>The file includes shared passives and weapon sets 1 and 2.</p>
-          {allocation.set3.size > 0 && <p role="note"><strong>Set 3 is only in the planner link.</strong> GGG’s documented file format covers two sets. The link inside the file keeps all three.</p>}
-          <p>Attribute bonuses, ascendancy choices and mastery assignments appear as recommendations on nodes in-game.</p>
-          {count === 0 && <p>Allocate at least one passive to download a build.</p>}
-          <button className="build-export__action build-export__primary" type="submit" disabled={!name.trim() || count === 0}>
-            Download build
-          </button>
+      <DialogHeader titleId={titleId} title="Export to PoE 2" closeLabel="Close export" onClose={dismiss} />
+      <div className="ui-dialog-body">
+        <p id={descriptionId} className="build-export__summary">
+          <strong>{className}{ascendancy?.name ? ` · ${ascendancy.name}` : ''}</strong>
+          <span>Game patch {version}</span>
+        </p>
+        <form onSubmit={onDownload}>
+          <section aria-label="Download your build">
+            <h3><span>1</span> Download build file</h3>
+            <BuildNameField value={name} onChange={setName} />
+            <p>The .build file includes shared passives and weapon sets 1 and 2. Attribute bonuses, ascendancy choices and mastery assignments appear as recommendations in-game.</p>
+            {allocation.set3.size > 0 && <p role="note"><strong>Set 3 is only in the planner link.</strong> GGG’s file format covers two sets. The link inside the file keeps all three.</p>}
+            {count === 0 && <p className="ui-warning">Allocate at least one passive to download a build.</p>}
+            <button className="ui-button ui-primary build-export__action" type="submit" disabled={!name.trim() || count === 0}>
+              Download build
+            </button>
+          </section>
+          {error && <p role="alert" className="ui-warning">{error}</p>}
+          <div role="status" className="build-export__status">
+            {downloadedFile && <>Download started for <strong>{downloadedFile}</strong></>}
+          </div>
+        </form>
+        <section aria-label="Upload to your account">
+          <h3><span>2</span> Upload to your account</h3>
+          <p>Sign in to GGG’s website with your game account. Choose the downloaded file and upload it.</p>
+          <a className="ui-button build-export__action" href={UPLOAD_URL} target="_blank" rel="noopener noreferrer">
+            Open GGG upload page <ControlIcon name="external" size={16} />
+          </a>
         </section>
-        {error && <p role="alert" className="build-export__error">{error}</p>}
-        <div role="status" className="build-export__status">
-          {downloadedFile && <>Download started: <strong>{downloadedFile}</strong></>}
-        </div>
-      </form>
-      <section aria-label="Upload to your account">
-        <h3>2. Upload to your account</h3>
-        <p>Sign in on GGG’s website, select the file you just downloaded, and upload it.</p>
-        <a className="build-export__action" href={UPLOAD_URL} target="_blank" rel="noopener noreferrer">
-          Open GGG upload page ↗
-        </a>
-      </section>
-      <p className="build-export__hint">Then select the guide in the game’s Build Planner. You still allocate your points in-game.</p>
-      <a className="build-export__guide" href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`}
-        target="_blank" rel="noopener noreferrer">Step-by-step export guide ↗</a>
+        <p className="build-export__hint">Choose the guide in the Build Planner and spend your points in-game.</p>
+      </div>
+      <footer className="ui-dialog-actions">
+        <a className="ui-link" href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`}
+          target="_blank" rel="noopener noreferrer">Step-by-step export guide <ControlIcon name="external" size={16} /></a>
+      </footer>
     </dialog>
   );
 }
-
-const themeVars = {
-  '--export-bg': palette.panelBgSolid, '--export-field': palette.fieldBg,
-  '--export-border': palette.border, '--export-text': palette.textPrimary,
-  '--export-title': palette.textTitle, '--export-accent': palette.rune,
-  '--export-error': palette.dangerText, '--export-success': palette.successText,
-  '--export-body-font': fontBody, '--export-title-font': fontDisplay, boxShadow: panelShadow,
-} as React.CSSProperties;

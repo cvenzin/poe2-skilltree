@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../state/store';
 import { allocationSize } from '../state/allocation';
-import { palette, controlHeight } from './theme';
 
 /** Threshold for showing a confirmation popover.
  *  Below this, reset is one-click — undo still recovers it. */
@@ -44,6 +43,11 @@ export default function ResetButton() {
     resetAllocation();
   };
 
+  const cancel = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
   const onConfirm = () => {
     resetAllocation();
     setOpen(false);
@@ -55,7 +59,7 @@ export default function ResetButton() {
         ref={buttonRef}
         type="button"
         onClick={onClick}
-        style={buttonStyle}
+        className="ui-button"
         disabled={allocCount === 0}
         title="Reset all allocations in Main and all weapon sets (R). Recover with Undo."
         aria-label="Reset all allocations"
@@ -63,62 +67,21 @@ export default function ResetButton() {
         Reset
       </button>
       {open && (
-        <div ref={popoverRef} className="reset-confirmation" style={popoverStyle} role="dialog" aria-label="Reset allocation" aria-modal="false">
-          <div style={{ marginBottom: 8 }}>Reset <strong>{allocCount}</strong> allocated nodes across Main and all weapon sets? Recover with Undo.</div>
-          <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-            <button type="button" onClick={() => setOpen(false)} style={cancelStyle}>Cancel</button>
-            <button type="button" onClick={onConfirm} style={confirmStyle} autoFocus>Confirm</button>
+        <div ref={popoverRef} className="ui-popover reset-confirmation" role="dialog" aria-label="Reset allocation"
+          aria-modal="false" aria-describedby="reset-description" onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation();
+              cancel();
+            }
+          }}>
+          <h2>Reset allocations?</h2>
+          <p id="reset-description">Clear Main and all weapon sets. Undo restores your allocations.</p>
+          <div className="ui-dialog-actions">
+            <button type="button" onClick={cancel} className="ui-button" autoFocus>Cancel</button>
+            <button type="button" onClick={onConfirm} className="ui-button ui-danger">Reset {allocCount} nodes</button>
           </div>
         </div>
       )}
     </div>
   );
 }
-
-const buttonStyle: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: palette.fieldBg,
-  color: palette.textPrimary,
-  border: `1px solid ${palette.border}`,
-  borderRadius: 5,
-  minHeight: controlHeight,
-  boxSizing: 'border-box',
-  padding: '6px 12px',
-  fontSize: 'var(--font-ui)',
-  cursor: 'pointer',
-};
-
-const popoverStyle: React.CSSProperties = {
-  background: palette.panelBgSolid,
-  border: `1px solid ${palette.border}`,
-  borderRadius: 4,
-  padding: 10,
-  width: '100%',
-  boxSizing: 'border-box',
-  fontSize: 'var(--font-ui)',
-  color: palette.textPrimary,
-  boxShadow: '0 4px 12px rgba(0,0,0,0.6)',
-  zIndex: 20,
-};
-
-const cancelStyle: React.CSSProperties = {
-  minHeight: controlHeight,
-  background: 'transparent',
-  color: palette.textPrimary,
-  border: `1px solid ${palette.border}`,
-  borderRadius: 5,
-  padding: '3px 10px',
-  cursor: 'pointer',
-};
-
-const confirmStyle: React.CSSProperties = {
-  minHeight: controlHeight,
-  background: palette.dangerBg,
-  color: palette.dangerText,
-  border: `1px solid ${palette.dangerBorder}`,
-  borderRadius: 5,
-  padding: '3px 10px',
-  cursor: 'pointer',
-};

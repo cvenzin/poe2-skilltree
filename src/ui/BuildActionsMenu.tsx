@@ -1,3 +1,4 @@
+import ControlIcon from './ControlIcon';
 import { useEffect, useId, useRef, useState } from 'react';
 
 type Action = 'name' | 'duplicate' | 'delete';
@@ -34,15 +35,15 @@ export default function BuildActionsMenu({ onAction }: Readonly<{ onAction: (act
     }} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <button ref={trigger} type="button" className="build-menu__trigger" aria-label="Build actions"
+      <button ref={trigger} type="button" className="ui-button build-menu__trigger" aria-label="Build actions"
         title="Build actions" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
         onClick={() => { startAtEnd.current = false; setOpen(!open); }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault(); startAtEnd.current = event.key === 'ArrowUp'; setOpen(true);
           }
-        }}><span aria-hidden="true">•••</span></button>
-      {open && <div ref={menu} id={menuId} role="menu" aria-label="Build actions" className="build-menu__items"
+        }}><ControlIcon name="more" /></button>
+      {open && <div ref={menu} id={menuId} role="menu" aria-label="Build actions" className="ui-popover build-menu__items"
         onKeyDown={(event) => {
           const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
           const index = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -61,7 +62,9 @@ export default function BuildActionsMenu({ onAction }: Readonly<{ onAction: (act
         {([['name', 'Rename'], ['duplicate', 'Duplicate'], ['delete', 'Delete']] as const).map(([action, label]) => (
           <button key={action} type="button" role="menuitem" tabIndex={-1}
             className={action === 'delete' ? 'build-library__delete' : undefined}
-            onClick={() => { dismiss(); onAction(action); }}>{label}</button>
+            onClick={() => { dismiss(); onAction(action); }}>
+            <ControlIcon name={action} />{label}
+          </button>
         ))}
       </div>}
     </div>

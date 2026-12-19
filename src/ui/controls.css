@@ -1,0 +1,138 @@
+.ui-button {
+  box-sizing: border-box;
+  min-height: var(--toolbar-control-height, 34px);
+  padding: 5px 10px;
+  border: 1px solid var(--button-edge, #827254);
+  border-radius: 3px;
+  background: linear-gradient(var(--button-top, #36342f), var(--button-bottom, #1b1b1a));
+  box-shadow: var(--relief);
+  color: var(--ui-text-primary);
+  font: inherit;
+  font-size: var(--font-ui);
+  text-shadow: 0 1px 2px black;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ui-primary {
+  --button-edge: #b79961;
+  --button-top: #584226;
+  --button-bottom: #291e14;
+  color: #ffebbc;
+  font-weight: 600;
+}
+.ui-danger {
+  --button-edge: var(--ui-danger-border);
+  --button-top: #512925;
+  --button-bottom: var(--ui-danger-bg);
+  color: var(--ui-danger-text);
+}
+.ui-field {
+  box-sizing: border-box;
+  border: 1px solid var(--field-edge);
+  border-radius: 2px;
+  background: var(--ui-field-bg);
+  box-shadow: inset 0 2px 5px black, 0 1px rgb(255 235 190 / 7%);
+  color: var(--ui-text-primary);
+  font: inherit;
+  font-size: var(--font-input);
+}
+/* Style only the closed face. The browser still owns the picker and keyboard navigation. */
+select.ui-field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23d4b981' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 16px;
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  text-overflow: ellipsis;
+  padding-right: 26px;
+}
+.ui-field:focus-within { border-color: var(--ui-rune); }
+/* Keep both selectors at zero specificity when the production minifier groups them.
+   Search draws one ring on its container. Menu items inset theirs inside the panel. */
+:where(:is(button, a, input, select):focus-visible, .tree-search:has(input:focus)) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+:where(button, a, input, select) { scroll-margin-block: 6px; }
+:where(button, a) > svg { flex-shrink: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-button, .ui-field, .ui-close, .node-tooltip-close, .toolbar-close, .tree-search button {
+    transition: border-color 100ms ease, color 100ms ease, filter 100ms ease;
+  }
+}
+.ui-button:disabled, select.ui-field:disabled {
+  cursor: default;
+  color: var(--ui-text-muted);
+  border-color: #554f44;
+  box-shadow: inset 0 1px 3px #080808;
+  background-color: #1b1b1c;
+  text-shadow: none;
+  opacity: 1;
+}
+.ui-button:disabled { background-image: none; }
+.ui-button[aria-expanded=true] {
+  color: var(--ui-rune);
+  border-color: var(--ui-rune);
+  background: var(--ui-rune-dark);
+  box-shadow: var(--pressed-shadow);
+}
+
+/* Keep dismissal glyphs compact inside a full touch target. */
+.ui-close, .node-tooltip-close, .toolbar-close, .tree-search button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ui-text-metal);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:is(.ui-close, .node-tooltip-close, .toolbar-close, .tree-search button):focus-visible { outline-offset: -4px; }
+@media (hover: hover) {
+  .ui-field:not(:disabled, :focus-within, [aria-invalid=true]):hover,
+  .ui-button:not(:disabled, [aria-pressed=true], [aria-expanded=true]):hover {
+    border-color: var(--edge-highlight);
+  }
+  .ui-button:enabled:hover, a.ui-button:hover { filter: brightness(1.15); }
+  :is(.ui-close, .node-tooltip-close, .toolbar-close, .tree-search button):hover {
+    color: var(--ui-text-title);
+    background: var(--ui-field-bg);
+    border-color: var(--field-edge);
+  }
+}
+.ui-button:not(:disabled):active,
+:is(.ui-close, .node-tooltip-close, .toolbar-close, .tree-search button, button.ui-field):active {
+  box-shadow: var(--pressed-shadow);
+  filter: brightness(.9);
+}
+.build-name-field { display: flex; flex-direction: column; gap: 8px; }
+.build-name-field label { color: var(--ui-text-title); }
+.build-name-field input { width: 100%; min-height: 44px; padding: 8px 10px; }
+.build-name-field input[aria-invalid=true] {
+  background: linear-gradient(90deg, #281717, var(--ui-field-bg));
+  border-color: var(--ui-danger-border);
+  box-shadow: inset 3px 0 var(--ui-danger-text), inset 0 2px 5px #000;
+}
+.build-name-field [role=status] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ui-danger-text);
+  font-size: var(--font-ui);
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .ui-button { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  :root { --focus-ring: Highlight; }
+  select.ui-field { appearance: auto; background-image: none; }
+  .ui-button:disabled, select.ui-field:disabled { color: GrayText; border-color: GrayText; }
+  button:is([aria-pressed=true], [aria-expanded=true]) { border-color: Highlight; }
+  .build-name-field input[aria-invalid=true] { border: 2px dashed CanvasText; }
+}

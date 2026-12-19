@@ -7,8 +7,8 @@
   --font-hint: .75rem;
   --font-meta: .6875rem;
   --font-body: .875rem;
-  --font-node: .8125rem;
-  --font-node-title: 1.0625rem;
+  --font-node: .875rem;
+  --font-node-title: 1.125rem;
 }
 
 @media (max-width: 1024px), (pointer: coarse) {
@@ -20,6 +20,5 @@
     --font-meta: .75rem;
     --font-body: 1rem;
     --font-node: 1rem;
-    --font-node-title: 1.125rem;
   }
 }

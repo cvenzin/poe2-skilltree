@@ -2,7 +2,8 @@
 
 The toolbar's **My builds** selector manages named builds. New drafts autosave,
 but must be named to stay in the list after another build opens. Names are
-trimmed and required; duplicate names are allowed because builds use stable IDs.
+trimmed and required. Both the library and export dialogs explain a blank name
+next to the field. Duplicate names are allowed because builds use stable IDs.
 Each saved entry contains its name, update timestamp, and complete
 `BuildSnapshot`: tree version, class, ascendancy, shared and set-specific
 allocations, mastery assignments, attribute choices, and default attribute.
@@ -18,7 +19,7 @@ menu for **Rename**, **Duplicate**, and destructive **Delete**. Open it with
 Enter, Space, or the arrow keys; navigate with arrows, Home/End, or the first
 letter of an action. Escape returns focus to the trigger. Clicking outside or
 tabbing away dismisses it. Dialogs return focus to the trigger on dismissal.
-Unnamed drafts instead show **Save to my builds** beside **New Build**.
+Unnamed drafts instead show **Save** beside **New Build**.
 Ordinary autosave status is subtle; storage failures appear as a red alert.
 
 ## Storage and restore
@@ -75,14 +76,16 @@ continues to use HTTPS; HTTP and HTTPS origins have separate browser storage.
 
 ## Version changes and deletion
 
-The header's **Game patch** selector or accepting a patch update creates a named copy using
+The **Game patch** selector below the counters or accepting a patch update creates a named copy using
 the existing reconciliation rules. Allocations or choices removed by a version
-change require confirmation. An unnamed source draft is first saved as
+change require confirmation. Both controls show the same review, listing up to
+five affected node names and summarizing other losses. An unnamed source draft is first saved as
 **My build**, so the original is retained as well.
 
-The banner and collapsed toolbar offer the default tree for every older
-bundled version, including upgrades from 0.5.x to 1.0.0. **Update a copy**
-uses the same version-change workflow as the selector. A newer
+The collapsed toolbar announces an available update. Beside **Game patch**,
+a draft offers **Save draft and copy to** the new version. A named build
+offers **Copy to** the new version. Both use the selector’s version-change
+workflow, including upgrades from 0.5.x to 1.0.0. A newer
 choice supersedes an earlier load or confirmation. Editing or switching the
 source build invalidates a pending copy.
 

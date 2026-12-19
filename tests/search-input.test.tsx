@@ -86,6 +86,34 @@ it.each(['zz-no-match', ''])('immediate Enter on a fresh no-result query (%s) se
   expect(useStore.getState().searchCursor).toBe(-1);
 });
 
+it('shows the current count or empty result without flashing the previous search', () => {
+  expect(type('life').markup).not.toContain('tree-search__count');
+  vi.advanceTimersByTime(200);
+  expect(render().markup).toContain('>2 matches</span>');
+  enter();
+  expect(render().markup).toContain('>1 / 2</span>');
+  expect(type('missing').markup).not.toContain('tree-search__count');
+  enter();
+  expect(render().markup).toContain('>No matches</span>');
+  type(' ');
+  enter();
+  expect(render().markup).not.toContain('tree-search__count');
+});
+
+it('keeps search announcements and shortcuts in sync with the visible result state', () => {
+  expect(render().markup).toContain('role="status"></span>');
+  type('life'); enter();
+  expect(render().markup).toContain('role="status">Result 1 of 2: Life');
+  expect(render().markup).toContain('<kbd>Shift+Enter</kbd> Previous');
+  expect(type('missing').markup).toContain('role="status"></span>');
+  vi.advanceTimersByTime(200);
+  const empty = render().markup;
+  expect(empty).toContain('role="status">No matches');
+  expect(empty).toContain('<kbd>Esc</kbd> Clear');
+  expect(empty).not.toContain('<kbd>Enter</kbd> Next');
+  expect(type(' ').markup).not.toContain('No matches');
+});
+
 it('Escape cancels a pending draft instead of reviving it', () => {
   type('life');
   useStore.getState().setHovered({ nodeKey: '3', clientX: 10, clientY: 20 });

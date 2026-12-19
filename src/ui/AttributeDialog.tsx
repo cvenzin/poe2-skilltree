@@ -1,3 +1,4 @@
+import DialogHeader from './DialogHeader';
 import { useEffect, useId, useRef } from 'react';
 import type { TreeData } from '../data/types';
 import { useStore, type AttributeEditor } from '../state/store';
@@ -52,44 +53,44 @@ export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeD
   };
 
   return (
-    <dialog className="attribute-dialog" ref={ref} aria-labelledby={titleId} aria-describedby={descriptionId}
+    <dialog className="ui-dialog attribute-dialog" ref={ref} aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => {
         event.preventDefault();
         if (nodeKey && useStore.getState().pendingRemoval?.key === nodeKey) useStore.getState().cancelRemoval();
         else dismiss();
       }} onKeyDown={(event) => event.stopPropagation()}>
-      <header>
-        <h2 id={titleId}>{nodeKey ? 'Choose this node’s bonus' : pending ? 'New attribute nodes' : 'Default attribute'}</h2>
-        <button type="button" className="attribute-dialog__close" aria-label="Close attribute picker" onClick={dismiss}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-      </header>
-      <p id={descriptionId}>{nodeKey ? 'Change the bonus without removing your path.'
-        : pending ? `Choose a default for the ${pendingCount} new attribute ${pendingCount === 1 ? 'node' : 'nodes'} in this path.`
-          : 'Your default applies to future allocations. Existing choices stay as they are.'}</p>
-      {pending && <p>Path cost: {pathCost(allocation, pending, data, ascendancyId)}</p>}
-      {nodeKey && <p className="attribute-dialog__status">{selected
-        ? `Selected: ${options.find((option) => option.choice === selected)?.override.name ?? 'Unspecified'}` : 'Selected: Unspecified'}
-        {owner && owner !== 'shared' ? ` · Weapon ${modeName[owner]}` : ' · Shared'}</p>}
-      <div className="attribute-dialog__options" aria-label="Node bonus">
-        {options.map(({ choice, override }) => (
-          <button key={choice} type="button" className={`attribute-dialog__option attribute-dialog__option--${choice}`}
-            aria-pressed={selected === choice} disabled={!editable} onClick={() => choose(choice)}>
-            <strong>{override.name}</strong>
-            <span>{attributeRecommendation(override)}</span>
+      <DialogHeader titleId={titleId} closeLabel="Close attribute picker" onClose={dismiss}
+        title={nodeKey ? 'Choose this node’s bonus' : pending ? 'New attribute nodes' : 'Default attribute'} />
+      <div className="ui-dialog-body">
+        <p id={descriptionId}>{nodeKey ? 'Change the bonus without removing your path.'
+          : pending ? `Choose a default for the ${pendingCount} new attribute ${pendingCount === 1 ? 'node' : 'nodes'} in this path.`
+            : 'Your default applies to future allocations. Existing choices stay as they are.'}</p>
+        {pending && <p>Path cost: {pathCost(allocation, pending, data, ascendancyId)}</p>}
+        {nodeKey && <p className="attribute-dialog__status">{selected
+          ? `Selected: ${options.find((option) => option.choice === selected)?.override.name ?? 'Unspecified'}` : 'Selected: Unspecified'}
+          {owner && owner !== 'shared' ? ` · Weapon ${modeName[owner]}` : ' · Shared'}</p>}
+        <div className="attribute-dialog__options" aria-label="Node bonus">
+          {options.map(({ choice, override }) => (
+            <button key={choice} type="button" className={`ui-button attribute-dialog__option attribute-dialog__option--${choice}`}
+              aria-pressed={selected === choice} disabled={!editable} onClick={() => choose(choice)}>
+              <strong>{override.name}</strong>
+              <span>{attributeRecommendation(override)}</span>
+            </button>
+          ))}
+        </div>
+        {!nodeKey && !pending && unspecified > 0 && (
+          <button type="button" className="ui-button attribute-dialog__action" disabled={!defaultChoice}
+            onClick={() => { useStore.getState().applyDefaultToUnspecified(); dismiss(); }}>
+            Apply default to {unspecified} unspecified {unspecified === 1 ? 'node' : 'nodes'}
           </button>
-        ))}
+        )}
+        {nodeKey && <AttributeRemoval nodeKey={nodeKey} data={data} editable={editable} />}
       </div>
-      {!nodeKey && !pending && unspecified > 0 && (
-        <button type="button" className="attribute-dialog__action" disabled={!defaultChoice}
-          onClick={() => { useStore.getState().applyDefaultToUnspecified(); dismiss(); }}>
-          Apply default to {unspecified} unspecified {unspecified === 1 ? 'node' : 'nodes'}
+      <div className="ui-dialog-actions">
+        <button type="button" className={pending ? 'ui-button' : 'ui-button ui-primary'} onClick={dismiss}>
+          {pending ? 'Cancel path' : 'Done'}
         </button>
-      )}
-      {nodeKey && <AttributeRemoval nodeKey={nodeKey} data={data} editable={editable} />}
-      <button type="button" className="attribute-dialog__action" onClick={dismiss}>{pending ? 'Cancel path' : 'Done'}</button>
+      </div>
     </dialog>
   );
 }

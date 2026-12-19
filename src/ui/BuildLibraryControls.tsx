@@ -26,28 +26,30 @@ export default function BuildLibraryControls({ data }: Readonly<{ data: TreeData
 
   return (
     <section ref={root} className="build-library" aria-label="My builds">
-      <div className="toolbar-field">
+      <div className="build-library__heading">
         <span>My builds</span>
-        <div className="build-library__selection">
-        <select aria-label="Saved builds" value={library.activeId ?? ''}
-          onChange={(e) => { if (e.target.value) switchSavedBuild(e.target.value); }}>
-          {!active && <option value="">Unsaved draft</option>}
-          {builds.map((b) => <option key={b.id} value={b.id}>
-            {b.name} · {b.snapshot.className}{b.snapshot.ascendancyId ? ` / ${ascendancyNames.get(b.snapshot.ascendancyId) ?? b.snapshot.ascendancyId}` : ''} · {b.snapshot.version}
-          </option>)}
-        </select>
-        {active && <BuildNamePreview key={active.id} name={active.name}
-          details={`${active.snapshot.className}${active.snapshot.ascendancyId ? ` / ${ascendancyNames.get(active.snapshot.ascendancyId) ?? active.snapshot.ascendancyId}` : ''} · ${active.snapshot.version}`} />}
-        </div>
+        {!error && <p className="build-library__status" role="status">
+          {saveStatus === 'saving' ? 'Saving…' : active ? 'Saved in this browser' : 'Draft autosaved · Save to keep'}
+        </p>}
       </div>
       <div className="build-library__actions">
-        {!active && <button type="button" className="build-library__save" onClick={() => setDialog('name')}>Save to my builds</button>}
-        <button type="button" onClick={() => newBuild()}>New Build</button>
+        <div className="build-library__selection">
+          <select className="ui-field" aria-label="Saved builds" value={library.activeId ?? ''}
+            onChange={(e) => { if (e.target.value) switchSavedBuild(e.target.value); }}>
+            {!active && <option value="">Unsaved draft</option>}
+            {builds.map((b) => <option key={b.id} value={b.id}>
+              {b.name} · {b.snapshot.className}{b.snapshot.ascendancyId ? ` / ${ascendancyNames.get(b.snapshot.ascendancyId) ?? b.snapshot.ascendancyId}` : ''} · {b.snapshot.version}
+            </option>)}
+          </select>
+          {active && <BuildNamePreview key={active.id} name={active.name}
+            details={`${active.snapshot.className}${active.snapshot.ascendancyId ? ` / ${ascendancyNames.get(active.snapshot.ascendancyId) ?? active.snapshot.ascendancyId}` : ''} · ${active.snapshot.version}`} />}
+        </div>
+        {!active && <button type="button" className="ui-button build-library__save" aria-label="Save to my builds"
+          onClick={() => setDialog('name')}>Save</button>}
+        <button type="button" className="ui-button" onClick={() => newBuild()}>New Build</button>
         {active && <BuildActionsMenu onAction={setDialog} />}
       </div>
-      <p className={`build-library__status${error ? ' build-library__status--error' : ''}`} role={error ? 'alert' : 'status'}>
-        {error ?? (saveStatus === 'saving' ? 'Saving…' : active ? 'Saved in this browser' : 'Draft autosaved · Name it to keep it in My builds')}
-      </p>
+      {error && <p className="build-library__status build-library__status--error" role="alert">{error}</p>}
       {dialog && <BuildNameDialog key={`${dialog}-${active?.id ?? 'draft'}`}
         mode={dialog} name={active?.name ?? 'My build'} onClose={() => { restoreFocus.current = true; setDialog(null); }}
         onConfirm={(name) => dialog === 'delete' ? Boolean(active && deleteSavedBuild(active.id))

@@ -20,7 +20,6 @@ import ValidationToast from './ui/ValidationToast';
 import Attribution from './ui/Attribution';
 import LoadingScreen from './ui/LoadingScreen';
 import { useKeyboardShortcuts } from './ui/useKeyboardShortcuts';
-import { palette, fontBody } from './ui/theme';
 
 export default function App() {
   const status = useStore((s) => s.status);
@@ -134,24 +133,22 @@ export default function App() {
 
   if (status.kind === 'error') {
     return (
-      <div style={overlayStyle}>
-        <div style={errCardStyle} role="alert">
-          <h2 style={{ margin: 0, fontWeight: 500, fontSize: 18 }}>Couldn't load the skill tree</h2>
-          <pre style={errMsgStyle}>{status.message}</pre>
-          {status.version && (
-            <p style={{ opacity: 0.6, margin: 0, fontSize: 12 }}>
-              Expected files under <code>app/public/trees/{status.version}/</code>.
-            </p>
-          )}
-          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            <button type="button" onClick={retry} style={retryButtonStyle}>
+      <div className="load-error">
+        <div className="ui-popover" role="alert">
+          <header className="ui-dialog-header"><h2>Couldn’t load the skill tree</h2></header>
+          <div className="ui-dialog-body">
+            <pre>{status.message}</pre>
+            {status.version && <p>Expected files under <code>public/trees/{status.version}/</code>.</p>}
+          </div>
+          <div className="ui-dialog-actions">
+            <button type="button" onClick={retry} className="ui-button ui-primary">
               Retry
             </button>
             {VERSIONS.length > 1 && (
               <select
                 value={activeVersion ?? ''}
                 onChange={(e) => setActiveVersion(e.target.value)}
-                style={retrySelectStyle}
+                className="ui-field"
                 aria-label="Try a different version"
               >
                 {VERSIONS.map((v) => (
@@ -185,60 +182,3 @@ export default function App() {
 
   return <LoadingScreen key={`${activeVersion}:${retryToken}`} version={activeVersion} />;
 }
-
-const overlayStyle: React.CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-  alignItems: 'center',
-  fontFamily: fontBody,
-  color: palette.textPrimary,
-  background: palette.panelBgSolid,
-};
-
-const errCardStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 10,
-  maxWidth: 520,
-  padding: '20px 24px',
-  background: 'rgba(30, 18, 18, 0.95)',
-  border: '1px solid #8a4a4a',
-  borderRadius: 6,
-  color: '#ddd',
-  fontFamily: 'system-ui, sans-serif',
-};
-
-const errMsgStyle: React.CSSProperties = {
-  margin: 0,
-  padding: '8px 10px',
-  background: '#0f0808',
-  border: '1px solid #4a2a2a',
-  borderRadius: 3,
-  whiteSpace: 'pre-wrap',
-  fontFamily: 'ui-monospace, "Cascadia Code", Consolas, monospace',
-  fontSize: 12,
-  color: '#f88',
-};
-
-const retryButtonStyle: React.CSSProperties = {
-  background: '#1c1812',
-  color: '#ddd',
-  border: '1px solid #6b5a3a',
-  borderRadius: 3,
-  padding: '5px 14px',
-  fontSize: 13,
-  cursor: 'pointer',
-};
-
-const retrySelectStyle: React.CSSProperties = {
-  background: '#1c1812',
-  color: '#ddd',
-  border: '1px solid #4a3f28',
-  borderRadius: 3,
-  padding: '5px 6px',
-  fontSize: 13,
-  cursor: 'pointer',
-};
