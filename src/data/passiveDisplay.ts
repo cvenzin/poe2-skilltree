@@ -21,8 +21,8 @@ export function classOverrides(data: TreeData, className: string | null): Record
       const base = data.nodes[key];
       const replacement = data.skillOverrides?.[skill];
       if (!base || !replacement) continue;
-      const { name, stats, icon } = replacement;
-      result[key] = { ...base, name, stats, icon, overrideIconKind: replacement.isNotable ? 'notable' : 'normal' };
+      const { name, stats, icon, grantedSkill } = replacement;
+      result[key] = { ...base, name, stats, icon, grantedSkill, overrideIconKind: replacement.isNotable ? 'notable' : 'normal' };
     }
   }
   byClass.set(className, result);
@@ -32,4 +32,13 @@ export function classOverrides(data: TreeData, className: string | null): Record
 export function selectedVariant(node: TreeNode, allocated: ReadonlySet<string>, data: TreeData) {
   const selected = node.variantEffects?.find(({ effect }) => allocated.has(String(effect)));
   return selected && data.nodes[selected.effect];
+}
+
+/** Into the Shadows repeats the parent's grant on each variant. */
+export function grantedSkillFor(node: TreeNode, parent?: TreeNode) {
+  const skill = node.grantedSkill;
+  if (!skill || typeof skill === 'string') return;
+  const inherited = parent?.grantedSkill;
+  if (typeof inherited === 'object' && inherited.typeLine === skill.typeLine) return;
+  return skill;
 }

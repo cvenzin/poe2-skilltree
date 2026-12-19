@@ -5,6 +5,8 @@ import { bucketOf } from '../state/allocation';
 import { proposeNodeEdit, modeName } from '../interaction/nodeActions';
 import type { TreeData } from '../data/types';
 import { stripStatsMarkup } from '../interaction/statsMarkup';
+import { grantedSkillFor } from '../data/passiveDisplay';
+import GrantedSkillInfo from './GrantedSkillInfo';
 
 /** Full, scrollable details and actions are explicit keyboard/search inspection,
  * separate from the ordinary pointer tooltip. Native dialog manages focus. */
@@ -39,7 +41,8 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
         const key = String(effect);
         const option = data.nodes[key]!;
         const current = state.allocation.shared.has(key);
-        return <button type="button" className="ui-button passive-variant" key={key} aria-pressed={current}
+        const skill = grantedSkillFor(option, data.nodes[nodeKey]);
+        const button = <button type="button" className="ui-button passive-variant" key={key} aria-pressed={current}
           disabled={current || state.allocationMode !== 'shared'} onClick={() => {
             dismiss();
             useStore.getState().requestNodeAllocation(key, data);
@@ -48,6 +51,11 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
           {option.stats?.map((stat) =>
             <span key={stat}>{stripStatsMarkup(stat)}</span>)}
         </button>;
+        if (!skill) return button;
+        return <div className="passive-variant-choice" key={key}>
+          {button}
+          <GrantedSkillInfo skill={skill} display={current ? 'selected' : 'option'} />
+        </div>;
       })}
       <button type="button" className="ui-button" onClick={dismiss}>Close</button>
       {!inspectionOnly && !error && (!variants || allocated) && <button type="button" className={allocated && !attribute ? 'ui-button ui-danger' : 'ui-button ui-primary'} onClick={() => {

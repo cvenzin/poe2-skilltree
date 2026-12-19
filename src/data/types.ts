@@ -54,12 +54,36 @@ export interface UnlockConstraint {
   ascendancy?: string;
 }
 
+export interface SkillProperty {
+  name: string;
+  values: [string, number][];
+}
+
+export interface GrantedSkill {
+  typeLine: string;
+  secDescrText: string;
+  properties: SkillProperty[];
+  requirements?: SkillProperty[];
+  weaponRequirements?: SkillProperty[];
+  gemTabs: {
+    name: string | null;
+    pages: {
+      skillName: string;
+      description?: string;
+      properties?: SkillProperty[];
+      stats?: string[];
+    }[];
+  }[];
+}
+
 // One entry in the top-level `nodes` map. The synthetic "root" node only has
 // `group/orbit/orbitIndex/out/in` and in older trees `edges`. Other fields are optional from
 // its perspective. We keep them all optional to avoid runtime narrowing pain.
 export interface TreeNode {
   id?: string | null;
   skill?: number;
+  /** Older overrides can contain only an item metadata path. */
+  grantedSkill?: GrantedSkill | string;
   name?: string;
   icon?: string;
   stats?: string[];
@@ -138,6 +162,7 @@ export interface Edge {
 
 export interface SkillOverride {
   id?: string;
+  grantedSkill?: GrantedSkill | string;
   isNotable?: boolean;
   ascendancyId?: string;
   grantedPassivePoints?: number;

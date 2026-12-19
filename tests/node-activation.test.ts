@@ -62,6 +62,25 @@ it('mouse hover previews and the first click commits', () => {
   expect([...useStore.getState().allocation.shared]).toEqual(['2', '3']);
 });
 
+it.each(['mouse', 'pen'])('Shift+click inspects a granted skill without allocating or refunding on %s', (type) => {
+  const data = makeTree({ '3': { grantedSkill: {
+    typeLine: 'Example', secDescrText: 'Skill description', properties: [], gemTabs: [],
+  } } });
+  const { a, event, tap } = setup(false, data);
+  for (const allocation of [buildAllocation([], [], []), buildAllocation(['2', '3'], [], [])]) {
+    useStore.setState({ allocation, hovered: null });
+    event.shiftKey = true;
+    tap(a, type);
+    expect(useStore.getState().hovered).toMatchObject({ nodeKey: '3', inputType: 'keyboard' });
+    expect(useStore.getState().allocation).toBe(allocation);
+    expect(useStore.getState().past).toHaveLength(0);
+    useStore.getState().dismissInspection();
+  }
+  event.shiftKey = false;
+  tap(a, type);
+  expect([...useStore.getState().allocation.shared]).toEqual(['2']);
+});
+
 it('mouse hover previews a Main cascade and one click removes its dependent weapon branches', () => {
   const { a, ctx, data, event, tap } = setup();
   const source = buildAllocation(['2', '3'], ['4'], ['5']);

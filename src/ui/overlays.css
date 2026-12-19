@@ -135,6 +135,9 @@
   color: var(--ui-text-primary);
 }
 .passive-variant strong { color: var(--ui-rune); }
+.passive-variant-choice { flex-basis: 100%; min-width: 0; }
+.passive-variant-choice .passive-variant { width: 100%; }
+.passive-variant-choice .granted-skill { border-top: none; padding-top: 0; }
 .removal-confirmation {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));

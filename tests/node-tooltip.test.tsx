@@ -1,4 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
+import { normalizeTreeData } from '../src/data/normalize';
+import type { RawTreeData } from '../src/data/types';
+import { VERSIONS } from '../src/data/versions';
+import { grantedSkillFor } from '../src/data/passiveDisplay';
+import GrantedSkillInfo from '../src/ui/GrantedSkillInfo';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import NodeTooltip from '../src/ui/NodeTooltip';
 import AttributeDialog from '../src/ui/AttributeDialog';
@@ -65,6 +71,65 @@ it('uses touch placement on a wide screen too', () => {
   vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900 });
   useStore.setState({ hovered: { nodeKey: '3', clientX: 700, clientY: 100, inputType: 'touch' } });
   expect(renderToStaticMarkup(<NodeTooltip />)).toContain('data-mobile-tooltip-edge="bottom"');
+});
+
+const release = normalizeTreeData(
+  JSON.parse(readFileSync('public/trees/1.0.0/data.json', 'utf8')) as RawTreeData, '1.0.0');
+
+it.each(VERSIONS)('renders all granted skill pages without raw markup in %s', version => {
+  const data = version === '1.0.0' ? release : normalizeTreeData(
+    JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
+  const grants = Object.values(data.nodes).filter(n => n.stats?.some(stat => stat.includes('Grants Skill:')));
+  expect(grants.length).toBeGreaterThan(0);
+  for (const node of grants) {
+    const skill = grantedSkillFor(node);
+    expect(skill?.secDescrText, node.name).toBeTruthy();
+    const html = renderToStaticMarkup(<GrantedSkillInfo skill={skill!} display="inspector" />);
+    expect(html).not.toMatch(/\[|\]|\{0\}|&lt;underline&gt;|Metadata\//);
+    expect(html).toContain('<dt>Level</dt>');
+  }
+});
+
+function inspectGrant(nodeKey: string, inputType: string) {
+  useStore.setState({ status: { kind: 'ready', version: '1.0.0', data: release, atlases: {} as never },
+    ascendancyId: release.nodes[nodeKey]!.ascendancyId ?? null });
+  useStore.setState({ hovered: { nodeKey, inputType, clientX: 80, clientY: 90 } });
+  return renderToStaticMarkup(<NodeTooltip />);
+}
+
+it.each(['mouse', 'pen', 'touch', 'keyboard'])('shows the exported Demon Magus description on %s', input => {
+  const html = inspectGrant('13174', input);
+  expect(html).toContain('Minion, Companion, Persistent, Meta');
+  expect(html).toContain('Summon a Reviving Demon Magus which casts socketed Spells.');
+  if (input === 'mouse' || input === 'pen') {
+    expect(html).toContain('Shift+click');
+    expect(html).not.toContain('<details');
+    expect(html).toContain('pointer-events:none');
+  } else {
+    expect(html).toContain(input === 'touch' ? '<details>' : '<details open="">');
+    expect(html).toContain('Spells cast by Minion cost 50% less');
+    expect(html).toContain('Minion deals 15% more Damage per different socketed Skill');
+  }
+});
+
+it('keeps choice details outside the allocation buttons and shows the chosen skill on hover', () => {
+  const html = inspectGrant('57141', 'keyboard');
+  expect(html.match(/<summary>About /g)).toHaveLength(5);
+  expect(html).toContain('</button><div class="granted-skill">');
+  expect(html).toContain('Gas Cloud');
+  expect(html).toContain('Explosion');
+  useStore.setState({ allocation: buildAllocation(['57141', '58379'], [], []) });
+  const preview = inspectGrant('57141', 'mouse');
+  expect(preview).toContain('Acidic Concoction');
+  expect(preview).toContain('granted-skill-tags');
+  expect(preview).not.toContain('Explosive Concoction');
+});
+
+it('shows a shared parent skill only once across variant choices', () => {
+  useStore.setState({ allocation: buildAllocation(['11312', '176'], [], []) });
+  for (const input of ['mouse', 'keyboard']) {
+    expect(inspectGrant('11312', input).match(/class="granted-skill"/g)).toHaveLength(1);
+  }
 });
 
 it('shows a concise refund for destructive mouse hover without action buttons', () => {

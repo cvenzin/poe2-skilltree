@@ -1,0 +1,61 @@
+.granted-skill {
+  border-top: 1px solid var(--ui-divider);
+  padding: 10px 15px;
+  background: rgb(147 214 237 / 4%);
+  color: var(--ui-text-metal);
+  white-space: pre-line;
+  line-height: 1.45;
+}
+.granted-skill-tags {
+  color: var(--ui-rune);
+  font-size: var(--font-ui);
+  margin-bottom: 4px;
+}
+.granted-skill p { margin: 0; color: var(--ui-text-primary); }
+.granted-skill-hint {
+  margin-top: 8px;
+  font-size: var(--font-hint);
+  color: var(--ui-text-muted);
+}
+.granted-skill-hint kbd { color: var(--ui-text-title); font: inherit; }
+/* Pointer previews cannot scroll. Leave space for the shortcut and path cost. */
+@media (max-height: 600px) {
+  .granted-skill:has(.granted-skill-hint) p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+}
+.granted-skill summary {
+  cursor: pointer;
+  color: var(--ui-text-title);
+  font-weight: 600;
+  line-height: 1.5;
+  padding-block: 11px;
+}
+.granted-skill summary:hover { color: var(--ui-rune); }
+.granted-skill summary:focus-visible { outline: 2px solid var(--focus-ring); }
+.granted-skill details:not([open]) { margin-bottom: -10px; }
+.granted-skill dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--font-ui);
+  margin: 4px 0;
+}
+.granted-skill dl div { display: flex; gap: 5px; }
+.granted-skill dt { color: var(--ui-text-muted); }
+.granted-skill dd { margin: 0; color: var(--ui-text-title); }
+.granted-skill h3 {
+  margin: 12px 0 0;
+  font-size: inherit;
+  color: var(--ui-text-title);
+}
+.granted-skill-page {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+  color: var(--ui-text-stat);
+}
+.granted-skill-page strong { color: var(--ui-rune); }

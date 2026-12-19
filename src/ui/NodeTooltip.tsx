@@ -8,7 +8,8 @@ import KeyboardNodeInspector from './KeyboardNodeInspector';
 import { modeName, pathCost, proposeNodeEdit } from '../interaction/nodeActions';
 import { palette, fontDisplay } from './theme';
 import type { TreeNode } from '../data/types';
-import { classOverrides, selectedVariant } from '../data/passiveDisplay';
+import { classOverrides, grantedSkillFor, selectedVariant } from '../data/passiveDisplay';
+import GrantedSkillInfo from './GrantedSkillInfo';
 import { attributeNode } from '../state/attributes';
 import { passiveTooltipNode } from '../interaction/passiveEffects';
 import NodeTooltipFrame from './NodeTooltipFrame';
@@ -45,6 +46,9 @@ export default function NodeTooltip() {
   if (!original?.name) return null;
   const node = passiveTooltipNode(attributeNode(original, choices[hovered.nodeKey], data), data, allocation, ascendancyId);
   const variant = selectedVariant(node, allocation.shared, data);
+  const skill = grantedSkillFor(node);
+  const variantSkill = variant && grantedSkillFor(variant, node);
+  const display = isMobile ? 'touch' : hovered.inputType === 'keyboard' ? 'inspector' : 'hover';
   const masterySlot = Object.entries(allocation.masteries ?? {}).find(([, key]) => key === hovered.nodeKey)?.[0];
   // Ascendancy nodes aren't weapon-set-split — suppress the allocation-state
   // block for them (always shared). Also suppress entirely when the sets UI is
@@ -56,8 +60,10 @@ export default function NodeTooltip() {
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
   const contents = <>
     <NodeTooltipContents node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    {skill && <GrantedSkillInfo skill={skill} display={display} />}
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>
       {variant && <NodeTooltipContents node={variant} bucket={null} />}
+      {variantSkill && <GrantedSkillInfo skill={variantSkill} display={display} />}
       <div className="node-tooltip-note">{variant ? 'Change choice or refund' : 'Choose an option'}</div>
     </>}
     {node.id === 'AscendancyDuelist1ThreeWeaponSetsNode_' &&

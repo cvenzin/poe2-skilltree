@@ -85,6 +85,13 @@ A second press of R confirms it. Holding R leaves the dialog open.
 
 ## Shared behavior
 
+- **Granted skills** show their tags and description from the selected tree.
+  Shift+click a node with a mouse or pen to read the full skill in the
+  scrollable inspector without changing the build. Touch users can expand
+  **Skill details** in the tooltip. The keyboard inspector opens these details
+  by default. In the variant dialog, expand **About** under an option to
+  inspect its skill separately from choosing it. Levels, costs, requirements
+  and individual effects use the exported values without character scaling.
 - **Instilling-only passives:** Delirium anoints stay visible and searchable.
   Hover, tap, long press, and keyboard inspection show their stats, an
   “Instilling only” explanation, and the selected export's recipe in order,

@@ -1,6 +1,7 @@
 import { Container } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
 import type { TreeData } from '../../data/types';
+import { classOverrides, grantedSkillFor } from '../../data/passiveDisplay';
 import type { PathingContext } from '../../interaction/pathingContext';
 import type { MountContext, HoverPreviewDependencies } from './types';
 import { useStore } from '../../state/store';
@@ -45,10 +46,16 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
     s.dismissInspection();
   });
   let downAt = 0, downType = '', cancelled = true;
+  let inspectSkill = false;
   let downDeps: HoverPreviewDependencies | null = null;
   wrap.on('pointerdown', (e: FederatedPointerEvent) => {
     cancelled = e.button > 0 || !!ctx.touchTargetAmbiguous || ctx.gestureActive;
     downAt = performance.now(); downType = e.pointerType;
+    inspectSkill = false;
+    if (downType !== 'touch' && e.shiftKey) {
+      const node = classOverrides(data, useStore.getState().className)[nodeKey] ?? data.nodes[nodeKey];
+      inspectSkill = !!node && !!(grantedSkillFor(node) || node.isMultipleChoiceVariant);
+    }
     downDeps = previewDependencies(nodeKey, useStore.getState(), ctx.pathing);
     if (downType !== 'touch' && !cancelled && (useStore.getState().hovered?.inputType === 'keyboard' || useStore.getState().pendingRemoval)) inspect(e, true);
     if (downType === 'touch' && !cancelled) {
@@ -72,13 +79,13 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
       ctx.activationPreview = deps;
       return;
     }
-    if (typeof proposal === 'string') { s.setValidationMessage(proposal); return; }
-    if (data.nodes[nodeKey]?.isMultipleChoiceVariant) {
-      // Opening the inspector doesn't spend points. Picking an option there
-      // is the explicit confirmation for mouse, touch and keyboard alike.
-      s.setHoverState({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 }, proposal.path);
+    if (inspectSkill || (data.nodes[nodeKey]?.isMultipleChoiceVariant && typeof proposal !== 'string')) {
+      // Skill inspection is available even when an edit would be rejected.
+      s.setHoverState({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 },
+        typeof proposal === 'string' ? null : proposal.path);
       return;
     }
+    if (typeof proposal === 'string') { s.setValidationMessage(proposal); return; }
     const bucket = bucketOf(s.allocation, nodeKey);
     if (bucket) {
       if (data.nodes[nodeKey]?.isGenericAttribute) s.openAttributeEditor({ kind: 'node', nodeKey });
