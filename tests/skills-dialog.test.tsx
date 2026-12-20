@@ -1,0 +1,34 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import type { GemPlan } from '../src/state/gemPlan';
+import SkillsDialog from '../src/ui/SkillsDialog';
+
+const state = {
+  ascendancyId: 'Witch1' as string | null,
+  activeVersion: '1.0.0',
+  allocation: { shared: new Set<string>() },
+  gems: undefined as GemPlan | undefined,
+};
+vi.mock('../src/state/store', () => ({
+  useStore: (select: (s: typeof state) => unknown) => select(state),
+}));
+
+it.each(['Witch1', null])('opens the skill picker with no preset for ascendancy %s', ascendancyId => {
+  state.ascendancyId = ascendancyId;
+  state.gems = undefined;
+  const html = renderToStaticMarkup(<SkillsDialog onClose={vi.fn()} />);
+  expect(html).toContain('My skills · 0');
+  expect(html).toContain('Search skills or tags');
+  expect(html).not.toContain('Infernalist starter');
+  expect(html).not.toContain('Unsocket ');
+});
+
+it('opens an existing Infernalist plan with only the saved skills and sockets', () => {
+  state.ascendancyId = 'Witch1';
+  state.gems = { tier: 4, rows: [['Flame_Wall', 'Rapid_Casting_II']] };
+  const html = renderToStaticMarkup(<SkillsDialog onClose={vi.fn()} />);
+  expect(html).toContain('My skills · 1');
+  expect(html).toContain('Remove Flame Wall');
+  expect(html).toContain('Unsocket Rapid Casting II');
+  expect(html).toContain('1 socketed');
+});

@@ -1,7 +1,8 @@
 # Skills and supports
 
-Open **Skills & supports** below **My builds**. Select **Add skill** to search by
-name or tag and filter by skill, Spirit or granted gems. Select a skill to see its
+Open **Skills & supports** below **My builds**. Every class and ascendancy starts
+with an empty plan unless the build already includes skills. Search by name or
+tag and filter by skill, Spirit or granted gems. Select a skill to see its
 sockets. The star marks a recommendation from PoE2DB. Other suggestions come
 from the skill's broader support list. Each gem links to its source for details.
 
@@ -12,10 +13,8 @@ own picker and are independent of the support tier. For Demon Magus, choose
 an active spell such as Fireball. Fire spells can summon Raging Spirits as of
 [1.0.0c](https://pathofexile2.com/en/community/post/12865).
 
-An Infernalist with no saved skills sees an editable example with three
-sockets per skill and supports through tier 3. Other characters can try it
-from an empty plan. This example and its tips are editorial choices. It
-does not allocate passives. The editor checks the two Infernalist grants
+Use **Add skill** to add another skill. Skill tips are editorial suggestions.
+The editor leaves passives unchanged and checks the two Infernalist grants
 on the 1.0.0 tree. It does not simulate equipment, Spirit, attributes, socket
 unlocks, support families with different names, or all meta trigger rules.
 A listed support may apply to only one component of a skill.

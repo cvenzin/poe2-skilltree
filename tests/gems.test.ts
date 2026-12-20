@@ -1,24 +1,16 @@
 import { expect, it } from 'vitest';
-import { infernalist, matchesGem, skillById, skills, socketGem, supportChoices, supports } from '../src/data/gemCatalogue';
-import { parseGemPlan, type SkillRow } from '../src/state/gemPlan';
+import { matchesGem, skillById, skills, socketGem, supportChoices, supports } from '../src/data/gemCatalogue';
+import type { GemPlan, SkillRow } from '../src/state/gemPlan';
 import { decodeShareHash, encodeShareHash, reconcileShareHash } from '../src/state/shareHash';
 import { parseSnapshot } from '../src/state/buildStorage';
 import { makeTree } from './fixtures/tree';
 
-it('resolves every recommended support and every socket in the Infernalist setup', () => {
+it('resolves every support option and recommendation in the catalogue', () => {
   expect(new Set([...skills, ...supports].map(g => g.id)).size).toBe(skills.length + supports.length);
   for (const skill of skills) {
     expect(skill.options.length).toBeGreaterThan(0);
     expect(skill.options.every(i => supports[i])).toBe(true);
     expect(skill.recommended.every(i => skill.options.includes(i))).toBe(true);
-  }
-  expect(parseGemPlan(infernalist)).toEqual(infernalist);
-  for (const [id, ...sockets] of infernalist.rows) {
-    const skill = skillById(id)!;
-    const allowed = supportChoices(skill, infernalist.tier).map(c => c.gem.id);
-    if (id === 'Demon_Magus') allowed.push('Fireball');
-    expect(sockets).toHaveLength(3);
-    for (const gem of sockets) expect(allowed, id).toContain(gem);
   }
 });
 
@@ -43,11 +35,15 @@ it('replaces ranks in place and prevents duplicates or a sixth socket', () => {
 });
 
 it('preserves socket order and tier through storage, share URLs and reconciliation', () => {
-  const base = { version: '1.0.0', className: 'Witch', ascendancyId: 'Witch1', gems: infernalist };
+  const gems: GemPlan = { tier: 4, rows: [
+    ['Demon_Magus', 'Fireball', 'Loyalty', 'Feeding_Frenzy_II', 'Hulking_Minions'],
+    ['Flame_Wall', 'Fortress_I'],
+  ] };
+  const base = { version: '1.0.0', className: 'Witch', ascendancyId: 'Witch1', gems };
   const snapshot = parseSnapshot(JSON.parse(JSON.stringify({ ...base, shared: ['2'] })))!;
   const hash = encodeShareHash({ ...base, sharedKeys: snapshot.shared, set1Keys: [], set2Keys: [] });
-  expect(reconcileShareHash(decodeShareHash(hash)!, makeTree())?.gems).toEqual(infernalist);
-  expect(snapshot.gems).toEqual(infernalist);
+  expect(reconcileShareHash(decodeShareHash(hash)!, makeTree())?.gems).toEqual(gems);
+  expect(snapshot.gems).toEqual(gems);
   for (const bad of ['', '3~Fireball.Fireball', '6~Unearth', '2~a.b.c.d.e.f.g', '3~../bad']) {
     const raw = decodeShareHash('#v=1.0.0&c=Witch&n=Ag&g=' + bad);
     expect(raw?.sharedKeys).toEqual(['2']);

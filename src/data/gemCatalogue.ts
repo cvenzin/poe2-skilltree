@@ -1,6 +1,5 @@
 import catalogue from './gems.json';
-import type { GemPlan, SkillRow } from '../state/gemPlan';
-import { MAX_SOCKETS } from '../state/gemPlan';
+import { MAX_SOCKETS, type SkillRow } from '../state/gemPlan';
 
 export const { skills, supports } = catalogue;
 export type Skill = typeof skills[number];
@@ -44,20 +43,6 @@ export function socketGem(row: SkillRow, id: string): SkillRow {
   if (index > 0) return row.with(index, id) as SkillRow;
   return row.length <= MAX_SOCKETS ? [...row, id] : row;
 }
-
-export const infernalist: GemPlan = {
-  tier: 3,
-  rows: [
-    ['Skeletal_Arsonist', 'Multishot_II', 'Fire_Attunement', 'Feeding_Frenzy_I'],
-    ['Raging_Spirits', 'Fire_Attunement', 'Prolonged_Duration_I', 'Minion_Splash_I'],
-    ['Flame_Wall', 'Rapid_Casting_I', 'Efficiency_I', 'Fortress_I'],
-    ['Demon_Magus', 'Fireball', 'Feeding_Frenzy_I', 'Last_Gasp'],
-    ['Summon_Infernal_Hound', 'Meat_Shield_II', 'Last_Gasp', 'Searing_Flame_I'],
-    ['Skeletal_Warrior', 'Meat_Shield_II', 'Last_Gasp', 'Elemental_Army'],
-    ['Pain_Offering', 'Prolonged_Duration_II', 'Efficiency_I', 'Meat_Shield_II'],
-    ['Unearth', 'Brutality_II', 'Prolonged_Duration_I', 'Minion_Splash_I'],
-  ],
-};
 
 export const tips: Record<string, string> = {
   Skeletal_Arsonist: 'Spend spare Spirit here. Cast Flame Wall between your bombers and their target to add fire damage to projectiles.',

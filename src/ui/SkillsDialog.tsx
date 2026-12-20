@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gemById, infernalist, nameOf, skillById, socketGem, tips } from '../data/gemCatalogue';
+import { gemById, nameOf, skillById, socketGem, tips } from '../data/gemCatalogue';
 import { MAX_SKILLS, MAX_SOCKETS, type SkillRow } from '../state/gemPlan';
 import { useStore } from '../state/store';
 import DialogHeader from './DialogHeader';
@@ -16,12 +16,9 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
   const saved = useStore(s => s.gems);
   const version = useStore(s => s.activeVersion);
   const shared = useStore(s => s.allocation.shared);
-  const isInfernalist = useStore(s => s.ascendancyId === 'Witch1');
-  const initial = saved ?? (isInfernalist ? infernalist : undefined);
-  const [rows, setRows] = useState<SkillRow[]>(initial?.rows ?? []);
-  const [tier, setTier] = useState(initial?.tier ?? 3);
-  const [selected, select] = useState(initial?.rows[0]?.[0]);
-  const [preview, setPreview] = useState(!saved && isInfernalist);
+  const [rows, setRows] = useState<SkillRow[]>(saved?.rows ?? []);
+  const [tier, setTier] = useState(saved?.tier ?? 3);
+  const [selected, select] = useState(saved?.rows[0]?.[0]);
   const dialog = useRef<HTMLDialogElement>(null);
   const row = rows.find(entry => entry[0] === selected);
   const skill = selected ? skillById(selected) : undefined;
@@ -54,7 +51,6 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
     const remaining = rows.filter(r => r !== row);
     setRows(remaining);
     select(remaining[0]?.[0]);
-    if (!remaining.length) setPreview(false);
   }
   const needsPassive = version === '1.0.0' && ((selected === 'Demon_Magus' && !shared.has('13174')) ||
     (selected === 'Summon_Infernal_Hound' && !shared.has('17754')));
@@ -65,11 +61,10 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
     <div className="gem-layout">
       <section className="gem-plan" aria-label="Skill setup">
         <div className="gem-filter">
-          <strong>{preview ? 'Infernalist starter' : 'My skills'} · {rows.length}</strong>
-          <button type="button" className="ui-button" disabled={rows.length >= MAX_SKILLS}
-            onClick={() => select(undefined)}>+ Add skill</button>
+          <strong>My skills · {rows.length}</strong>
+          {rows.length > 0 && <button type="button" className="ui-button" disabled={rows.length >= MAX_SKILLS}
+            onClick={() => select(undefined)}>+ Add skill</button>}
         </div>
-        {preview && <small>Save to attach these gems to your build.</small>}
         {rows.length > 0 && <select className="ui-field gem-mobile-skill" aria-label="Selected skill"
           value={selected ?? ''} onChange={e => select(e.target.value || undefined)}>
           {!selected && <option value="">Choose a new skill below</option>}
@@ -86,17 +81,12 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
             </span>
             {gems.some(g => overTier(g, tier)) && <span className="gem-alert" title="Above tier">!</span>}
           </button>)}
-          {!rows.length && <div className="gem-starter">
+          {!rows.length && <div className="gem-empty">
             <ControlIcon name="gem" size={36} />
             <strong>Start with a skill</strong>
-            <p>Pick a skill to see its supports, or try a three-socket minion setup.</p>
-            <button type="button" className="ui-button" onClick={() => {
-              setRows(infernalist.rows); select(infernalist.rows[0]?.[0]); setTier(3); setPreview(true);
-            }}>Try Infernalist starter</button>
+            <p>Choose a skill from the list to see its supports.</p>
           </div>}
         </div>
-        {preview && rows === infernalist.rows && <button type="button" className="ui-link"
-          onClick={() => { setRows([]); select(undefined); setPreview(false); }}>Start with an empty plan</button>}
       </section>
       <section className="gem-detail" aria-label="Gem selection" key={selected}>
         {row && <>

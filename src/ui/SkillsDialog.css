@@ -133,9 +133,8 @@
 .gem-add { color: var(--ui-rune); font-size: 20px; }
 .gem-dialog .ui-dialog-actions { padding: 10px 18px; }
 .gem-dialog .ui-dialog-actions small { margin-right: auto; }
-.gem-starter { text-align: center; margin: 36px 8px; color: var(--ui-text-metal); }
-.gem-starter svg { display: block; margin: 0 auto 12px; color: var(--ui-rune); }
-.gem-dialog button.ui-link { font-size: 13px; color: var(--ui-rune); }
+.gem-empty { text-align: center; margin: 36px 8px; color: var(--ui-text-metal); }
+.gem-empty svg { display: block; margin: 0 auto 12px; color: var(--ui-rune); }
 @media (hover: hover) {
   .gem-dialog .gem-row:hover, .gem-dialog .gem-pick:enabled:hover, .gem-dialog .gem-link:hover {
     color: var(--ui-rune);
@@ -148,11 +147,8 @@
   .gem-plan, .gem-detail { padding: 12px; gap: 8px; flex-shrink: 0; }
   .gem-plan { border-bottom: 1px solid var(--ui-divider); }
   .gem-mobile-skill { display: block; width: 100%; }
-  .gem-plan .gem-rows:has(.gem-row), .gem-plan > small { display: none; }
+  .gem-plan .gem-rows { display: none; }
   .gem-plan { gap: 6px; }
-  .gem-plan button.ui-link { padding: 6px; }
-  .gem-starter { margin: 4px auto; }
-  .gem-starter svg, .gem-starter strong, .gem-starter p { display: none; }
   .gem-detail { flex: 1 0 auto; overflow: visible; }
   .gem-picker { flex: 1 0 auto; }
   .gem-picker .gem-results { max-height: 45dvh; overscroll-behavior: auto; }
