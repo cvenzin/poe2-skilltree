@@ -122,9 +122,14 @@ and enable **Enforce HTTPS** once GitHub has provisioned the certificate.
 DNS is managed at Porkbun and points the apex domain and `www` to GitHub Pages.
 This repository deploys through GitHub Actions, so a `CNAME` file is not required.
 
-Vite fills `%TREE_PATCH%` in the planner's search and social metadata from
-`DEFAULT_VERSION`. Opening a saved build on another patch leaves this public
-description unchanged. On production builds, `scripts/sitemap.ts` adds a
+Vite uses the major and minor numbers of `DEFAULT_VERSION` in page and social
+titles (for example, 1.0 for 1.0.0). Social descriptions and structured data
+keep the full default version. The About panel shows the active tree version
+and uses `data-nosnippet` to keep its controls out of search snippets.
+Edit `src/siteMetadata.ts` to change the title or the description shared by
+search, the About panel and the no-JavaScript fallback.
+
+On production builds, `scripts/sitemap.ts` adds a
 `lastmod` date to each entry in `dist/sitemap.xml` using the latest commit
 that touched that page's listed sources. Local uncommitted edits do not count.
 Shallow clones and source archives keep the undated sitemap.

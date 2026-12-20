@@ -1,6 +1,7 @@
 import ControlIcon from './ControlIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
+import { PLANNER_DESCRIPTION } from '../siteMetadata';
 import { CloseButton } from './DialogHeader';
 import './Attribution.css';
 
@@ -37,7 +38,7 @@ export default function Attribution() {
   }, [showInfo]);
 
   return (
-    <div ref={containerRef} className="site-info">
+    <div ref={containerRef} className="site-info" data-nosnippet="">
       <button ref={trigger} type="button" aria-label="About this site" aria-expanded={showInfo}
         aria-describedby={activeVersion ? 'site-version' : undefined}
         aria-controls="site-info" onClick={() => setShowInfo((v) => !v)} className="site-info-button">
@@ -50,7 +51,7 @@ export default function Attribution() {
           <h2 id="site-info-title">PoE 2 Planner</h2>
           <CloseButton closeLabel="Close site information" onClose={dismiss} />
         </header>
-        <p>Plan your class, ascendancy and weapon sets for free on mobile or desktop. Share a link or export your passive tree to the game.</p>
+        <p>{PLANNER_DESCRIPTION}</p>
         <a href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`} target="_blank"
           rel="noopener noreferrer" className="ui-link">Step-by-step export guide <ControlIcon name="external" size={16} /></a>
         <footer>

@@ -2,12 +2,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_VERSION } from './src/data/versions.ts'
+import { PLANNER_DESCRIPTION, plannerTitle } from './src/siteMetadata.ts'
 import { sitemapDates } from './scripts/sitemap.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
   define: {
+    'import.meta.env.PLANNER_TITLE': JSON.stringify(plannerTitle(DEFAULT_VERSION)),
+    'import.meta.env.PLANNER_DESCRIPTION': JSON.stringify(PLANNER_DESCRIPTION),
     'import.meta.env.TREE_PATCH': JSON.stringify(DEFAULT_VERSION),
   },
   plugins: [react(), sitemapDates()],

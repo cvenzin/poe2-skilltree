@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { addSitemapDates } from '../scripts/sitemap';
 import { DEFAULT_VERSION } from '../src/data/versions';
+import { PLANNER_DESCRIPTION, plannerTitle } from '../src/siteMetadata';
+import Attribution from '../src/ui/Attribution';
 import config from '../vite.config';
 
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
@@ -9,9 +13,31 @@ const planner = readFileSync('index.html', 'utf8');
 const guide = readFileSync('guides/export-to-poe2/index.html', 'utf8');
 
 describe('public page metadata', () => {
-  it('uses the default tree patch for search, social cards and structured data', () => {
+  it.each([['1.0.0', '1.0'], ['1.1.3', '1.1'], ['2.10.0', '2.10']])(
+    'shows only the release in the title for tree %s', (version, release) => {
+      expect(plannerTitle(version)).toBe(`PoE2 Passive Skill Tree Planner – Path of Exile 2 (${release})`);
+    },
+  );
+
+  it('uses the default release in the page and social titles', () => {
+    expect(config.define?.['import.meta.env.PLANNER_TITLE']).toBe(JSON.stringify(plannerTitle(DEFAULT_VERSION)));
+    expect(planner).toContain('<title>%PLANNER_TITLE%</title>');
+    expect(planner).toContain('property="og:title" content="%PLANNER_TITLE%"');
+    expect(planner).toContain('name="twitter:title" content="%PLANNER_TITLE%"');
+  });
+
+  it('shares the description and excludes the About button and panel from snippets', () => {
+    expect(config.define?.['import.meta.env.PLANNER_DESCRIPTION']).toBe(JSON.stringify(PLANNER_DESCRIPTION));
+    expect(planner).toContain('name="description" content="%PLANNER_DESCRIPTION%"');
+    expect(planner).toContain('<p>%PLANNER_DESCRIPTION%</p>');
+    const about = renderToStaticMarkup(createElement(Attribution));
+    expect(about).toMatch(/<div [^>]*data-nosnippet[^>]*><button [^>]*aria-label="About this site"/);
+    expect(about).toContain(`<p>${PLANNER_DESCRIPTION}</p>`);
+  });
+
+  it('keeps the full default patch in social descriptions and structured data', () => {
     expect(config.define?.['import.meta.env.TREE_PATCH']).toBe(JSON.stringify(DEFAULT_VERSION));
-    for (const key of ['description', 'og:description', 'twitter:description']) {
+    for (const key of ['og:description', 'twitter:description']) {
       const tag = planner.split('\n').find(line => line.includes(`"${key}" content=`));
       expect(tag).toContain('%TREE_PATCH%');
     }
