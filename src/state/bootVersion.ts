@@ -9,7 +9,7 @@ import { selectedSnapshot, type BuildLibrary } from './buildStorage';
 function selectForBoot(library: BuildLibrary) {
   const snapshot = selectedSnapshot(library);
   if (library.activeId !== null || !snapshot || !getPatchUpdateVersion(snapshot.version)) return snapshot;
-  if (snapshot.shared.length || snapshot.set1.length || snapshot.set2.length || snapshot.set3?.length) return snapshot;
+  if (snapshot.gems || snapshot.shared.length || snapshot.set1.length || snapshot.set2.length || snapshot.set3?.length) return snapshot;
   return { ...snapshot, version: DEFAULT_VERSION };
 }
 

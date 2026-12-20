@@ -1,3 +1,4 @@
+import type { GemPlan } from './gemPlan';
 import { create } from 'zustand';
 import { visibleSearchMatches } from '../interaction/search';
 import type { TreeData } from '../data/types';
@@ -57,10 +58,13 @@ export interface BuildSnapshot {
   set3?: string[];
   masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
+  gems?: GemPlan;
   defaultAttribute?: AttributeChoice;
 }
 
 export interface AppState extends AttributeState, NodeActionState {
+  gems: GemPlan | undefined;
+  setGems: (gems: GemPlan | undefined) => void;
   status: LoadStatus;
   /** Which export version the App is currently loading or has loaded. Distinct
    *  from `status` so the version dropdown can read it independently of
@@ -187,6 +191,8 @@ export interface AppState extends AttributeState, NodeActionState {
 export const useStore = create<AppState>()((set, get, api) => ({
   ...createAttributeState(set, get, api),
   ...createNodeActionState(set, get, api),
+  gems: undefined,
+  setGems: (gems) => set({ gems }),
   status: { kind: 'idle' },
   activeVersion: null,
   pendingVersionMigration: null,
@@ -435,6 +441,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
       hovered: null, allocationMode: 'shared', validationMessage: null,
       searchResetToken: s.searchResetToken + 1,
       searchQuery: '', searchMatches: [], searchCursor: -1, preSearchCamera: null, resetConfirmOpen: false,
+      gems: snap.gems,
       className: snap.className,
       ascendancyId: snap.ascendancyId,
       attributeChoices: s.status.kind === 'ready'

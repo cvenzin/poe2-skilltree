@@ -232,3 +232,14 @@
 @media (prefers-reduced-motion: reduce) {
   .tree-toolbar { transition: none; }
 }
+
+.skills-trigger {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ui-text-title);
+  background: linear-gradient(108deg, #262a2e, #191b1c);
+}
+.skills-trigger span { margin-left: auto; font-size: var(--font-label); color: var(--ui-text-metal); }
+.skills-trigger svg:first-child { color: var(--ui-rune); }
+.skills-trigger svg:last-child { transform: rotate(-90deg); }

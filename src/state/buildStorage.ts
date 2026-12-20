@@ -1,3 +1,4 @@
+import { parseGemPlan } from './gemPlan';
 import { parseMasteries } from './weaponMasteries';
 import type { BuildSnapshot } from './store';
 import { isAttributeChoice, parseAttributeChoices } from './attributes';
@@ -25,6 +26,7 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
   const parsed = value as Record<string, unknown>;
   if (typeof parsed.version !== 'string' || typeof parsed.className !== 'string') return null;
   if (!Array.isArray(parsed.shared) && !Array.isArray(parsed.allocated)) return null;
+  const gems = parseGemPlan(parsed.gems);
   const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [];
   return {
     version: parsed.version, className: parsed.className,
@@ -34,6 +36,7 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
     ...(Array.isArray(parsed.set3) && { set3: strings(parsed.set3) }),
     ...(parsed.masteries ? { masteries: parseMasteries(parsed.masteries) } : {}),
     ...(parsed.attributeChoices ? { attributeChoices: parseAttributeChoices(parsed.attributeChoices) } : {}),
+    ...(gems && { gems }),
     ...(isAttributeChoice(parsed.defaultAttribute) ? { defaultAttribute: parsed.defaultAttribute } : {}),
   };
 }

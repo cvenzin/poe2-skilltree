@@ -5,6 +5,7 @@ import { LIBRARY_KEY, LEGACY_KEY, parseLibrary } from '../src/state/buildStorage
 import { flushPersistence, loadPersistedSnapshot, readSnapshot, startPersistence } from '../src/state/persistence';
 import { resolveBootVersion } from '../src/state/bootVersion';
 import { buildAllocation } from '../src/state/allocation';
+import type { GemPlan } from '../src/state/gemPlan';
 import { useStore, type BuildSnapshot } from '../src/state/store';
 import { decodeShareHash, encodeShareHash, reconcileShareHash } from '../src/state/shareHash';
 import { makeTree } from './fixtures/tree';
@@ -40,6 +41,23 @@ afterEach(() => {
 });
 
 describe('build library', () => {
+  it('autosaves gem-only changes and isolates the plan across new builds and reloads', () => {
+    boot();
+    const gems: GemPlan = { tier: 3, rows: [['Demon_Magus', 'Fireball', 'Last_Gasp']] };
+    useStore.getState().setGems(gems);
+    vi.advanceTimersByTime(501);
+    expect(parseLibrary(storage.get(LIBRARY_KEY)!).draft?.gems).toEqual(gems);
+    expect(saveBuildName('Summoner')).toBe(true);
+    const id = useBuildLibrary.getState().library.activeId!;
+    expect(newBuild()).toBe(true);
+    expect(useStore.getState().gems).toBeUndefined();
+    expect(switchSavedBuild(id)).toBe(true);
+    expect(useStore.getState().gems).toEqual(gems);
+    useStore.getState().setGems(undefined);
+    flushPersistence();
+    expect(parseLibrary(storage.get(LIBRARY_KEY)!).builds[0]?.snapshot.gems).toBeUndefined();
+  });
+
   it('supports HTTP without randomUUID for legacy migration, naming, duplication and version copies', () => {
     vi.stubGlobal('crypto', { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
     storage.set(LEGACY_KEY, JSON.stringify(snapshot));

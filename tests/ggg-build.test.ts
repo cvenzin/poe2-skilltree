@@ -39,6 +39,13 @@ describe('GGG build export', () => {
       sharedKeys: snapshot.shared, set1Keys: snapshot.set1, set2Keys: snapshot.set2 });
   });
 
+  it('includes gems in the planner link without changing the game passives', () => {
+    const planned: BuildSnapshot = { ...snapshot, gems: { tier: 3, rows: [['Flame_Wall', 'Fortress_I']] } };
+    const result = createGggBuild(planned, data, 'My Witch', url);
+    expect(decodeShareHash(new URL(result.link).hash)?.gems).toEqual(planned.gems);
+    expect(result.passives).toEqual(createGggBuild(snapshot, data, 'My Witch', url).passives);
+  });
+
   it('deduplicates buckets, skips implicit roots and keeps ascendancy passives shared', () => {
     const build = createGggBuild({ ...snapshot, shared: ['root', '1', '2', '10'],
       set1: ['2', '3', '11'], set2: ['3', '4'] }, data, 'Witch', url);

@@ -97,6 +97,7 @@ export function createGggBuild(
     version: snapshot.version, className: snapshot.className, ascendancyId: snapshot.ascendancyId,
     sharedKeys: [...allocation.shared], set1Keys: [...allocation.set1], set2Keys: [...allocation.set2],
     set3Keys: [...allocation.set3], masteries: allocation.masteries,
+    gems: snapshot.gems,
     attributeChoices: choices, defaultAttribute: snapshot.defaultAttribute,
   });
   return {

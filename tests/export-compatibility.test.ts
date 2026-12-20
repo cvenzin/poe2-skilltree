@@ -73,17 +73,27 @@ describe.each(VERSIONS)('bundled export %s', (version) => {
       const node = data.nodes[key]!;
       return /^\d+$/.test(key) && !blocked.has(key) && !node.ascendancyId && !node.isMastery && !node.classStartIndex;
     });
-    const path = candidates.map((key) => bfsShortestPath(data, new Set(), start, key, blocked))
-      .find((result) => result && result.length >= 4 && result.length <= 8)!;
+    // Stop at the first usable branch instead of running BFS for every node.
+    let path: string[] | undefined;
+    for (const key of candidates) {
+      const result = bfsShortestPath(data, new Set(), start, key, blocked);
+      if (result && result.length >= 4 && result.length <= 8) {
+        path = result;
+        break;
+      }
+    }
     expect(path).toBeDefined();
+    if (!path) throw new Error('No usable weapon-set branch');
     let allocation = applyPathAllocation(data, EMPTY_ALLOCATION, path.slice(0, 2), [], 'shared');
     allocation = applyPathAllocation(data, allocation, path.slice(2), [], 'set1');
     expect(resolveCascade(data, allocation, new Set([start]))).toBe(allocation);
     expect(resolveCascade(data, removeKey(allocation, path[0]!), new Set([start])))
       .toEqual(buildAllocation([], [], []));
     const decoded = decodeShareHash(encodeShareHash({ version, className: 'Witch', ascendancyId: null,
+      gems: { tier: 3, rows: [['Flame_Wall', 'Efficiency_I']] },
       sharedKeys: [...allocation.shared], set1Keys: [...allocation.set1], set2Keys: [] }))!;
     const restored = reconcileShareHash(decoded, data)!;
+    expect(restored.gems).toEqual({ tier: 3, rows: [['Flame_Wall', 'Efficiency_I']] });
     expect(new Set(restored.shared)).toEqual(allocation.shared);
     expect(new Set(restored.set1)).toEqual(allocation.set1);
     const locked = buildAllocation(data.constrainedNodeKeys, [], []);

@@ -1,3 +1,4 @@
+import SkillsButton from './SkillsButton';
 import ControlIcon from './ControlIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
@@ -108,6 +109,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
 
       <div id="tree-toolbar-content" className="toolbar-content">
         <BuildLibraryControls data={data} />
+        <SkillsButton key={activeId ?? 'draft'} />
         <SearchInput data={data} inputRef={searchRef} />
         <div className="toolbar-character">
           <ClassSelector className={className} playableClasses={playableClasses} />

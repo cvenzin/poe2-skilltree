@@ -45,6 +45,7 @@ export function readSnapshot(version: string): BuildSnapshot | null {
     ...(s.allocation.set3.size && { set3: [...s.allocation.set3] }),
     ...(s.allocation.masteries && { masteries: s.allocation.masteries }),
     ...(Object.keys(s.attributeChoices).length ? { attributeChoices: s.attributeChoices } : {}),
+    ...(s.gems && { gems: s.gems }),
     ...(s.defaultAttribute ? { defaultAttribute: s.defaultAttribute } : {}),
   };
 }
@@ -86,6 +87,7 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
     ...(alloc.set3.size && { set3: [...alloc.set3] }),
     ...(alloc.masteries && { masteries: alloc.masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
+    ...(snap.gems && { gems: snap.gems }),
     ...(defaultAttribute ? { defaultAttribute } : {}),
   };
 }
@@ -166,6 +168,7 @@ export function startPersistence(version: string): () => void {
 
   const unsub = useStore.subscribe((s, prev) => {
     if (
+      s.gems !== prev.gems ||
       s.allocation !== prev.allocation ||
       s.attributeChoices !== prev.attributeChoices ||
       s.defaultAttribute !== prev.defaultAttribute ||

@@ -1,3 +1,4 @@
+import { decodeGemPlan, encodeGemPlan, type GemPlan } from './gemPlan';
 import { WEAPON_MODES, type WeaponMasteries } from './allocation';
 import { parseMasteries } from './weaponMasteries';
 import type { TreeData } from '../data/types';
@@ -24,6 +25,7 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
  *   w3  optional third branch for Manifold Master
  *   wm  comma-separated mastery keys in set order, with empty slots preserved
  *   at_<choice>  node keys for each chosen attribute bonus (same encoding)
+ *   g   optional support tier and ordered skill rows
  *   ad  default bonus for future attribute allocations, omitted when unspecified
  *
  * Backward compatibility: pre-weapon-set links carry only `n=` (the full
@@ -47,6 +49,7 @@ export interface ShareHashRaw {
   set3Keys?: string[];
   masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
+  gems?: GemPlan;
   defaultAttribute?: AttributeChoice;
 }
 
@@ -65,6 +68,7 @@ export function encodeShareHash(s: Readonly<ShareHashRaw>): string {
     const keys = Object.entries(s.attributeChoices ?? {}).filter(([, value]) => value === choice).map(([key]) => key);
     if (keys.length) parts.push(`at_${choice}=${encodeNodeKeys(keys)}`);
   }
+  if (s.gems) parts.push(`g=${encodeGemPlan(s.gems)}`);
   if (s.defaultAttribute) parts.push(`ad=${s.defaultAttribute}`);
   return `#${parts.join('&')}`;
 }
@@ -81,6 +85,7 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
   const ascendancyId = params.get('a');
   const choices = Object.fromEntries(ATTRIBUTE_CHOICES.flatMap((choice) =>
     decodeNodeKeys(params.get(`at_${choice}`) ?? '').map((key) => [key, choice])));
+  const gems = decodeGemPlan(params.get('g'));
   const defaultAttribute = params.get('ad');
   const slots = params.get('wm')?.split(',');
   const masteries = slots && parseMasteries(Object.fromEntries(WEAPON_MODES.map((mode, i) => [mode, slots[i]])));
@@ -94,6 +99,7 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
     ...(params.has('w3') && { set3Keys: decodeNodeKeys(params.get('w3') ?? '') }),
     ...(masteries && { masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
+    ...(gems && { gems }),
     ...(isAttributeChoice(defaultAttribute) ? { defaultAttribute } : {}),
   };
 }
@@ -110,6 +116,7 @@ export function reconcileShareHash(
   return reconcileSnapshot({
     version: raw.version, className: raw.className, ascendancyId: raw.ascendancyId,
     shared: raw.sharedKeys, set1: raw.set1Keys, set2: raw.set2Keys, set3: raw.set3Keys, masteries: raw.masteries,
+    gems: raw.gems,
     attributeChoices: raw.attributeChoices, defaultAttribute: raw.defaultAttribute,
   }, data);
 }

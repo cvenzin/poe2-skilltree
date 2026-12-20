@@ -7,6 +7,9 @@ next to the field. Duplicate names are allowed because builds use stable IDs.
 Each saved entry contains its name, update timestamp, and complete
 `BuildSnapshot`: tree version, class, ascendancy, shared and set-specific
 allocations, mastery assignments, attribute choices, and default attribute.
+[Skill plans](gems.md) are optional. An existing plan travels with the build
+when it is duplicated, shared or copied between patches. A draft with gems
+counts as populated for patch upgrades, even when no points are allocated.
 The optional `set3` and `masteries` fields are omitted for older builds.
 Restoring a build without Manifold Master clears both fields.
 

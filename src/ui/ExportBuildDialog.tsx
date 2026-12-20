@@ -14,6 +14,7 @@ import './ExportBuildDialog.css';
 const UPLOAD_URL = 'https://pathofexile2.com/my-account/builds/upload';
 
 export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: TreeData; onClose: () => void }>) {
+  const hasSkills = useStore((s) => Boolean(s.gems));
   const className = useStore((s) => s.className);
   const ascendancyId = useStore((s) => s.ascendancyId);
   const version = useStore((s) => s.activeVersion);
@@ -71,6 +72,7 @@ export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: Tr
             <h3><span>1</span> Download build file</h3>
             <BuildNameField value={name} onChange={setName} />
             <p>The .build file includes shared passives and weapon sets 1 and 2. Attribute bonuses, ascendancy choices and mastery assignments appear as recommendations in-game.</p>
+            {hasSkills && <p role="note">Your skills and supports are available through the planner link inside the file.</p>}
             {allocation.set3.size > 0 && <p role="note"><strong>Set 3 is only in the planner link.</strong> GGG’s file format covers two sets. The link inside the file keeps all three.</p>}
             {count === 0 && <p className="ui-warning">Allocate at least one passive to download a build.</p>}
             <button className="ui-button ui-primary build-export__action" type="submit" disabled={!name.trim() || count === 0}>

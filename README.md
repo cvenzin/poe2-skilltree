@@ -8,6 +8,8 @@ Live: <https://poe2planner.app/>
 
 ## Features
 
+- [Skills & supports](docs/gems.md) adds searchable gems, tier-filtered support suggestions and an editable Infernalist starter to saved builds and shared links.
+
 - The default 1.0.0 tree has 10 playable classes and 26 ascendancies, including
   Duelist (Master at Arms and Knight) and Shadow (Assassin and Infiltrator).
   Saved builds and links keep their own tree version.

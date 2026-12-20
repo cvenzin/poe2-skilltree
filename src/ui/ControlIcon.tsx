@@ -1,5 +1,6 @@
 // Decorative only. The enclosing control supplies its accessible name.
 const paths = {
+  gem: 'M6 2h8l4 6-8 10L2 8zM2 8h16M6 2l1 6 3 10 3-10 1-6M7 8l3-6 3 6',
   close: 'M4 4l12 12M16 4 4 16',
   info: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 9v5M10 6v.5',
   more: 'M4 10h.1M10 10h.1M16 10h.1',

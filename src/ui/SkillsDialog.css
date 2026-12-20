@@ -1,0 +1,170 @@
+.gem-mobile-skill { display: none; }
+.gem-dialog {
+  --dialog-width: 920px;
+  --toolbar-control-height: 36px;
+  width: min(920px, calc(100vw - 32px));
+  height: min(860px, calc(100dvh - 36px));
+  font: 14px/1.35 var(--ui-body-font);
+}
+.gem-dialog[open] { display: flex; flex-direction: column; }
+.gem-dialog .ui-dialog-header { flex: none; }
+.gem-layout { display: grid; grid-template-columns: 39% 61%; flex: 1; min-height: 0; }
+.gem-plan, .gem-detail, .gem-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+.gem-plan, .gem-detail { padding: 18px; }
+.gem-plan {
+  background: radial-gradient(ellipse at top left, #1c2426, transparent 60%), #101113;
+  border-right: 1px solid var(--ui-divider);
+}
+.gem-detail { overflow-y: auto; scrollbar-width: thin; }
+.gem-picker { flex: 1 0 205px; }
+.gem-results, .gem-rows {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  padding-right: 3px;
+  overscroll-behavior: contain;
+}
+.gem-dialog small {
+  font: 12px/1.45 var(--ui-body-font);
+  color: var(--ui-text-muted);
+}
+.gem-filter, .gem-filter label, .gem-title, .gem-equipped, .gem-choice, .gem-pick, .gem-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gem-filter { justify-content: space-between; color: var(--ui-text-metal); }
+.gem-filter strong { font-size: 15px; color: var(--ui-text-title); }
+.gem-dialog .ui-field { padding: 7px 10px; min-height: var(--toolbar-control-height); }
+.gem-dialog select.ui-field { padding-right: 28px; }
+.gem-dialog button:not(.ui-button), .gem-link {
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+.gem-dialog button:focus-visible, .gem-link:focus-visible { outline-offset: -2px; }
+.gem-dialog .gem-row {
+  width: 100%;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-bottom-color: #302d27;
+  text-align: left;
+  gap: 12px;
+}
+.gem-dialog .gem-row[aria-pressed="true"] {
+  background: linear-gradient(100deg, #203b43, #161e23);
+  border-color: #476875;
+  box-shadow: inset 3px 0 var(--ui-rune);
+}
+.gem-row[aria-pressed="true"] .gem-name { color: var(--ui-rune); }
+.gem-row[aria-pressed="true"] small { color: var(--ui-text-metal); }
+.skill-art {
+  display: block;
+  width: 40px;
+  aspect-ratio: 1;
+  flex: none;
+  background-color: #080808;
+  border: 1px solid #82704c;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px #050505;
+}
+.gem-title .skill-art { width: 50px; margin-right: 4px; }
+.gem-title h3 { margin: 0 0 3px; font: 600 19px/1.25 var(--ui-display-font); color: var(--ui-text-title); }
+.gem-title div, .gem-name { flex: 1; min-width: 0; }
+.gem-name { font-weight: 550; text-align: left; }
+.gem-name small { display: block; margin-top: 2px; }
+.gem-tip {
+  background: #1c2326;
+  border-left: 2px solid #537987;
+  margin: 0;
+  padding: 8px 11px;
+  font-size: 13px;
+  color: #c0d7dc;
+}
+.gem-dialog .gem-alert { color: #ffb293; }
+.gem-socket-heading {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ui-text-title);
+  letter-spacing: .5px;
+}
+.gem-sockets { border-top: 1px solid var(--ui-divider); }
+.gem-equipped, .gem-choice { border-bottom: 1px solid var(--ui-divider); gap: 3px; }
+.gem-equipped { padding: 4px 0 4px 6px; background: linear-gradient(90deg, #201f1c, #17181a); }
+.gem-equipped .skill-art, .gem-pick .skill-art { width: 32px; }
+.gem-equipped .skill-art, .gem-equipped .gem-tier { margin-right: 7px; }
+.gem-tier {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font: 600 12px var(--ui-body-font);
+  color: white;
+  text-shadow: 0 1px 3px black;
+  background: linear-gradient(140deg, #ffffff40, transparent 45%, #0005 55%, transparent),
+    radial-gradient(ellipse, #12212a 40%, var(--hue) 80%);
+  clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+.gem-tier[data-color=blue] { --hue: #44b4ec; }
+.gem-tier[data-color=red] { --hue: #e46a55; }
+.gem-tier[data-color=green] { --hue: #60d9a8; }
+.gem-dialog .gem-link {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  color: var(--ui-text-muted);
+  flex: none;
+}
+.gem-pick { flex: 1; min-width: 0; padding: 6px; }
+.gem-pick:disabled { opacity: .55; cursor: default; }
+.gem-star { color: #e3be77; }
+.gem-add { color: var(--ui-rune); font-size: 20px; }
+.gem-dialog .ui-dialog-actions { padding: 10px 18px; }
+.gem-dialog .ui-dialog-actions small { margin-right: auto; }
+.gem-starter { text-align: center; margin: 36px 8px; color: var(--ui-text-metal); }
+.gem-starter svg { display: block; margin: 0 auto 12px; color: var(--ui-rune); }
+.gem-dialog button.ui-link { font-size: 13px; color: var(--ui-rune); }
+@media (hover: hover) {
+  .gem-dialog .gem-row:hover, .gem-dialog .gem-pick:enabled:hover, .gem-dialog .gem-link:hover {
+    color: var(--ui-rune);
+    background-color: #22282b;
+  }
+}
+@media (max-width: 767px) {
+  .gem-dialog { width: 100%; height: calc(100dvh - 16px); --toolbar-control-height: 42px; }
+  .gem-layout { display: flex; flex-direction: column; overflow-y: auto; }
+  .gem-plan, .gem-detail { padding: 12px; gap: 8px; flex-shrink: 0; }
+  .gem-plan { border-bottom: 1px solid var(--ui-divider); }
+  .gem-mobile-skill { display: block; width: 100%; }
+  .gem-plan .gem-rows:has(.gem-row), .gem-plan > small { display: none; }
+  .gem-plan { gap: 6px; }
+  .gem-plan button.ui-link { padding: 6px; }
+  .gem-starter { margin: 4px auto; }
+  .gem-starter svg, .gem-starter strong, .gem-starter p { display: none; }
+  .gem-detail { flex: 1 0 auto; overflow: visible; }
+  .gem-picker { flex: 1 0 auto; }
+  .gem-picker .gem-results { max-height: 45dvh; overscroll-behavior: auto; }
+  .gem-dialog .gem-link { width: 40px; height: 44px; }
+  .gem-dialog .ui-dialog-actions { padding: 8px; gap: 6px; }
+  .gem-dialog .ui-dialog-actions small { font-size: 11px; flex: 1; }
+  .gem-dialog .ui-dialog-actions .ui-button { flex: none; padding-inline: 8px; }
+  .gem-dialog .ui-field { font-size: 16px; }
+}
+@media (max-height: 480px) {
+  .gem-layout { flex: none; }
+  .gem-rows, .gem-results { max-height: 70dvh; }
+  .gem-dialog .ui-dialog-actions { position: sticky; bottom: 0; background: var(--ui-panel-bg-solid); }
+  .gem-picker { flex: auto; }
+}
