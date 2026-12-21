@@ -188,19 +188,23 @@ and its links back to the planner.
 
 `public/favicon.svg` is the source of truth for the icon. To regenerate the
 rasterized PNG variants (`apple-touch-icon.png`, `icon-192.png`,
-`icon-512.png`) and the 1200 × 630 social preview (`social-preview.png`):
+`icon-512.png`) and both passive tree previews:
 
 ```bash
 node scripts/gen-icons.mjs
 ```
 
-The gold branching rune and teal gem are shared by the app icons and social
-artwork. `scripts/gen-social-image.mjs` composes the preview with embedded copy
-and decorative paths from the pinned 0.5.5 GGG export. It can also be run on its
-own. The illustration is branding, not a recommended build; it doesn't modify
-the export. Both the planner and export guide reference this image through
-Open Graph and Twitter metadata, keeping the large-image card format.
-The generator also keeps `og-image.png` as a compatibility copy for older embeds.
+Run `node scripts/gen-social-image.mjs` to regenerate just the previews.
+It renders the paths, icons, frames and cluster artwork around Chaos Inoculation from the
+pinned 1.0.0 GGG export, with extra glow and larger nodes for small thumbnails.
+The highlighted path runs from the Witch start and enters the wide preview
+at the lower left. The generator checks connectivity before cropping.
+As in the planner, a cluster uses its brighter artwork when a connected notable
+is allocated and its darker artwork otherwise.
+The planner and export guide both suggest `passive-tree-square.jpg` (1200 × 1200)
+to search engines through `primaryImageOfPage` and use `passive-tree.jpg`
+(1200 × 630) for Open Graph and Twitter cards. The generator also writes the
+wide image to `social-preview.png` and `og-image.png` for older embeds.
 
 ## Tree data
 

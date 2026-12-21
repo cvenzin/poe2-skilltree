@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { addSitemapDates } from '../scripts/sitemap';
 import { DEFAULT_VERSION } from '../src/data/versions';
@@ -45,6 +46,26 @@ describe('public page metadata', () => {
     const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .map(match => JSON.parse(match[1]!) as { '@type': string, description?: string });
     expect(documents.find(doc => doc['@type'] === 'WebApplication')?.description).toContain(DEFAULT_VERSION);
+  });
+
+  it('offers a square search image and a wide link card on both pages', async () => {
+    const wide = 'https://poe2planner.app/passive-tree.jpg';
+    const square = 'https://poe2planner.app/passive-tree-square.jpg';
+    for (const html of [planner, guide]) {
+      const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(match => JSON.parse(match[1]!) as { '@type': string, primaryImageOfPage?: string });
+      expect(documents.find(doc => doc['@type'] === 'WebPage')?.primaryImageOfPage).toBe(square);
+      expect(html).toContain(`property="og:image" content="${wide}"`);
+      expect(html).toContain('property="og:image:type" content="image/jpeg"');
+      expect(html).toContain('property="og:image:width" content="1200"');
+      expect(html).toContain('property="og:image:height" content="630"');
+      expect(html).toContain(`name="twitter:image" content="${wide}"`);
+      expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    }
+    for (const [url, height] of [[wide, 630], [square, 1200]] as const) {
+      const metadata = await sharp(`public${new URL(url).pathname}`).metadata();
+      expect(metadata).toMatchObject({ format: 'jpeg', width: 1200, height });
+    }
   });
 
   it('dates each canonical URL independently and leaves missing history undated', () => {
