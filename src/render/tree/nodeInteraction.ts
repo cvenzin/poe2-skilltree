@@ -8,6 +8,7 @@ import { useStore } from '../../state/store';
 import { allocationPath } from '../../interaction/allocationPath';
 import { bucketOf, type AllocationMode } from '../../state/allocation';
 import { proposeNodeEdit } from '../../interaction/nodeActions';
+import { unlocks } from '../../interaction/passiveVisibility';
 import { Viewport } from 'pixi-viewport';
 
 /** Input type, rather than viewport width, selects tap confirmation. */
@@ -54,7 +55,8 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
     inspectSkill = false;
     if (downType !== 'touch' && e.shiftKey) {
       const node = classOverrides(data, useStore.getState().className)[nodeKey] ?? data.nodes[nodeKey];
-      inspectSkill = !!node && !!(grantedSkillFor(node) || node.isMultipleChoiceVariant);
+      inspectSkill = !!node && !!(grantedSkillFor(node) || node.isMultipleChoiceVariant ||
+        node.unlockConstraint || unlocks(data, nodeKey).length);
     }
     downDeps = previewDependencies(nodeKey, useStore.getState(), ctx.pathing);
     if (downType !== 'touch' && !cancelled && (useStore.getState().hovered?.inputType === 'keyboard' || useStore.getState().pendingRemoval)) inspect(e, true);
@@ -73,6 +75,11 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
     const deps = previewDependencies(nodeKey, s, ctx.pathing);
     if (!samePreviewDependencies(downDeps, deps)) return;
     const touch = downType === 'touch';
+    if (ctx.pathing?.lockedKeys.has(nodeKey)) {
+      ctx.activationPreview = null;
+      if (!touch) s.setHoverState({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 }, null);
+      return;
+    }
     const proposal = proposeNodeEdit(nodeKey, data, s, ctx.pathing);
     const hold = touch && performance.now() - downAt > 300;
     if (hold) {
@@ -132,7 +139,7 @@ export function computePreviewPathForNode(
   mode: AllocationMode,
 ): readonly string[] | null {
   const node = data.nodes[nodeKey];
-  if (!pathing || !node || node.isBlighted || node.isAscendancyStart ||
+  if (!pathing || pathing.lockedKeys.has(nodeKey) || !node || node.isBlighted || node.isAscendancyStart ||
     (node.isMultipleChoice && !node.isMultipleChoiceVariant) || pathing.allAllocated.has(nodeKey)) return null;
   return allocationPath(data, pathing, mode, nodeKey)?.path ?? null;
 }

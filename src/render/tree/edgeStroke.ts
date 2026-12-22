@@ -16,12 +16,14 @@ uniform vec4 uColor;
 uniform float uZoom;
 uniform mediump float uWidth;
 out mediump float vDistance;
+out mediump float vAlong;
 out mediump vec4 vColor;
 void main() {
   float halfWidth = uWidth * 0.5 + ${EDGE_UNDERLAY.padding} + 1.0;
   vec2 position = aPosition + aNormal * aUV.y * halfWidth / uZoom;
   gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix * vec3(position, 1.0)).xy, 0.0, 1.0);
   vDistance = aUV.y * halfWidth;
+  vAlong = aUV.x * uZoom;
   vColor = uColor * uWorldColorAlpha;
 }`;
 
@@ -31,6 +33,7 @@ function rgb(color: number): number[] {
 
 const FRAGMENT = `
 in mediump float vDistance;
+in mediump float vAlong;
 in mediump vec4 vColor;
 uniform mediump float uWidth;
 uniform vec4 uStroke;
@@ -38,6 +41,9 @@ uniform float uFeather;
 out vec4 finalColor;
 void main() {
   float distance = abs(vDistance);
+  #ifdef LOCKED
+    distance = length(vec2(vDistance, mod(vAlong, 6.0) - 3.0));
+  #endif
   float aa = uFeather;
   float core = (1.0 - smoothstep(uWidth * 0.5 - aa, uWidth * 0.5 + aa, distance)) * uStroke.a;
   float outer = (1.0 - smoothstep(uWidth * 0.5 + ${EDGE_UNDERLAY.padding} - aa, uWidth * 0.5 + ${EDGE_UNDERLAY.padding} + aa, distance)) * ${EDGE_UNDERLAY.alpha};
@@ -55,7 +61,8 @@ export function createEdgeStroke(state: EdgeState) {
     uFeather: { value: 0.5, type: 'f32' },
     uStroke: { value: [...rgb(style.color), style.alpha], type: 'vec4<f32>' },
   });
-  const shader = Shader.from({ gl: { vertex: VERTEX, fragment: FRAGMENT }, resources: { edgeUniforms: uniforms } });
+  const fragment = state === 'locked' ? '#define LOCKED\n' + FRAGMENT : FRAGMENT;
+  const shader = Shader.from({ gl: { vertex: VERTEX, fragment }, resources: { edgeUniforms: uniforms } });
   const mesh = new Mesh({ geometry: buildEdgeStrokeGeometry([]), shader, texture: Texture.WHITE });
   mesh.eventMode = 'none';
   mesh.visible = false;
@@ -72,7 +79,7 @@ export function createEdgeStroke(state: EdgeState) {
       if (paths.length === next.length && paths.every((path, i) => path === next[i])) return;
       paths = next;
       const previous = mesh.geometry;
-      mesh.geometry = buildEdgeStrokeGeometry(paths);
+      mesh.geometry = buildEdgeStrokeGeometry(paths, state === 'locked');
       previous.destroy(true);
       mesh.visible = paths.length > 0;
     },

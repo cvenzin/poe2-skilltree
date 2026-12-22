@@ -1,4 +1,4 @@
-import { computeConstraintHiddenKeys } from '../data/normalize';
+import { computeLockedKeys } from '../data/normalize';
 import type { TreeData } from '../data/types';
 import { allAllocated, frontierForMode, blockedForMode, type Allocation, type AllocationMode } from '../state/allocation';
 import { buildBlockedKeys, computeEntwinedAllocatableKeys, isEntwinedRealitiesActive, walkAllocated } from './pathing';
@@ -14,7 +14,7 @@ export interface PathingContext {
   frontierByMode: Record<AllocationMode, ReadonlySet<string>>;
   /** Graph exclusions and allocations the mode cannot route through. */
   blockedByMode: Record<AllocationMode, ReadonlySet<string>>;
-  hiddenKeys: ReadonlySet<string>;
+  lockedKeys: ReadonlySet<string>;
   /** Nodes accessible without a connecting path through Entwined Realities. */
   entwinedKeys: ReadonlySet<string>;
   entwinedActive: boolean;
@@ -33,7 +33,7 @@ export function buildPathingContext(
   allocation: Allocation,
 ): PathingContext {
   const all = allAllocated(allocation);
-  const hiddenKeys = computeConstraintHiddenKeys(data, ascendancyId, all);
+  const lockedKeys = computeLockedKeys(data, ascendancyId, all);
   const base = buildBlockedKeys(data, classStartKey, ascendancyId, all);
   const entwinedActive = isEntwinedRealitiesActive(data, allocation.shared, ascendancyId);
   const frontier = (mode: AllocationMode) => {
@@ -69,8 +69,8 @@ export function buildPathingContext(
       set2: blocked('set2'),
       set3: blocked('set3'),
     },
-    hiddenKeys,
-    entwinedKeys: computeEntwinedAllocatableKeys(data, allocation.shared, ascendancyId, hiddenKeys),
+    lockedKeys,
+    entwinedKeys: computeEntwinedAllocatableKeys(data, allocation.shared, ascendancyId, lockedKeys),
     entwinedActive,
   };
 }

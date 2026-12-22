@@ -1,6 +1,6 @@
 import type { TreeData, TreeNode } from '../data/types';
 import { hasThirdSet } from '../state/weaponMasteries';
-import { computeConstraintHiddenKeys, isPassivePlaceholder } from '../data/normalize';
+import { computeLockedKeys, isPassivePlaceholder } from '../data/normalize';
 import {
   type Allocation,
   type AllocationMode,
@@ -136,10 +136,8 @@ function expandFrom(ctx: BfsContext, current: string): boolean {
  *      `Witch → Energy Shield → Path of Sorceress → Path Seeker → Path of
  *      Warrior → Melee Damage`, giving Witch a 5-hop reach into Warrior's
  *      subtree. Blocking these nodes from traversal closes that leak.
- *   4. Nodes whose `unlockConstraint` isn't currently satisfied. In 0.5.0 this
- *      is the 200 main-tree nodes gated behind Druid Oracle's "The Unseen
- *      Path" (skill 5571). Without 5571 allocated, they're invisible in-game
- *      and BFS must not route through (or to) them.
+ *   4. Nodes whose `unlockConstraint` isn't currently satisfied. A visible
+ *      preview never lets BFS route through or to a locked node.
  *
  *  When an ascendancy is selected, that ascendancy's nodes are NOT blocked —
  *  but the main-tree BFS still won't normally reach them unless the data
@@ -178,7 +176,7 @@ export function buildBlockedKeys(
     // Instilments and empty export records cannot be allocated.
     if (node.isBlighted || isPassivePlaceholder(node)) blocked.add(key);
   }
-  for (const key of computeConstraintHiddenKeys(data, selectedAscendancyId, allocated)) {
+  for (const key of computeLockedKeys(data, selectedAscendancyId, allocated)) {
     blocked.add(key);
   }
   return blocked;
@@ -213,13 +211,13 @@ export function isEntwinedRealitiesActive(
  *  the player allocate without a connecting path. Empty when the ascendancy
  *  isn't Druid Oracle, the notable isn't allocated, or no keystone is taken.
  *
- *  Excludes ascendancy nodes, masteries, class starts, and constraint-hidden
+ *  Excludes ascendancy nodes, masteries, class starts, and constraint-locked
  *  nodes (e.g. Forbidden Path nodes when "The Unseen Path" isn't allocated). */
 export function computeEntwinedAllocatableKeys(
   data: TreeData,
   allocated: ReadonlySet<string>,
   ascendancyId: string | null,
-  hiddenKeys: ReadonlySet<string>,
+  lockedKeys: ReadonlySet<string>,
 ): Set<string> {
   if (!isEntwinedRealitiesActive(data, allocated, ascendancyId)) return new Set();
   const keystonePoints: { x: number; y: number }[] = [];
@@ -234,7 +232,7 @@ export function computeEntwinedAllocatableKeys(
   const radiusSq = passiveRadii(data).medium ** 2;
   const out = new Set<string>();
   for (const [key, n] of Object.entries(data.nodes)) {
-    if (!isEntwinedEligible(key, n, hiddenKeys)) continue;
+    if (!isEntwinedEligible(key, n, lockedKeys)) continue;
     if (isWithinAnyRadius(n.x!, n.y!, keystonePoints, radiusSq)) out.add(key);
   }
   return out;
@@ -243,7 +241,7 @@ export function computeEntwinedAllocatableKeys(
 function isEntwinedEligible(
   key: string,
   n: TreeNode,
-  hiddenKeys: ReadonlySet<string>,
+  lockedKeys: ReadonlySet<string>,
 ): boolean {
   if (key === ROOT_KEY) return false;
   if (n.ascendancyId) return false;
@@ -252,7 +250,7 @@ function isEntwinedEligible(
   if (n.isJewelSocket || n.isBlighted || isPassivePlaceholder(n)) return false;
   if (n.classStartIndex && n.classStartIndex.length > 0) return false;
   if (n.x === undefined || n.y === undefined) return false;
-  if (hiddenKeys.has(key)) return false;
+  if (lockedKeys.has(key)) return false;
   return true;
 }
 
@@ -409,14 +407,14 @@ function pruneTreeToReachable(
   tree: ReadonlySet<string>,
   frontierKeys: ReadonlySet<string>,
   ascendancyId: string | null,
-  hiddenKeys: ReadonlySet<string>,
+  lockedKeys: ReadonlySet<string>,
 ): Set<string> {
   let current = new Set(tree);
   for (;;) {
     const reachable = walkAllocated(data, current, frontierKeys);
     // Only independently connected keystones grant a radius. A disconnected
     // passive can survive inside it, but cannot connect its neighbours.
-    const radius = computeEntwinedAllocatableKeys(data, reachable, ascendancyId, hiddenKeys);
+    const radius = computeEntwinedAllocatableKeys(data, reachable, ascendancyId, lockedKeys);
     for (const key of current) {
       if (radius.has(key)) reachable.add(key);
     }
@@ -453,11 +451,11 @@ export function resolveCascade(
   allocation: Allocation,
   frontierKeys: ReadonlySet<string>,
   ascendancyId: string | null = null,
-  hiddenKeys: ReadonlySet<string> = EMPTY_SET,
+  lockedKeys: ReadonlySet<string> = EMPTY_SET,
 ): Allocation {
-  const sharedSurvive = pruneTreeToReachable(data, allocation.shared, frontierKeys, ascendancyId, hiddenKeys);
+  const sharedSurvive = pruneTreeToReachable(data, allocation.shared, frontierKeys, ascendancyId, lockedKeys);
   const survive = (branch: ReadonlySet<string>) => branch.size === 0 ? branch : intersect(
-    branch, pruneTreeToReachable(data, union(sharedSurvive, branch), frontierKeys, ascendancyId, hiddenKeys),
+    branch, pruneTreeToReachable(data, union(sharedSurvive, branch), frontierKeys, ascendancyId, lockedKeys),
   );
   const set1Survive = survive(allocation.set1);
   const set2Survive = survive(allocation.set2);

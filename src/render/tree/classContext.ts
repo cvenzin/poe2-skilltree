@@ -5,6 +5,7 @@ import type { AtlasBundle } from '../atlas';
 import { destroyChildren, drawOverlayNodes } from './nodes';
 import { startNodeKeyForClass } from '../../data/normalize';
 import { useStore } from '../../state/store';
+import { applyConstraintContrast } from './constraintState';
 import { findAscendancyStartKey, findAscendancy, collectClusterNodes } from './geometry';
 import { buildPathingContext } from '../../interaction/pathingContext';
 import { drawCentralBackdrop, drawMainCircle } from './decorations';
@@ -58,7 +59,7 @@ export function swapContext(
 
   // Recompute pathing — `attachNodeInteraction` and the main-tree edge redraw
   // read these values live, so updating the ref is enough to refresh BFS
-  // behaviour across every existing node. `blockedKeys` and `hiddenKeys` also
+  // behaviour across every existing node. `blockedKeys` and `lockedKeys` also
   // depend on `allocated` (constraint gates like "The Unseen Path"); applyAll
   // rebuilds them on every allocation change via {@link refreshConstraintState}.
   const classStartKey = startNodeKeyForClass(className, data);
@@ -96,6 +97,7 @@ export function swapContext(
   }
   if (ctx.searchMatchLayer && ctx.worldContainer && ctx.viewport) {
     applySearchHighlight(state.searchMatches, state.searchCursor, ctx.nodeWraps, ctx.searchMatchLayer, ctx.worldContainer, ctx.viewport.scale.x, true);
+    applyConstraintContrast(ctx);
   }
   ctx.requestRender?.();
 }

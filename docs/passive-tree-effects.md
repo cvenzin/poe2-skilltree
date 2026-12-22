@@ -27,9 +27,11 @@ distinct choices. See [weapon sets](weapon-set-support.md#master-at-arms-in-100)
 The same budget counter validates edits, imports
 and in-game exports, allowing eight paid ascendancy points alongside a free skill.
 
-Sacred Unity requires Vivid Stampede, Wild Protector and Primal Bounty. Locked
-ascendancy nodes use the same visibility, search and allocation gates as locked
-main-tree nodes. Overlay registrations are removed when switching ascendancy.
+Sacred Unity requires Vivid Stampede, Wild Protector and Primal Bounty.
+[Locked passive previews](node-interaction.md#locked-passives) let players
+inspect prerequisites before allocating. Pathing, radius eligibility, refunds
+and imports still use the full unlock constraints. The selected ascendancy
+limits previews and switching ascendancy removes the old overlay registrations.
 
 ## Entwined Realities and radius previews
 
@@ -55,7 +57,7 @@ Sources checked on 2026-10-31:
 - Its [Entwined Realities adapter](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/ModParser.lua)
   applies Medium radius to normal and notable passives. Jewel sockets,
   ascendancies, keystones, masteries, class starts, instilling-only skills and
-  constraint-hidden nodes are excluded from disconnected allocation.
+  constraint-locked nodes are excluded from disconnected allocation.
 - The bundled GGG exports' `keystonesInRadius` entries fit inside 1380 world
   units. They list only one keystone per node, even when circles overlap, so
   they are a cross-check rather than a complete allocation lookup.

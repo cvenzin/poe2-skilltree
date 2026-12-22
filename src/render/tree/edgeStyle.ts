@@ -2,6 +2,7 @@ import type { EdgeState } from './edgeState';
 
 /** Widths are CSS pixels, independent of the renderer's device pixel ratio. */
 export const EDGE_STYLE = {
+  locked:    { color: 0xab9674, alpha: 0.7, width: 1.65, min: 0.7, max: 2.2 },
   idle:      { color: 0x766b58, alpha: 0.78, width: 1.65, min: 0.7, max: 2.2 },
   allocated: { color: 0xe1c36c, alpha: 0.96, width: 2.7, min: 1.25, max: 3.4 },
   set1:      { color: 0x70c991, alpha: 0.98, width: 2.7, min: 1.25, max: 3.4 },
@@ -18,7 +19,7 @@ export function edgeScreenWidth(state: EdgeState, zoom: number, referenceZoom: n
   const style = EDGE_STYLE[state];
   const relativeZoom = Math.max(zoom, 0.0001) / Math.max(referenceZoom, 0.0001);
   const width = Math.min(style.max, Math.max(style.min, style.width * relativeZoom ** 0.35));
-  if (state === 'idle' || state === 'preview') return width;
+  if (state === 'idle' || state === 'locked' || state === 'preview') return width;
   // Allocated paths are 10% finer at overview (initial fit and below).
   // Ease back to the existing gameplay width by twice the fitted zoom.
   const t = Math.min(1, Math.max(0, relativeZoom - 1));

@@ -2,7 +2,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import type { TreeData } from '../data/types';
 import { type AtlasBundle, getFrame } from './atlas';
 
-export type MasteryRedraw = (allocated: ReadonlySet<string>) => void;
+export type MasteryRedraw = (allocated: ReadonlySet<string>, wraps: ReadonlyMap<string, Container>) => void;
 
 type MasteryState = 'active' | 'inactive';
 
@@ -72,8 +72,12 @@ export function drawMasteries(
     });
   }
 
-  return (allocated) => {
-    for (const entry of entries.values()) {
+  return (allocated, wraps) => {
+    for (const [key, entry] of entries) {
+      // Avoid orphaned cluster art when its Oracle passives are hidden.
+      if (data.constrainedNodeKeys.has(key)) {
+        entry.sprite.visible = entry.notableKeys.some((k) => wraps.get(k)?.visible);
+      }
       const next: MasteryState = entry.notableKeys.some((k) => allocated.has(k)) ? 'active' : 'inactive';
       if (next === entry.state) continue;
       const tex = next === 'active' ? entry.activeTexture : entry.inactiveTexture;

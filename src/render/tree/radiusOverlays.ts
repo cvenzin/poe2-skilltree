@@ -107,13 +107,7 @@ export function applyJewelOverlay(
   }
 }
 
-/** Paint violet rings around constraint-gate nodes and every node they unlock,
- *  whenever the gate is satisfied. Driven by Druid Oracle's "The Unseen Path"
- *  in 0.5.0 — the notable plus the 200 Forbidden Path nodes it reveals all
- *  get the same ring, making the relationship obvious at a glance.
- *
- *  Idempotent on layer contents: clears and rebuilds every call. Cheap — at
- *  most ~201 single-stroke Graphics in 0.5.0. */
+/** Paint violet rings around visible unlocked nodes and their prerequisites. */
 export function applyUnlockHighlight(
   ctx: MountContext,
   data: TreeData,
@@ -130,7 +124,7 @@ export function applyUnlockHighlight(
   const ringKeys = new Set<string>();
   for (const key of data.constrainedNodeKeys) {
     const constraint = data.nodes[key]?.unlockConstraint;
-    if (!constraint) continue;
+    if (!constraint || !ctx.nodeWraps.get(key)?.visible) continue;
     if (!isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data)) continue;
     ringKeys.add(key);
     for (const skillId of constraint.nodes) {

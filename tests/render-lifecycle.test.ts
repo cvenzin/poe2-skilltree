@@ -30,7 +30,7 @@ describe('context rendering', () => {
     expect(changes).toHaveLength(1);
   });
 
-  it('hides a gated ascendancy sprite until unlocked and removes its registration on a context swap', () => {
+  it('dims a gated ascendancy sprite until unlocked and removes its registration on a context swap', () => {
     const data = makeTree({ '10': { x: 0, y: 0 }, '11': { x: 100, y: 0, icon: 'missing.png',
       unlockConstraint: { nodes: [2, 3] } } });
     const overlay = new Container();
@@ -42,16 +42,18 @@ describe('context rendering', () => {
     drawOverlayNodes(overlay, atlases, data, collectClusterNodes(data, 'Witch1')!, ctx);
     const wrap = ctx.nodeWraps.get('11')!;
     expect(ctx.constrainedWraps.has('11')).toBe(true);
-    applyConstraintVisibility(ctx);
-    expect(wrap.visible).toBe(false);
-    expect(wrap.eventMode).toBe('none');
+    applyConstraintVisibility(ctx, data);
+    expect(wrap.visible).toBe(true);
+    expect(wrap.eventMode).toBe('static');
+    expect(wrap.alpha).toBeLessThan(1);
     ctx.pathing = buildPathingContext(data, '1', 'Witch1', new Set(['1', '10']), buildAllocation(['2', '3'], [], []));
-    applyConstraintVisibility(ctx);
+    applyConstraintVisibility(ctx, data);
+    expect(wrap.alpha).toBe(1);
     expect(wrap.visible).toBe(true);
     expect(wrap.eventMode).toBe('static');
     ctx.pathing = buildPathingContext(data, '1', 'Witch1', new Set(['1', '10']), buildAllocation(['2'], [], []));
-    applyConstraintVisibility(ctx);
-    expect(wrap.visible).toBe(false);
+    applyConstraintVisibility(ctx, data);
+    expect(wrap.alpha).toBeLessThan(1);
     useStore.setState(useStore.getInitialState(), true);
     swapContext(ctx, data, atlases, 'Witch', null);
     expect(ctx.constrainedWraps.has('11')).toBe(false);

@@ -137,6 +137,21 @@
 .passive-variant strong { color: var(--ui-rune); }
 .passive-variant-choice { flex-basis: 100%; min-width: 0; }
 .passive-variant-choice .passive-variant { width: 100%; }
+.warband-passives {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: var(--font-hint);
+  color: var(--ui-text-metal);
+}
+.warband-passives .ui-button { flex: none; white-space: nowrap; }
+/* Temporarily clear the tree while the modal shows its four shared slots. */
+main:has(.warband-preview[open]) :is(.tree-toolbar, .toolbar-collapsed) { visibility: hidden; }
+.warband-preview { margin-bottom: max(12px, env(safe-area-inset-bottom)); max-height: 42dvh; }
+.warband-preview::backdrop { background: transparent; }
+.warband-preview > div { padding: 5px 14px; font-size: var(--font-hint); }
+.warband-preview strong { color: var(--ui-text-title); }
 .passive-variant-choice .granted-skill { border-top: none; padding-top: 0; }
 .removal-confirmation {
   position: fixed;

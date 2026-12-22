@@ -46,13 +46,15 @@ Complete. See [search and phone navigation](node-interaction.md#search-filters-a
 
 ## 3. Show locked passives before spending points
 
+Implemented. See [locked passives](node-interaction.md#locked-passives) and
+[Warband previews](node-interaction.md#ascendancy-variants-in-100).
+
 7. **Separate visibility from eligibility.** Start with tests for hidden, visible
    but locked, and available nodes. Use the same visibility decision for canvas
    nodes, edges, hit testing, search and inspection. Keep unsatisfied constraints
    in path blocking, radius eligibility, cascade removal and import validation.
-   Today [pathing](../src/interaction/pathingContext.ts),
-   [rendering](../src/render/tree/constraintState.ts) and
-   [search](../src/interaction/search.ts) share the hidden-node assumption.
+   [Pathing](../src/interaction/pathingContext.ts) tracks locks separately from
+   [visibility](../src/interaction/passiveVisibility.ts).
 8. **Reveal ordinary gated nodes.** Draw them dimmed with dotted connections.
    Restore contrast on focus, hover or tap. Show missing prerequisites, links
    to inspect them and an “Unlocks” list on the parent. Include them in normal
@@ -63,8 +65,8 @@ Complete. See [search and phone navigation](node-interaction.md#search-filters-a
    is free. Test unlocking, refunding a prerequisite and switching ascendancy.
 10. **Preview Oracle.** Selecting Oracle reveals its exclusive passives. Add
     `oracle` and `oracle notable` searches and a highlight action from The Unseen
-    Path. Then add Oracle-only Auto, Show and Hide controls. Hide preserves
-    allocated nodes and connections. Explicit Oracle searches temporarily
+    Path. Default to dimmed previews with one Oracle-only hide option inside
+    search settings. Hide preserves allocated nodes and connections. Explicit Oracle searches temporarily
     reveal matches. Check readability alongside weapon sets and search rings.
 11. **Preview Lessons in War.** List the four associated passives per Warband
     in the chooser first. Then preview one Warband at a time on the tree.

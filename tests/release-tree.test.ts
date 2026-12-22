@@ -91,8 +91,9 @@ it('indexes the chosen class and finds variant names on their positioned parent'
   expect(visibleSearchMatches('Veil of Night', data, 'Shadow2', new Set(), 'Shadow')).not.toContain('11312');
 });
 
-it('finds mana and stealth on the same node only after its prerequisite is met', () => {
-  expect(visibleSearchMatches('mana stealth', data, null, new Set())).toEqual([]);
+it('finds mana and stealth on the same node even before its prerequisite is met', () => {
+  expect(visibleSearchMatches('mana stealth', data, null, new Set()).sort())
+    .toEqual(['10451', '25226', '40171']);
   expect(visibleSearchMatches('mana stealth', data, null, new Set(['20677'])).sort())
     .toEqual(['10451', '25226', '40171']);
 });

@@ -15,6 +15,27 @@ Replacements go through the existing review for dependent branches.
 Searching for an option selects its visible parent on the tree.
 Traditions of Combat retains separate clickable option nodes.
 
+For Lessons in War the chooser lists each Warband's four passives from left
+to right. **Preview** temporarily frames that group on the tree and shows its
+stats. Close the preview or press Escape to return to the choices and restore
+the camera. Only choosing a Warband changes allocations or history.
+
+## Locked passives
+
+Dimmed nodes and dotted connections show where a prerequisite is missing.
+Hover, tap or focus a result to restore contrast. Click a locked node, use
+Shift+click on its parent, or press Alt+Enter on a search result to inspect
+linked requirements and unlocks. On touch, the links appear in the tooltip.
+Following one focuses that passive using the current search camera mode and
+doesn't spend points or arm a second tap. Allocate each prerequisite manually.
+
+Spirit Walker shows Sacred Unity's progress and zero cost. Selecting Oracle
+shows its extra passives before The Unseen Path is allocated. **Hide unallocated
+Oracle passives** in the search settings hides them for the current session.
+Allocated nodes and active path previews remain visible. Explicit Oracle queries
+temporarily reveal matches. The Unseen Path's inspector can highlight the full
+group. Switching away from Oracle removes those passives and their hit targets.
+
 ## Desktop: mouse and pen
 
 ### Inspect and allocate
@@ -88,6 +109,8 @@ substring search, so `"notable"` finds text mentioning the word.
 | Jewel sockets | `jewel`, `jewels`, `jewel socket`, `jewel sockets` |
 | Anoint only | `anoint`, `anoints`, `anoint only`, `anoint-only` |
 | Allocated | `allocated` |
+| Ordinary passives with prerequisites, including unlocked ones | `hidden` |
+| Oracle exclusives while Oracle is selected | `oracle`, `oracle notable`, `oracle notables` |
 
 Filters follow visible tree nodes and selected ascendancy. Allocated includes
 shared nodes and all weapon sets. It updates on edits, undo and redo even with

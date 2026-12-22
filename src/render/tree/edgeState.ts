@@ -3,7 +3,7 @@ import type { Allocation } from '../../state/allocation';
 
 /** Edge colour states: the three base states plus the weapon-set branch
  *  colours (green for Set 1, red for Set 2, violet for Set 3). */
-export type EdgeState = NodeState | 'set1' | 'set2' | 'set3';
+export type EdgeState = NodeState | 'set1' | 'set2' | 'set3' | 'locked';
 
 /** Edge colour state derived from the bucket membership of its two endpoints
  *  (frontier nodes — class / ascendancy starts — count as main/shared):

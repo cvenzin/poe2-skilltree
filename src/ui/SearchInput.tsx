@@ -4,6 +4,7 @@ import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
 import { searchFilter, searchFilters } from '../interaction/search';
+import { ORACLE } from '../interaction/passiveVisibility';
 import { commitSearch, inspectMobileMatch } from './searchNavigation';
 import { cameraModes, type SearchCameraMode } from '../state/searchCameraMode';
 import { proposeNodeEdit } from '../interaction/nodeActions';
@@ -53,7 +54,7 @@ export default function SearchInput({ data, inputRef, onMobileSubmit }: Readonly
   if (query !== lastQuery || resetToken !== lastResetToken) {
     setLastQuery(query);
     setLastResetToken(resetToken);
-    if (query === '' || resetToken !== lastResetToken) setDraft('');
+    setDraft(query);
   }
 
   // Debounced commit: every time `draft` changes, schedule a commit; clear
@@ -163,6 +164,8 @@ const cameraHelp = {
 
 function SearchOptions({ draft, onFilter }: Readonly<{ draft: string; onFilter: (term: string) => void }>) {
   const mode = useStore((s) => s.searchCameraMode);
+  const oracle = useStore((s) => s.ascendancyId === ORACLE);
+  const hideOracle = useStore((s) => s.hideOracle);
   const setMode = useStore((s) => s.setSearchCameraMode);
   const active = searchFilter(draft);
   return (
@@ -174,6 +177,11 @@ function SearchOptions({ draft, onFilter }: Readonly<{ draft: string; onFilter: 
         ))}
       </div>
       <span>Use quotes to search for a word like “jewel” in names and stats.</span>
+      {oracle && <label>Hide unallocated Oracle passives
+        <input type="checkbox" checked={hideOracle}
+          onChange={(e) => useStore.setState({ hideOracle: e.target.checked })} />
+      </label>}
+      {oracle && <span>Search “oracle” or “oracle notable” to reveal matches.</span>}
       <label>Search camera
         <select className="ui-field" value={mode} aria-describedby="search-camera-help"
           onChange={(event) => setMode(event.target.value as SearchCameraMode)}>

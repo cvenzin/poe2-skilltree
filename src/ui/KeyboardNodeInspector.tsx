@@ -7,20 +7,21 @@ import type { TreeData } from '../data/types';
 import { stripStatsMarkup } from '../interaction/statsMarkup';
 import { grantedSkillFor } from '../data/passiveDisplay';
 import GrantedSkillInfo from './GrantedSkillInfo';
+import { unlocks } from '../interaction/passiveVisibility';
 
 /** Full, scrollable details and actions are explicit keyboard/search inspection,
  * separate from the ordinary pointer tooltip. Native dialog manages focus. */
-export default function KeyboardNodeInspector({ nodeKey, data, title, children }: Readonly<{
-  nodeKey: string; data: TreeData; title: string; children: ReactNode;
+export default function KeyboardNodeInspector({ nodeKey, data, title, children, locked }: Readonly<{
+  nodeKey: string; data: TreeData; title: string; children: ReactNode; locked?: boolean;
 }>) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const state = useStore();
-  const inspectionOnly = data.nodes[nodeKey]?.isBlighted;
+  const inspectionOnly = locked || data.nodes[nodeKey]?.isBlighted;
   const proposal = inspectionOnly ? null : proposeNodeEdit(nodeKey, data, state);
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
   const allocated = bucketOf(state.allocation, nodeKey) !== null;
-  const variants = data.nodes[nodeKey]?.variantEffects;
+  const variants = !inspectionOnly ? data.nodes[nodeKey]?.variantEffects : undefined;
   const attribute = allocated && data.nodes[nodeKey]?.isGenericAttribute;
   useEffect(() => {
     const dialog = ref.current;
@@ -28,6 +29,20 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
     return () => dialog?.close();
   }, []);
   const dismiss = () => { ref.current?.close(); useStore.getState().dismissInspection(); };
+  const preview = state.variantPreview;
+  if (preview) {
+    const back = () => useStore.setState({ variantPreview: null });
+    return <dialog ref={ref} className="ui-dialog keyboard-node-inspector warband-preview"
+      aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); back(); }}
+      onKeyDown={(e) => e.stopPropagation()}>
+      <DialogHeader titleId={titleId} closeLabel="Back to choices" onClose={back}
+        title={`${data.nodes[preview]?.name} preview`} />
+      {warbandPassives(data, preview).map((node) => <div key={node.skill}>
+        <strong>{node.name}</strong>
+        {node.stats?.map((stat) => <div key={stat}>{stripStatsMarkup(stat)}</div>)}
+      </div>)}
+    </dialog>;
+  }
   return <dialog ref={ref} className="ui-dialog keyboard-node-inspector"
     aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); dismiss(); }}
     onKeyDown={(e) => e.stopPropagation()}>
@@ -42,6 +57,7 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
         const option = data.nodes[key]!;
         const current = state.allocation.shared.has(key);
         const skill = grantedSkillFor(option, data.nodes[nodeKey]);
+        const passives = warbandPassives(data, key);
         const button = <button type="button" className="ui-button passive-variant" key={key} aria-pressed={current}
           disabled={current || state.allocationMode !== 'shared'} onClick={() => {
             dismiss();
@@ -51,10 +67,15 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
           {option.stats?.map((stat) =>
             <span key={stat}>{stripStatsMarkup(stat)}</span>)}
         </button>;
-        if (!skill) return button;
+        if (!skill && !passives.length) return button;
         return <div className="passive-variant-choice" key={key}>
           {button}
-          <GrantedSkillInfo skill={skill} display={current ? 'selected' : 'option'} />
+          {passives.length > 0 && <div className="warband-passives">
+            <span>{passives.map((node) => node.name).join(' · ')}</span>
+            <button type="button" className="ui-button" aria-label={`Preview ${option.name}`}
+              onClick={() => useStore.setState({ variantPreview: key })}>Preview</button>
+          </div>}
+          {skill && <GrantedSkillInfo skill={skill} display={current ? 'selected' : 'option'} />}
         </div>;
       })}
       <button type="button" className="ui-button" onClick={dismiss}>Close</button>
@@ -68,4 +89,8 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children }
       }}>{attribute ? 'Edit attribute' : allocated ? 'Remove node' : 'Allocate path'}</button>}
     </div>
   </dialog>;
+}
+
+function warbandPassives(data: TreeData, key: string) {
+  return unlocks(data, key).map((child) => data.nodes[child]!).sort((a, b) => (a.x ?? 0) - (b.x ?? 0));
 }

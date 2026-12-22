@@ -7,7 +7,7 @@
   gap: 0 8px;
   cursor: text;
 }
-.tree-search input {
+.tree-search input[type=search] {
   flex: 1;
   min-width: 0;
   min-height: calc(var(--toolbar-control-height) - 2px);
@@ -53,6 +53,7 @@
   font-size: var(--font-label);
 }
 .tree-search__options select { max-width: 100%; }
+.tree-search__options input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ui-rune); }
 .tree-search__filters { display: flex; flex-wrap: wrap; gap: 5px; }
 .tree-search .tree-search__filters button {
   flex: 1 0 26%;

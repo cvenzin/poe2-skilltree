@@ -1,7 +1,9 @@
 import ControlIcon from './ControlIcon';
 import { hasThirdSet, isWeaponMastery } from '../state/weaponMasteries';
 import { useStore } from '../state/store';
-import { bucketOf, type AllocationMode } from '../state/allocation';
+import { allAllocated, bucketOf, type AllocationMode } from '../state/allocation';
+import { isUnlockConstraintSatisfied } from '../data/normalize';
+import PassiveRequirements from './PassiveRequirements';
 import { tokenizeStatLine } from '../interaction/statsMarkup';
 import { useMemo } from 'react';
 import KeyboardNodeInspector from './KeyboardNodeInspector';
@@ -37,10 +39,13 @@ export default function NodeTooltip() {
   );
   const isMobile = hovered?.inputType === 'touch' || hovered?.inputType === 'search';
   const nodeKey = hovered?.nodeKey;
+  const allocated = useMemo(() => allAllocated(allocation), [allocation]);
+  const constraint = nodeKey && data?.nodes[nodeKey]?.unlockConstraint;
+  const locked = !!constraint && !!data && !isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data);
   const pointerRemoval = hovered?.inputType === 'mouse' || hovered?.inputType === 'pen';
-  const proposal = useMemo(() => nodeKey && data && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
+  const proposal = useMemo(() => nodeKey && data && !locked && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
     ? proposeNodeEdit(nodeKey, data, { allocation, ascendancyId, className, allocationMode }) : null,
-    [nodeKey, data, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
+    [nodeKey, data, locked, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
   if (!hovered || !data || pending) return null;
   const original = classOverrides(data, className)[hovered.nodeKey] ?? data.nodes[hovered.nodeKey];
   if (!original?.name) return null;
@@ -61,6 +66,7 @@ export default function NodeTooltip() {
   const contents = <>
     <NodeTooltipContents node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
     {skill && <GrantedSkillInfo skill={skill} display={display} />}
+    <PassiveRequirements data={data} nodeKey={hovered.nodeKey} allocated={allocated} display={display} />
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>
       {variant && <NodeTooltipContents node={variant} bucket={null} />}
       {variantSkill && <GrantedSkillInfo skill={variantSkill} display={display} />}
@@ -82,7 +88,7 @@ export default function NodeTooltip() {
     {isMobile && !node.variantEffects && previewPath?.length && proposal && typeof proposal !== 'string' && !proposal.error
       ? <div className="node-tooltip-note">Tap again to allocate</div> : null}
   </>;
-  if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector title={node.name ?? original.name} nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
+  if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector locked={locked} title={node.name ?? original.name} nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
   return (
     <NodeTooltipFrame key={`${hovered.inputType}:${hovered.nodeKey}`} hovered={hovered} isMobile={isMobile}>
       {contents}

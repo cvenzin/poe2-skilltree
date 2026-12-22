@@ -181,7 +181,7 @@ it.each(['class', 'ascendancy', 'build', 'clear'].flatMap((context) => [false, t
   expect(useStore.getState().preSearchCamera).toBeNull();
 });
 
-it('removes a relocked result and restores it on redo while the search input is unmounted', () => {
+it('keeps a relocked result focused across undo and redo while the search input is unmounted', () => {
   const gated = makeTree({ '4': { name: 'Hidden Forms', x: 1, y: 2, unlockConstraint: { nodes: [11] } } });
   useStore.setState({ className: 'Witch', ascendancyId: 'Witch1',
     status: { kind: 'ready', version: 'test', data: gated, atlases: {} as never } });
@@ -190,7 +190,7 @@ it('removes a relocked result and restores it on redo while the search input is 
   state.setSearch('Hidden Forms', ['4']);
   state.stepSearch(1);
   state.undo();
-  expect(useStore.getState()).toMatchObject({ searchQuery: 'Hidden Forms', searchMatches: [], searchCursor: -1 });
+  expect(useStore.getState()).toMatchObject({ searchQuery: 'Hidden Forms', searchMatches: ['4'], searchCursor: 0 });
   state.redo();
   expect(useStore.getState().searchMatches).toEqual(['4']);
 });
@@ -217,7 +217,7 @@ it('uses node flags for shortcuts and preserves literal, gated and ascendancy se
   });
   const find = (q: string) => visibleSearchMatches(q, tree, null, new Set());
   expect(find('  KEYSTONE ')).toEqual(['5']);
-  expect(find('Notables')).toEqual(['2']);
+  expect(find('Notables')).toEqual(['2', '6']);
   expect(find('Jewel')).toEqual(['3']);
   expect(find('Jewel sockets')).toEqual(['3']);
   expect(find('"jewel"')).toEqual(['2']);

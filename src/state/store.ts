@@ -129,6 +129,8 @@ export interface AppState extends AttributeState, NodeActionState {
   /** Explicit navigation, even when stepping through a single result. */
   searchStep: number;
   searchCameraMode: SearchCameraMode;
+  hideOracle: boolean;
+  variantPreview: string | null;
   setSearchCameraMode: (mode: SearchCameraMode) => void;
   /** Camera state captured the first time the user types into the search input,
    *  restored on Esc-clear so they return to where they were looking. Cleared
@@ -222,6 +224,8 @@ export const useStore = create<AppState>()((set, get, api) => ({
   searchResetToken: 0,
   searchStep: 0,
   searchCameraMode: readSearchCameraMode(),
+  hideOracle: false,
+  variantPreview: null,
   searchMatches: [],
   searchCursor: -1,
   preSearchCamera: null,
@@ -480,8 +484,9 @@ useStore.subscribe((s, prev) => {
   if (s.allocationMode === 'set3' && (s.status.kind !== 'ready' || !hasThirdSet(s.status.data, s.allocation.shared))) {
     s.setAllocationMode('shared');
   }
-  if (s.allocation !== prev.allocation && s.searchQuery.trim() && s.status.kind === 'ready') {
-    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation), s.className);
+  if (s.variantPreview && s.hovered?.inputType !== 'keyboard') useStore.setState({ variantPreview: null });
+  if ((s.allocation !== prev.allocation || s.hideOracle !== prev.hideOracle) && s.searchQuery.trim() && s.status.kind === 'ready') {
+    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation), s.className, s.hideOracle);
     if (matches.length !== s.searchMatches.length || matches.some((key, i) => key !== s.searchMatches[i])) {
       s.setSearch(s.searchQuery, matches);
     }
@@ -490,7 +495,7 @@ useStore.subscribe((s, prev) => {
     s.className !== prev.className || s.ascendancyId !== prev.ascendancyId ||
     s.activeVersion !== prev.activeVersion || s.status !== prev.status ||
     s.weaponSetsEnabled !== prev.weaponSetsEnabled;
-  if (buildChanged || s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute ||
+  if (buildChanged || s.hideOracle !== prev.hideOracle || s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute ||
     s.searchQuery !== prev.searchQuery || s.searchCursor !== prev.searchCursor) {
     if (s.hovered || s.previewPath || s.pendingRemoval || s.attributeRemovalPreview) s.dismissInspection();
     // Choosing a default inside its picker is intentional. Keep the settings

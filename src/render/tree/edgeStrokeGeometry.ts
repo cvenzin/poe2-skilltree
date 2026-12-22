@@ -42,7 +42,7 @@ function segmentNormal(points: number[], a: number, b: number): [number, number]
 }
 
 /** Repartition cached paths only on state/visibility changes, never on zoom. */
-export function buildEdgeStrokeGeometry(paths: readonly EdgeStrokePath[]): MeshGeometry {
+export function buildEdgeStrokeGeometry(paths: readonly EdgeStrokePath[], dotted = false): MeshGeometry {
   const pointCount = paths.reduce((sum, path) => sum + path.positions.length / 2, 0);
   const positions = new Float32Array(pointCount * 4);
   const normals = new Float32Array(pointCount * 4);
@@ -50,13 +50,17 @@ export function buildEdgeStrokeGeometry(paths: readonly EdgeStrokePath[]): MeshG
   const indices: number[] = [];
   let vertex = 0;
   for (const path of paths) {
+    let distance = 0;
     for (let i = 0; i < path.positions.length; i += 2) {
+      // UV.x follows the full arc so dot spacing survives segment boundaries.
+      if (dotted && i) distance += Math.hypot(path.positions[i]! - path.positions[i - 2]!, path.positions[i + 1]! - path.positions[i - 1]!);
       for (let side = 0; side < 2; side++) {
         const offset = (vertex + side) * 2;
         positions[offset] = path.positions[i]!;
         positions[offset + 1] = path.positions[i + 1]!;
         normals[offset] = path.normals[i]!;
         normals[offset + 1] = path.normals[i + 1]!;
+        uvs[offset] = distance;
         uvs[offset + 1] = side === 0 ? -1 : 1;
       }
       if (i + 2 < path.positions.length) {

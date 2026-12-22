@@ -1,6 +1,6 @@
 import type { TreeData } from '../data/types';
 import { stripStatsMarkup } from './statsMarkup';
-import { computeConstraintHiddenKeys } from '../data/normalize';
+import { isOraclePassive, isOrdinaryGate, oracleFilter, passiveVisibility } from './passiveVisibility';
 import { classOverrides } from '../data/passiveDisplay';
 
 // Only whole, unquoted queries activate a shortcut. Quoting "jewel", for
@@ -11,6 +11,7 @@ export const searchFilters = [
   { label: 'Jewel sockets', terms: ['jewel', 'jewels', 'jewel socket', 'jewel sockets'], flag: 'isJewelSocket' },
   { label: 'Anoint only', terms: ['anoint', 'anoints', 'anoint only', 'anoint-only'], flag: 'isBlighted' },
   { label: 'Allocated', terms: ['allocated'], flag: 'allocated' },
+  { label: 'Hidden', terms: ['hidden'], flag: 'hidden' },
 ] as const;
 
 export function searchFilter(query: string) {
@@ -63,18 +64,22 @@ export function buildSearchIndex(data: TreeData, className: string | null = null
 
 const indices = new WeakMap<TreeData, { className: string | null; index: SearchEntry[] }>();
 
-export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>, className: string | null = null) {
+export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>, className: string | null = null, hideOracle = false) {
   let cached = indices.get(data);
   if (cached?.className !== className) {
     cached = { className, index: buildSearchIndex(data, className) };
     indices.set(data, cached);
   }
   const filter = searchFilter(query);
-  const matches = filter
-    ? cached.index.filter(({ key }) => filter.flag === 'allocated'
-      ? allocated.has(key) : data.nodes[key]?.[filter.flag]).map(({ key }) => key)
-    : findMatches(query, cached.index);
-  return filterConstraintHidden(matches, data, ascendancyId, allocated);
+  const oracle = oracleFilter(query);
+  const matches = filter || oracle ? cached.index.filter(({ key }) => {
+    const node = data.nodes[key]!;
+    if (oracle) return isOraclePassive(node) && (oracle === 'all' || node.isNotable);
+    if (filter?.flag === 'hidden') return isOrdinaryGate(node);
+    if (filter?.flag === 'allocated') return allocated.has(key);
+    return filter && node[filter.flag];
+  }).map(({ key }) => key) : findMatches(query, cached.index);
+  return filterConstraintHidden(matches, data, ascendancyId, allocated, query, hideOracle);
 }
 
 /** Case- and accent-insensitive normalisation. NFD decomposes a base
@@ -119,17 +124,15 @@ export function findMatches(query: string, index: readonly SearchEntry[]): strin
   return exact.concat(matches);
 }
 
-/** Drop matches from unselected ascendancies or with unsatisfied constraints — those
- *  nodes are invisible in the canvas, so highlighting them with cyan rings
- *  would point at empty space. Allocating "The Unseen Path" makes the gated
- *  matches reappear on the next keystroke / allocation change. */
+/** Only return targets the canvas can display, including inspectable locked nodes. */
 export function filterConstraintHidden(
   matches: readonly string[],
   data: TreeData,
   ascendancyId: string | null,
   allocated: ReadonlySet<string>,
+  query = '',
+  hideOracle = false,
 ): string[] {
-  const hidden = computeConstraintHiddenKeys(data, ascendancyId, allocated);
-  return matches.filter((key) => !hidden.has(key) &&
-    (!data.nodes[key]?.ascendancyId || data.nodes[key]!.ascendancyId === ascendancyId));
+  const view = { ascendancyId, allocated, query, hideOracle };
+  return matches.filter((key) => passiveVisibility(data, key, view) !== 'hidden');
 }

@@ -8,7 +8,7 @@ export function commitSearch(query: string, data: TreeData) {
   const state = useStore.getState();
   if (query === state.searchQuery) return;
   state.setSearch(query, visibleSearchMatches(query, data, state.ascendancyId,
-    allAllocated(state.allocation), state.className));
+    allAllocated(state.allocation), state.className, state.hideOracle));
 }
 
 /** Reuse the search cursor, but never arm a canvas tap or propose a refund. */

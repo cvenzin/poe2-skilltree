@@ -20,8 +20,8 @@ Live: <https://poe2planner.app/>
   with a minus sign. Try `recharge es` or `crit "spell damage" -minion`.
   On phones, submit a search to close Build and inspect the first match.
   Use the arrows beside Build to navigate or tap the count to see all matches.
-  The sliders beside search open five shortcuts. Type `keystone`, `notable`,
-  `jewel`, `anoint` or `allocated` to use them directly. Quote a term such as
+  The sliders beside search open six shortcuts. Type `keystone`, `notable`,
+  `jewel`, `anoint`, `hidden` or `allocated` to use them directly. Quote a term such as
   `"jewel"` for a literal text search. **Search camera** remembers Automatic,
   Focus on selection or Manual in this browser.
   Class, ascendancy and build switches clear the field and cancel pending searches.
@@ -29,6 +29,10 @@ Live: <https://poe2planner.app/>
   focused results retain the surrounding paths and clusters on narrow screens too.
 - Starting passives in 1.0.0 automatically show the selected class's icons,
   names and bonuses.
+- [Locked passives](docs/node-interaction.md#locked-passives) appear dimmed with dotted
+  paths. Click or tap to inspect their prerequisites. Choose Oracle to reveal its
+  extra passives, or hide unallocated ones in the search settings. Lessons in War
+  lets you preview each Warband before choosing.
 - Hover an unallocated node with the mouse to preview the cheapest path;
   click to allocate. On touch, tap once to preview and again to allocate.
 - Hover allocated nodes to preview their removal and dependent branches in red;

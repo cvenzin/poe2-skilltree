@@ -120,23 +120,21 @@ export function isUnlockConstraintSatisfied(
   return true;
 }
 
-/** Return the set of constraint-locked node keys that are currently hidden
- *  (constraint unsatisfied). Empty when no constrained nodes exist or all
- *  constraints are met. */
-export function computeConstraintHiddenKeys(
+/** Unsatisfied prerequisites block allocation even when visible for inspection. */
+export function computeLockedKeys(
   data: Pick<TreeData, 'nodes' | 'nodeBySkillId' | 'constrainedNodeKeys'>,
   ascendancyId: string | null,
   allocated: ReadonlySet<string>,
 ): Set<string> {
-  const hidden = new Set<string>();
+  const locked = new Set<string>();
   for (const key of data.constrainedNodeKeys) {
     const constraint = data.nodes[key]?.unlockConstraint;
     if (!constraint) continue;
     if (!isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data)) {
-      hidden.add(key);
+      locked.add(key);
     }
   }
-  return hidden;
+  return locked;
 }
 
 /**

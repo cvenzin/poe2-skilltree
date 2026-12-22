@@ -49,7 +49,8 @@ export function drawEdges(
 function edgeCtxFrom(ctx: MountContext): EdgeRedrawContext {
   return {
     frontierKeys: ctx.pathing?.frontierKeys ?? EMPTY_SET,
-    hiddenKeys: ctx.pathing?.hiddenKeys ?? EMPTY_SET,
+    lockedKeys: ctx.pathing?.lockedKeys ?? EMPTY_SET,
+    wraps: ctx.nodeWraps,
   };
 }
 
@@ -59,7 +60,7 @@ function isMainTreeEdge(pair: DrawableEdge): boolean {
   return !pair.a.ascendancyId && !pair.b.ascendancyId;
 }
 
-const EDGE_STATES: readonly EdgeState[] = ['idle', 'allocated', 'set1', 'set2', 'set3', 'preview'];
+const EDGE_STATES: readonly EdgeState[] = ['locked', 'idle', 'allocated', 'set1', 'set2', 'set3', 'preview'];
 
 interface CachedEdge {
   from: string;
@@ -109,15 +110,13 @@ function redrawEdgeLayers(
   previewPath: readonly string[] | null,
   edgeCtx: EdgeRedrawContext,
 ): void {
-  const paths: Record<EdgeState, EdgeStrokePath[]> = { idle: [], allocated: [], set1: [], set2: [], set3: [], preview: [] };
+  const paths: Record<EdgeState, EdgeStrokePath[]> = { locked: [], idle: [], allocated: [], set1: [], set2: [], set3: [], preview: [] };
   const previewSet = previewPath ? new Set(previewPath) : null;
 
   for (const edge of edges) {
-    // Drop edges that touch a constraint-hidden node (e.g. Druid Oracle's
-    // Forbidden Path clusters when "The Unseen Path" isn't allocated) so we
-    // don't render line stubs reaching into empty space.
-    if (edgeCtx.hiddenKeys.has(edge.from) || edgeCtx.hiddenKeys.has(edge.to)) continue;
-    const state = edgeState(edge.from, edge.to, allocation, edgeCtx.frontierKeys, previewSet);
+    if (edgeCtx.wraps.get(edge.from)?.visible === false || edgeCtx.wraps.get(edge.to)?.visible === false) continue;
+    const locked = edgeCtx.lockedKeys.has(edge.from) || edgeCtx.lockedKeys.has(edge.to);
+    const state = locked ? 'locked' : edgeState(edge.from, edge.to, allocation, edgeCtx.frontierKeys, previewSet);
     paths[state].push(edge.path);
   }
 
@@ -126,5 +125,6 @@ function redrawEdgeLayers(
 
 interface EdgeRedrawContext {
   frontierKeys: ReadonlySet<string>;
-  hiddenKeys: ReadonlySet<string>;
+  lockedKeys: ReadonlySet<string>;
+  wraps: ReadonlyMap<string, Container>;
 }

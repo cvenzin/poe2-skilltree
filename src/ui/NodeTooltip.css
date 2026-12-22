@@ -47,3 +47,24 @@
 }
 .node-tooltip-cost strong { color: var(--ui-text-title); font-weight: 600; }
 .node-tooltip-note { padding: 5px 15px 8px; font-size: var(--font-hint); }
+.passive-requirements {
+  display: grid;
+  gap: 3px;
+  padding: 8px 15px;
+  border-top: 1px solid var(--ui-divider);
+  font-size: var(--font-hint);
+  color: var(--ui-text-metal);
+}
+.passive-requirements strong { color: var(--ui-text-title); font-weight: 600; }
+.passive-requirements button {
+  background: none;
+  color: var(--ui-rune);
+  font: inherit;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-mobile-tooltip-edge] .passive-requirements button { min-height: 40px; }

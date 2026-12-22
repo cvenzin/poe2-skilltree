@@ -14,7 +14,9 @@ import { drawNodes, applyNodeStates, applyHoverScale } from './nodes';
 import { refreshSearchRingUniforms, applySearchHighlight, createSearchMatchLayer, updateSearchHighlightPulse } from './searchHighlight';
 import { allAllocated } from '../../state/allocation';
 import type { Allocation } from '../../state/allocation';
-import { refreshConstraintState, applyConstraintVisibility } from './constraintState';
+import { refreshConstraintState, applyConstraintVisibility, applyConstraintContrast } from './constraintState';
+import { oracleFilter } from '../../interaction/passiveVisibility';
+import { createVariantPreviewCamera } from './variantPreviewCamera';
 import { applyUnlockHighlight, applyJewelOverlay } from './radiusOverlays';
 import { swapContext } from './classContext';
 import { useStore } from '../../state/store';
@@ -143,10 +145,10 @@ export async function mount(
     const all = ctx.pathing?.allAllocated ?? allAllocated(allocation);
     const state = useStore.getState();
     applyNodeStates(data, atlases, ctx.nodeWraps, ctx.nodeStates, all, previewPath, state.attributeChoices, state.defaultAttribute, state.className);
-    applyConstraintVisibility(ctx);
+    applyConstraintVisibility(ctx, data);
     ctx.redrawMainEdges?.(allocation, previewPath);
     ctx.redrawOverlayEdges?.(allocation, previewPath);
-    ctx.redrawMasteries?.(all);
+    ctx.redrawMasteries?.(all, ctx.nodeWraps);
     applyUnlockHighlight(ctx, data, all);
   };
   ctx.applyAll = applyAll;
@@ -172,9 +174,11 @@ export async function mount(
     viewport.scale.x,
   );
 
+  applyConstraintContrast(ctx);
   // Initial jewel overlay (nothing hovered yet — clears the layer).
   applyJewelOverlay(useStore.getState().hovered, data, ctx.nodeWraps, jewelOverlay, worldContainer, ctx.pathing);
 
+  const previewVariant = createVariantPreviewCamera(viewport, ctx, data);
   ctx.unsubscribeStore = subscribeSceneState((s, prev) => {
     if (s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
       s.allocation !== prev.allocation || s.allocationMode !== prev.allocationMode ||
@@ -191,12 +195,19 @@ export async function mount(
       pathingAllocation = s.allocation;
     }
 
-    if (allocationChanged || s.previewPath !== prev.previewPath ||
+    const previewChanged = s.variantPreview !== prev.variantPreview;
+    const visibilityChanged = previewChanged || s.hideOracle !== prev.hideOracle ||
+      (s.hideOracle && oracleFilter(s.searchQuery) !== oracleFilter(prev.searchQuery));
+    if (allocationChanged || visibilityChanged || s.previewPath !== prev.previewPath ||
       s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute) {
       applyAll(s.allocation, s.previewPath);
     }
-    if (s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor) {
-      applySearchHighlight(s.searchMatches, s.searchCursor, ctx.nodeWraps, searchMatchLayer, worldContainer, viewport.scale.x);
+    const searchChanged = s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor;
+    if (searchChanged || previewChanged) {
+      applySearchHighlight(s.searchMatches, s.searchCursor, ctx.nodeWraps, searchMatchLayer, worldContainer, viewport.scale.x, previewChanged);
+    }
+    if (searchChanged || previewChanged || s.hovered?.nodeKey !== prev.hovered?.nodeKey) {
+      applyConstraintContrast(ctx);
     }
     // Redraw the radius overlay when either the hovered node OR the Entwined-
     // active flag flips. The pathing context is already refreshed by applyAll
@@ -207,9 +218,10 @@ export async function mount(
     if (s.hovered?.nodeKey !== prev.hovered?.nodeKey) {
       ctx.hoverScaledWrap = applyHoverScale(ctx.nodeWraps, ctx.hoverScaledWrap, s.hovered?.nodeKey ?? null);
     }
+    if (previewChanged) previewVariant(s.variantPreview);
     handleSearchCameraTransition(viewport, world, ctx.fitScale, ctx.nodeWraps, worldContainer, ctx.reduceMotion, prev, s);
     // Tooltip coordinates and unrelated toolbar state do not change the canvas.
-    if (allocationChanged || modeChanged || s.previewPath !== prev.previewPath ||
+    if (allocationChanged || visibilityChanged || modeChanged || s.previewPath !== prev.previewPath ||
       s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute ||
       s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
       s.hovered?.nodeKey !== prev.hovered?.nodeKey || s.hovered?.inputType !== prev.hovered?.inputType ||
