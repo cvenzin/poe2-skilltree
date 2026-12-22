@@ -1,10 +1,10 @@
 import ControlIcon from './ControlIcon';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useStore } from '../state/store';
-import { allAllocated } from '../state/allocation';
 import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
-import { searchFilter, searchFilters, visibleSearchMatches } from '../interaction/search';
+import { searchFilter, searchFilters } from '../interaction/search';
+import { commitSearch, inspectMobileMatch } from './searchNavigation';
 import { cameraModes, type SearchCameraMode } from '../state/searchCameraMode';
 import { proposeNodeEdit } from '../interaction/nodeActions';
 import './SearchInput.css';
@@ -14,6 +14,7 @@ const DEBOUNCE_MS = 120;
 interface SearchInputProps {
   data: TreeData;
   inputRef: RefObject<HTMLInputElement | null>;
+  onMobileSubmit?: () => void;
 }
 
 /**
@@ -29,13 +30,12 @@ interface SearchInputProps {
  * Global Ctrl/Cmd+F focuses this input via a
  * custom `poe2:focus-search` window event handled by the toolbar.
  */
-export default function SearchInput({ data, inputRef }: Readonly<SearchInputProps>) {
+export default function SearchInput({ data, inputRef, onMobileSubmit }: Readonly<SearchInputProps>) {
   const query = useStore((s) => s.searchQuery);
   const overrides = classOverrides(data, useStore((s) => s.className));
   const resetToken = useStore((s) => s.searchResetToken);
   const matches = useStore((s) => s.searchMatches);
   const cursor = useStore((s) => s.searchCursor);
-  const setSearch = useStore((s) => s.setSearch);
   const clearSearch = useStore((s) => s.clearSearch);
   const stepSearch = useStore((s) => s.stepSearch);
 
@@ -63,12 +63,10 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
     const timer = pendingTimer.current = globalThis.setTimeout(() => {
       // A reset may occur before React cleans up this effect.
       if (useStore.getState().searchResetToken !== resetToken) return;
-      if (draft === query) return;
-      const state = useStore.getState();
-      setSearch(draft, visibleSearchMatches(draft, data, state.ascendancyId, allAllocated(state.allocation), state.className));
+      commitSearch(draft, data);
     }, DEBOUNCE_MS);
     return () => { globalThis.clearTimeout(timer); };
-  }, [draft, query, resetToken, data, setSearch]);
+  }, [draft, query, resetToken, data]);
 
   const hasQuery = draft.length > 0;
   // Don't report stale matches while the latest input is being debounced.
@@ -85,22 +83,23 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
       <input
         ref={inputRef}
         type="search"
+        enterKeyHint="search"
         id="tree-search-input"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' && !e.nativeEvent?.isComposing) {
             e.preventDefault();
             // Enter is an explicit navigation request for the text on screen.
             // Flush it now; neither an old result set nor its pending timer
             // may select a different target after this key press.
             globalThis.clearTimeout(pendingTimer.current);
-            const state = useStore.getState();
-            setSearch(draft, visibleSearchMatches(draft, data,
-              state.ascendancyId, allAllocated(state.allocation), state.className));
+            commitSearch(draft, data);
             if (e.altKey) {
-              if (useStore.getState().searchCursor < 0) stepSearch(1);
               inspectSearchResult(data);
+            } else if (onMobileSubmit && useStore.getState().searchMatches.length) {
+              inspectMobileMatch(e.shiftKey ? -1 : 1);
+              onMobileSubmit();
             } else stepSearch(e.shiftKey ? -1 : 1);
           } else if (e.key === 'Escape') {
             e.preventDefault();
@@ -149,9 +148,8 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
       </button>
       {optionsOpen && <SearchOptions draft={draft} onFilter={(term) => {
         globalThis.clearTimeout(pendingTimer.current);
-        const state = useStore.getState();
         setDraft(term);
-        setSearch(term, visibleSearchMatches(term, data, state.ascendancyId, allAllocated(state.allocation), state.className));
+        commitSearch(term, data);
       }} />}
     </div>
   );
@@ -159,7 +157,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
 
 const cameraHelp = {
   automatic: 'Fit matches as you type. Clear search to return to your previous view.',
-  selection: 'Move only when you step through matches with Enter or Shift+Enter.',
+  selection: 'Move only when you navigate results or return to the overview.',
   manual: 'Highlight matches without moving the camera.',
 };
 

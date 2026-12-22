@@ -184,6 +184,7 @@ export interface AppState extends AttributeState, NodeActionState {
   clearSearch: () => void;
   /** Move the search cursor by `delta` (wraps at ends). No-op if no matches. */
   stepSearch: (delta: 1 | -1) => void;
+  showSearchOverview: () => void;
 
   /** Set everything at once from a persisted snapshot (localStorage / share
    *  hash). Clears undo history — the imported build doesn't sit on top of
@@ -422,6 +423,10 @@ export const useStore = create<AppState>()((set, get, api) => ({
     searchMatches: [],
     searchCursor: -1,
     preSearchCamera: null,
+  })),
+
+  showSearchOverview: () => set((s) => ({
+    searchCursor: -1, searchStep: s.searchStep + 1,
   })),
 
   stepSearch: (delta) => set((s) => {

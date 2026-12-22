@@ -2,6 +2,8 @@ import type { ReactElement, InputHTMLAttributes } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import SearchInput from '../src/ui/SearchInput';
+import MobileSearchNav from '../src/ui/MobileSearchNav';
+import { inspectMobileMatch } from '../src/ui/searchNavigation';
 import { useStore } from '../src/state/store';
 import { makeTree } from './fixtures/tree';
 import { visibleSearchMatches } from '../src/interaction/search';
@@ -33,10 +35,10 @@ vi.mock('../src/state/store', async (original) => {
 const data = makeTree({ '2': { name: 'Life', x: 0, y: 0 }, '3': { name: 'Life', x: 10, y: 10 },
   '4': { name: 'Mana', x: 20, y: 20 }, '5': { name: 'Mana', x: 30, y: 30 } });
 let cleanup: Array<() => void> = [];
-function render() {
+function render(onMobileSubmit?: () => void) {
   cleanup.forEach((fn) => fn()); cleanup = [];
   hooks.cursor = 0; hooks.effects = [];
-  const tree = SearchInput({ data, inputRef: { current: null } });
+  const tree = SearchInput({ data, inputRef: { current: null }, onMobileSubmit });
   const input = (tree.props as { children: ReactElement[] }).children[0]! as ReactElement<InputHTMLAttributes<HTMLInputElement>>;
   hooks.effects.forEach((effect) => { const stop = effect(); if (stop) cleanup.push(stop); });
   return { ...input.props, markup: renderToStaticMarkup(tree) };
@@ -235,4 +237,45 @@ it('keeps allocated results live through edits, undo and redo without a mounted 
   expect(useStore.getState().searchMatches).toEqual([]);
   state.redo();
   expect(useStore.getState().searchMatches).toEqual(['2', '3']);
+});
+
+it('submits the current mobile query immediately and navigates without arming an edit', () => {
+  const close = vi.fn();
+  const nav = () => renderToStaticMarkup(<MobileSearchNav data={data} buildButton={{ current: null }} />);
+  const submit = () => render(close).onKeyDown!({ key: 'Enter', preventDefault: vi.fn() } as never);
+  const state = useStore.getState();
+  expect(nav()).toBe('');
+  type('missing');
+  submit();
+  expect(close).not.toHaveBeenCalled();
+  expect(nav()).toBe('');
+  type('life');
+  submit();
+  expect(close).toHaveBeenCalledOnce();
+  expect(nav()).toContain('Result 1 of 2, Life');
+  expect(nav()).toContain('aria-label="Next match"');
+  expect(useStore.getState().hovered).toMatchObject({ nodeKey: '2', inputType: 'search', clientY: 0 });
+  inspectMobileMatch(-1);
+  expect(useStore.getState().hovered?.nodeKey).toBe('3');
+  expect(nav()).toContain('>2/2<');
+  state.showSearchOverview();
+  expect(nav()).toContain('All 2 results');
+  expect(useStore.getState().hovered).toBeNull();
+  inspectMobileMatch(1);
+  state.clearSearch();
+  expect(nav()).toBe('');
+  expect(useStore.getState()).toMatchObject({ hovered: null, previewPath: null, past: [], future: [] });
+  expect(useStore.getState().allocation).toBe(state.allocation);
+});
+
+it('omits arrows for a single mobile match and leaves Alt+Enter in the keyboard inspector', () => {
+  const close = vi.fn();
+  useStore.getState().setSearch('Life', ['2']);
+  const markup = renderToStaticMarkup(<MobileSearchNav data={data} buildButton={{ current: null }} />);
+  expect(markup).toContain('Inspect only match');
+  expect(markup).not.toContain('Previous match');
+  expect(markup).not.toContain('Next match');
+  render(close).onKeyDown!({ key: 'Enter', altKey: true, preventDefault: vi.fn() } as never);
+  expect(close).not.toHaveBeenCalled();
+  expect(useStore.getState().hovered?.inputType).toBe('keyboard');
 });

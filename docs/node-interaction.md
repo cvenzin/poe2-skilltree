@@ -69,6 +69,13 @@ Traditions of Combat retains separate clickable option nodes.
 
 ## Search filters and camera
 
+Search matches all terms in any order across a passive's name, stats and
+variant text. Exact node and option names come first. Case and accents are
+ignored. Unquoted `es` expands to Energy Shield and `crit` to Critical.
+Use `"spell damage"` for a phrase within a field and `fire -spell` or
+`fire -"spell damage"` to exclude results. Include at least one positive term.
+Negative values such as `-1` and hyphens within words remain searchable.
+
 The sliders beside search open **Search filters and camera**. Choosing a
 shortcut replaces the query. Choose it again to clear it. Whole queries
 match the following filters regardless of case. Quotes preserve a literal
@@ -91,6 +98,15 @@ the toolbar closed. Only positioned nodes can receive a search ring.
 - **Focus on selection** moves only on explicit result navigation. Typing,
   edits and clearing the search leave the camera alone.
 - **Manual** only changes the highlights, even when stepping through matches.
+
+On phones up to 640px wide, submitting a matching search closes Build and
+inspects the selected result at the bottom of the screen. No matches leaves
+the query open for editing. Manually collapsing Build keeps the current query
+even if its debounce is pending. The collapsed row shows navigation only when
+there are matches. Previous and next wrap around. Tap the count for an overview
+or, for a single match, to inspect it again. Clear restores the regular Build
+row. Search inspection never commits an edit or counts as the first allocation
+tap. The camera follows the chosen preference, including on overview requests.
 
 The preference stays in this browser across builds, versions and reloads.
 When local storage is unavailable it lasts for the session. Changing modes

@@ -52,8 +52,9 @@ it.each(['selection', 'manual'] as const)('limits camera movement in %s mode dur
   act(() => state.setSearch('allocated', ['a'])); // A refund clamps the cursor.
   expect(animate).toHaveBeenCalledTimes(count);
   act(() => state.stepSearch(1)); // A single result can be re-focused.
+  act(() => state.showSearchOverview());
   act(() => state.clearSearch());
-  expect(animate).toHaveBeenCalledTimes(count * 2);
+  expect(animate).toHaveBeenCalledTimes(count * 3);
   container.destroy({ children: true });
 });
 

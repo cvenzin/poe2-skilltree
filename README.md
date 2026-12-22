@@ -16,6 +16,10 @@ Live: <https://poe2planner.app/>
 - Click or tap a variant passive to choose its effect. Search also finds
   options by name. The planner saves the selection in builds and links.
 - Search nodes by name or stats to highlight matches with circles on the tree; Enter / Shift+Enter steps through matches.
+  Combine terms in any order, use quotes for a phrase or exclude a word
+  with a minus sign. Try `recharge es` or `crit "spell damage" -minion`.
+  On phones, submit a search to close Build and inspect the first match.
+  Use the arrows beside Build to navigate or tap the count to see all matches.
   The sliders beside search open five shortcuts. Type `keystone`, `notable`,
   `jewel`, `anoint` or `allocated` to use them directly. Quote a term such as
   `"jewel"` for a literal text search. **Search camera** remembers Automatic,

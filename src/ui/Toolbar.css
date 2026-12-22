@@ -1,7 +1,10 @@
-.tree-toolbar, .toolbar-toggle {
+.tree-toolbar, .toolbar-collapsed {
   position: absolute;
   top: max(16px, env(safe-area-inset-top));
   left: max(16px, env(safe-area-inset-left));
+  z-index: 10;
+}
+.tree-toolbar, .toolbar-toggle, .mobile-search-nav {
   box-sizing: border-box;
   border: 1px solid var(--ui-border);
   border-radius: 4px;
@@ -9,7 +12,6 @@
   color: var(--ui-text-primary);
   font-family: var(--ui-body-font);
   box-shadow: var(--ui-panel-shadow);
-  z-index: 10;
   pointer-events: auto;
 }
 .tree-toolbar {
@@ -77,6 +79,7 @@
 .tree-update { margin-left: auto; }
 .tree-update .ui-button { font-size: var(--font-hint); padding-inline: 8px; color: var(--ui-rune); }
 .tree-update [role=alert] { flex-basis: 100%; color: var(--ui-danger-text); }
+.toolbar-collapsed { display: flex; gap: 8px; align-items: center; }
 .toolbar-toggle {
   display: inline-flex;
   align-items: center;
@@ -99,6 +102,37 @@
   letter-spacing: normal;
 }
 .toolbar-toggle:active { box-shadow: var(--pressed-shadow); }
+.toolbar-collapsed:has(.mobile-search-nav) .toolbar-update { display: none; }
+.mobile-search-nav {
+  display: flex;
+  background: var(--title-rail);
+}
+.mobile-search-nav button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 46px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ui-text-title);
+  touch-action: manipulation;
+  cursor: pointer;
+  outline-offset: -3px;
+}
+.mobile-search-nav .mobile-search-count {
+  width: 5rem;
+  font: 600 .875rem/1 var(--ui-body-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-rune);
+}
+.mobile-search-nav button:last-child { border-left: 1px solid var(--ui-divider); }
+.mobile-search-nav button:active { box-shadow: var(--pressed-shadow); background: var(--ui-rune-dark); }
+@media (max-width: 379px) {
+  .toolbar-collapsed:has(.mobile-search-nav) .toolbar-toggle { padding: 0 6px; gap: 4px; }
+  .toolbar-collapsed:has(.mobile-search-nav) .toolbar-toggle img { display: none; }
+  .mobile-search-nav .mobile-search-count { width: 4.5rem; font-size: .8125rem; }
+}
 .toolbar-content {
   position: relative;
   display: flex;

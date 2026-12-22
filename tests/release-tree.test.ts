@@ -87,7 +87,14 @@ it('indexes the chosen class and finds variant names on their positioned parent'
   expect(visibleSearchMatches('Reaping', data, null, new Set(), 'Shadow')).toContain('7344');
   expect(visibleSearchMatches('Reaping', data, null, new Set(), 'Monk')).not.toContain('7344');
   expect(visibleSearchMatches('Veil of Night', data, 'Shadow1', new Set(), 'Shadow')).toContain('11312');
+  expect(visibleSearchMatches('night stealth -poison', data, 'Shadow1', new Set(), 'Shadow')).toContain('11312');
   expect(visibleSearchMatches('Veil of Night', data, 'Shadow2', new Set(), 'Shadow')).not.toContain('11312');
+});
+
+it('finds mana and stealth on the same node only after its prerequisite is met', () => {
+  expect(visibleSearchMatches('mana stealth', data, null, new Set())).toEqual([]);
+  expect(visibleSearchMatches('mana stealth', data, null, new Set(['20677'])).sort())
+    .toEqual(['10451', '25226', '40171']);
 });
 
 it('allocates and round-trips every variant with one paid choice and its parent', () => {

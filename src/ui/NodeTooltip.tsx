@@ -35,7 +35,7 @@ export default function NodeTooltip() {
   const data = useStore((s) =>
     s.status.kind === 'ready' ? s.status.data : null
   );
-  const isMobile = hovered?.inputType === 'touch';
+  const isMobile = hovered?.inputType === 'touch' || hovered?.inputType === 'search';
   const nodeKey = hovered?.nodeKey;
   const pointerRemoval = hovered?.inputType === 'mouse' || hovered?.inputType === 'pen';
   const proposal = useMemo(() => nodeKey && data && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
@@ -84,7 +84,7 @@ export default function NodeTooltip() {
   </>;
   if (hovered.inputType === 'keyboard') return <KeyboardNodeInspector title={node.name ?? original.name} nodeKey={hovered.nodeKey} data={data}>{contents}</KeyboardNodeInspector>;
   return (
-    <NodeTooltipFrame key={`${isMobile}:${hovered.nodeKey}`} hovered={hovered} isMobile={isMobile}>
+    <NodeTooltipFrame key={`${hovered.inputType}:${hovered.nodeKey}`} hovered={hovered} isMobile={isMobile}>
       {contents}
     </NodeTooltipFrame>
   );

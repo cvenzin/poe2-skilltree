@@ -31,6 +31,8 @@ behave as before. No new build fields or permanent panels.
 
 ## 2. Search and discovery
 
+Complete. See [search and phone navigation](node-interaction.md#search-filters-and-camera).
+
 4. **Combine search terms.** Match words in any order across names, stats and
    variant text. Add exact phrases, exclusions and common aliases such as
    `es` and `crit`. Preserve accent handling and exact-name priority.
@@ -39,9 +41,8 @@ behave as before. No new build fields or permanent panels.
    and clear to a compact bar that survives keyboard dismissal and toolbar
    collapse. Stepping inspects a result without spending points. Reuse keyboard
    navigation and keep controls clear of the tooltip and the user's finger.
-6. **Explain matches.** Highlight matching text in tooltips, show which variant
-   matched and suggest a correction on empty results. Add optional regex search
-   separately, with bounded execution so a costly pattern cannot freeze the tree.
+6. **Skipped.** Leave tooltip highlighting, variant explanations, spelling
+   suggestions and regex search out of this release.
 
 ## 3. Show locked passives before spending points
 

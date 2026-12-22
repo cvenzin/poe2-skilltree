@@ -8,6 +8,8 @@ import WeaponSetControls from './WeaponSetControls';
 import UndoRedoButtons from './UndoRedoButtons';
 import ResetButton from './ResetButton';
 import SearchInput from './SearchInput';
+import MobileSearchNav from './MobileSearchNav';
+import { commitSearch } from './searchNavigation';
 import ShareButton from './ShareButton';
 import ExportBuildButton from './ExportBuildButton';
 import AttributeControls from './AttributeControls';
@@ -43,6 +45,10 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
   const focusSearchOnExpand = useRef(false);
   const restoreFocus = useRef(false);
   useEffect(() => {
+    const state = useStore.getState();
+    if ((expanded || !isMobile) && state.hovered?.inputType === 'search') state.dismissInspection();
+  }, [expanded, isMobile]);
+  useEffect(() => {
     if (focusSearchOnExpand.current) {
       searchRef.current?.focus();
       searchRef.current?.select();
@@ -68,6 +74,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
     return () => { globalThis.removeEventListener('poe2:focus-search', handler); };
   }, []);
   const toggleExpanded = () => {
+    if (expanded && searchRef.current) commitSearch(searchRef.current.value, data);
     if (resetConfirmOpen) useStore.getState().setResetConfirmOpen(false);
     restoreFocus.current = true;
     setExpanded((value) => !value);
@@ -81,14 +88,17 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
   if (!expanded) {
     return (
       <>
-        <button ref={toggleRef} type="button" className="toolbar-toggle"
-          aria-label={patchUpdateVersion ? `Open build controls. Patch ${patchUpdateVersion} is available.` : 'Open build controls'}
-          aria-expanded={false} aria-controls="tree-toolbar-content" onClick={toggleExpanded}>
-          <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="24" height="24" alt="" />
-          <span>Build</span>
-          <ControlIcon name="down" size={16} />
-          {patchUpdateVersion && <span className="toolbar-update">Update to {patchUpdateVersion}</span>}
-        </button>
+        <div className="toolbar-collapsed">
+          <button ref={toggleRef} type="button" className="toolbar-toggle"
+            aria-label={patchUpdateVersion ? `Open build controls. Patch ${patchUpdateVersion} is available.` : 'Open build controls'}
+            aria-expanded={false} aria-controls="tree-toolbar-content" onClick={toggleExpanded}>
+            <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="24" height="24" alt="" />
+            <span>Build</span>
+            <ControlIcon name="down" size={16} />
+            {patchUpdateVersion && <span className="toolbar-update">Update to {patchUpdateVersion}</span>}
+          </button>
+          {isMobile && <MobileSearchNav data={data} buildButton={toggleRef} />}
+        </div>
         {/* Keep node and first-allocation dialogs available with the menu closed. */}
         <AttributeControls data={data} showTrigger={false} />
         {review}
@@ -110,7 +120,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
       <div id="tree-toolbar-content" className="toolbar-content">
         <BuildLibraryControls data={data} />
         <SkillsButton key={activeId ?? 'draft'} />
-        <SearchInput data={data} inputRef={searchRef} />
+        <SearchInput data={data} inputRef={searchRef} onMobileSubmit={isMobile ? toggleExpanded : undefined} />
         <div className="toolbar-character">
           <ClassSelector className={className} playableClasses={playableClasses} />
           <label className="toolbar-field">
