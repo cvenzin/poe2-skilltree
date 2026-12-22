@@ -33,6 +33,8 @@ export type LoadStatus =
  *  a `getBoundingClientRect`-shaped reference in Floating UI. */
 export interface HoveredNode {
   nodeKey: string;
+  /** A prerequisite or unlock opened temporarily over the current search. */
+  linked?: boolean;
   clientX: number;
   clientY: number;
   inputType?: string;
@@ -128,6 +130,8 @@ export interface AppState extends AttributeState, NodeActionState {
   searchCursor: number;
   /** Explicit navigation, even when stepping through a single result. */
   searchStep: number;
+  /** Space covered by the expanded desktop Build panel, in CSS pixels. */
+  searchPanelRight: number;
   searchCameraMode: SearchCameraMode;
   hideOracle: boolean;
   variantPreview: string | null;
@@ -223,6 +227,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   searchQuery: '',
   searchResetToken: 0,
   searchStep: 0,
+  searchPanelRight: 0,
   searchCameraMode: readSearchCameraMode(),
   hideOracle: false,
   variantPreview: null,

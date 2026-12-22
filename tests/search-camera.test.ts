@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Container, Graphics } from 'pixi.js';
-import type { Viewport } from 'pixi-viewport';
+import { Viewport } from 'pixi-viewport';
+import { SearchClamp } from '../src/render/tree/viewport';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { normalizeTreeData } from '../src/data/normalize';
 import type { RawTreeData } from '../src/data/types';
@@ -10,8 +11,98 @@ import { computeWorldBounds } from '../src/render/tree/geometry';
 import { spritesForNode } from '../src/render/frameForNode';
 import { useStore } from '../src/state/store';
 import { readSearchCameraMode } from '../src/state/searchCameraMode';
+import { closeInspection, inspectLinkedNode, inspectMobileMatch } from '../src/ui/searchNavigation';
 
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
+
+it('keeps a whole-tree overview beside Build through viewport clamping and restores the original camera', () => {
+  const vp = new Viewport({ screenWidth: 768, screenHeight: 870, worldWidth: 10000, worldHeight: 10000,
+    noTicker: true, events: { domElement: { addEventListener: vi.fn(), removeEventListener: vi.fn() } } as never });
+  const world = { width: 10000, height: 10000, minX: 0, minY: 0 };
+  const fit = 768 / 10000;
+  vp.clampZoom({ minScale: fit, maxScale: 6 });
+  vp.plugins.add('clamp', new SearchClamp(vp, { left: 0, right: world.width, top: 0, bottom: world.height }));
+  vp.setZoom(0.1);
+  vp.moveCenter(5000, 5000);
+  const container = vp.addChild(new Container());
+  const left = container.addChild(new Container());
+  const right = container.addChild(new Container());
+  left.position.set(500, 5000);
+  right.position.set(9500, 5000);
+  const wraps = new Map([['left', left], ['right', right]]);
+  const act = (change: () => void) => {
+    const prev = useStore.getState();
+    change();
+    handleSearchCameraTransition(vp, world, fit, wraps, container, false, prev, useStore.getState());
+    vp.update(550);
+    vp.update(16);
+  };
+  useStore.setState({ searchPanelRight: 408 });
+  act(() => useStore.getState().setSearch('notable', ['left', 'right']));
+  expect(left.getGlobalPosition().x).toBeGreaterThan(408);
+  expect(right.getGlobalPosition().x).toBeLessThan(768);
+  expect(vp.toScreen(5000, 5000).x).toBeCloseTo(588);
+  act(() => useStore.getState().clearSearch());
+  expect(vp.toScreen(5000, 5000).x).toBeCloseTo(384);
+  expect(vp.scale.x).toBeCloseTo(0.1);
+  expect(vp.plugins.get('clamp-zoom')?.options.minScale).toEqual(fit);
+  vp.destroy({ children: true });
+});
+
+it.each(['automatic', 'selection', 'manual'] as const)('preserves the search while inspecting linked passives in %s mode', (mode) => {
+  const animate = vi.fn();
+  const vp = { screenWidth: 768, screenHeight: 870, center: { x: 10, y: 20 }, scale: { x: 1 }, animate } as unknown as Viewport;
+  const world = { width: 20000, height: 20000, minX: 0, minY: 0 };
+  const container = new Container();
+  const wraps = new Map(['a', 'b', 'c', 'parent', 'other'].map((key, i) => {
+    const wrap = container.addChild(new Container());
+    wrap.position.set(5000 + i * 1000, 5000);
+    return [key, wrap];
+  }));
+  const state = useStore.getState();
+  const matches = ['a', 'b', 'c'];
+  useStore.setState({ searchPanelRight: 408, searchCameraMode: mode });
+  const off = useStore.subscribe((next, prev) =>
+    handleSearchCameraTransition(vp, world, 0.01, wraps, container, true, prev, next));
+  function checkTarget(x: number, inset = 408) {
+    if (mode === 'manual') return expect(animate).not.toHaveBeenCalled();
+    const camera = animate.mock.lastCall![0];
+    const screenX = 384 + (x - camera.position.x) * camera.scale;
+    expect(screenX).toBeCloseTo((768 + inset) / 2);
+  }
+  try {
+    state.setSearch('mana stealth', matches);
+    inspectMobileMatch(1);
+    inspectMobileMatch(1);
+    checkTarget(6000);
+    const before = useStore.getState();
+    inspectLinkedNode('parent', true);
+    checkTarget(8000);
+    inspectLinkedNode('other', true);
+    checkTarget(9000);
+    expect(useStore.getState().searchMatches).toBe(matches);
+    expect(useStore.getState().preSearchCamera).toBe(before.preSearchCamera);
+    expect(useStore.getState()).toMatchObject({ searchQuery: 'mana stealth', searchCursor: 1, previewPath: null });
+    closeInspection();
+    checkTarget(6000);
+    expect(useStore.getState().hovered).toMatchObject({ nodeKey: 'b', inputType: 'search' });
+    useStore.setState({ searchPanelRight: 0 });
+    checkTarget(6000, 0);
+    inspectLinkedNode('other', true);
+    inspectMobileMatch(1);
+    checkTarget(7000, 0);
+    expect(useStore.getState().searchCursor).toBe(2);
+    inspectLinkedNode('parent', false);
+    closeInspection();
+    checkTarget(7000, 0);
+    expect(useStore.getState().hovered).toBeNull();
+    expect(useStore.getState().allocation).toBe(before.allocation);
+    expect(useStore.getState().past).toBe(before.past);
+  } finally {
+    off();
+    container.destroy({ children: true });
+  }
+});
 
 it('remembers the camera preference separately from builds and tolerates unavailable storage', () => {
   const storage = new Map<string, string>();

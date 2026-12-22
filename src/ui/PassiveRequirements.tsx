@@ -2,18 +2,7 @@ import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
 import { isOraclePassive, prerequisites, unlocks } from '../interaction/passiveVisibility';
 import { useStore } from '../state/store';
-import { commitSearch } from './searchNavigation';
-
-/** Use ordinary search navigation so following a link never arms a tap. */
-function inspect(data: TreeData, key: string, name: string, mobile: boolean) {
-  useStore.getState().dismissInspection();
-  commitSearch(name, data);
-  const cursor = useStore.getState().searchMatches.indexOf(key);
-  if (cursor < 0) return;
-  useStore.setState((s) => ({ searchCursor: cursor, searchStep: s.searchStep + 1 }));
-  useStore.getState().setHoverState({ nodeKey: key, clientX: 0, clientY: 0,
-    inputType: mobile ? 'search' : 'keyboard' }, null);
-}
+import { commitSearch, inspectLinkedNode } from './searchNavigation';
 
 export default function PassiveRequirements({ data, nodeKey, allocated, display }: Readonly<{
   data: TreeData; nodeKey: string; allocated: ReadonlySet<string>; display: 'hover' | 'touch' | 'inspector';
@@ -30,7 +19,7 @@ export default function PassiveRequirements({ data, nodeKey, allocated, display 
   const link = (key: string) => {
     const name = overrides[key]?.name ?? data.nodes[key]?.name ?? key;
     return display === 'hover' ? <span key={key}>{name}</span> :
-      <button key={key} type="button" onClick={() => inspect(data, key, name, display === 'touch')}>{name}</button>;
+      <button key={key} type="button" onClick={() => inspectLinkedNode(key, display === 'touch')}>{name}</button>;
   };
   return <>
     {(missing.length > 0 || (progress && node.isFree)) && <div className="passive-requirements">

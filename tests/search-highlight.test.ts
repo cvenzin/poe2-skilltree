@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchRingGeometry } from '../src/render/tree/searchHighlight';
+import { backgroundRingAlpha, buildSearchRingGeometry } from '../src/render/tree/searchHighlight';
+
+it('keeps small overviews bright and de-emphasizes dense and secondary rings', () => {
+  expect(backgroundRingAlpha(3, false)).toBe(1);
+  expect(backgroundRingAlpha(176, false)).toBeLessThan(1);
+  expect(backgroundRingAlpha(1036, false)).toBeLessThan(backgroundRingAlpha(176, false));
+  for (const count of [3, 176, 1036]) {
+    expect(backgroundRingAlpha(count, true)).toBeGreaterThan(0);
+    expect(backgroundRingAlpha(count, true)).toBeLessThan(backgroundRingAlpha(count, false));
+  }
+});
 
 const VERTICES_PER_RING = 49 * 2;
 const INDICES_PER_RING = 48 * 6;

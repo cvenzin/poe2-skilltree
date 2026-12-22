@@ -1,5 +1,5 @@
 import DialogHeader from './DialogHeader';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useStore } from '../state/store';
 import { bucketOf } from '../state/allocation';
 import { proposeNodeEdit, modeName } from '../interaction/nodeActions';
@@ -8,6 +8,7 @@ import { stripStatsMarkup } from '../interaction/statsMarkup';
 import { grantedSkillFor } from '../data/passiveDisplay';
 import GrantedSkillInfo from './GrantedSkillInfo';
 import { unlocks } from '../interaction/passiveVisibility';
+import { closeInspection } from './searchNavigation';
 
 /** Full, scrollable details and actions are explicit keyboard/search inspection,
  * separate from the ordinary pointer tooltip. Native dialog manages focus. */
@@ -15,6 +16,7 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children, 
   nodeKey: string; data: TreeData; title: string; children: ReactNode; locked?: boolean;
 }>) {
   const ref = useRef<HTMLDialogElement>(null);
+  const chooser = useRef<{ scroll: number; key: string } | null>(null);
   const titleId = useId();
   const state = useStore();
   const inspectionOnly = locked || data.nodes[nodeKey]?.isBlighted;
@@ -28,8 +30,21 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children, 
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
-  const dismiss = () => { ref.current?.close(); useStore.getState().dismissInspection(); };
+  const dismiss = () => { ref.current?.close(); closeInspection(); };
   const preview = state.variantPreview;
+  // Both views reuse the same modal. Move focus without scrolling the new content.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog || !chooser.current) return;
+    if (preview) {
+      dialog.scrollTop = 0;
+      dialog.querySelector('button')?.focus({ preventScroll: true });
+    } else {
+      dialog.scrollTop = chooser.current.scroll;
+      dialog.querySelector<HTMLButtonElement>(`[data-preview="${chooser.current.key}"]`)?.focus({ preventScroll: true });
+      chooser.current = null;
+    }
+  }, [preview]);
   if (preview) {
     const back = () => useStore.setState({ variantPreview: null });
     return <dialog ref={ref} className="ui-dialog keyboard-node-inspector warband-preview"
@@ -73,7 +88,10 @@ export default function KeyboardNodeInspector({ nodeKey, data, title, children, 
           {passives.length > 0 && <div className="warband-passives">
             <span>{passives.map((node) => node.name).join(' · ')}</span>
             <button type="button" className="ui-button" aria-label={`Preview ${option.name}`}
-              onClick={() => useStore.setState({ variantPreview: key })}>Preview</button>
+              data-preview={key} onClick={() => {
+                chooser.current = { scroll: ref.current?.scrollTop ?? 0, key };
+                useStore.setState({ variantPreview: key });
+              }}>Preview</button>
           </div>}
           {skill && <GrantedSkillInfo skill={skill} display={current ? 'selected' : 'option'} />}
         </div>;

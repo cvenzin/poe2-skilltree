@@ -1,4 +1,5 @@
 import { loadTreeData } from '../data/loader';
+import { changedPassives, type PassiveChange } from './passiveChanges';
 import { copyToTreeVersion } from './buildActions';
 import { useBuildLibrary } from './buildLibrary';
 import { readSnapshot, reconcileSnapshot } from './persistence';
@@ -16,6 +17,7 @@ export interface BuildVersionChange {
   targetVersion: string;
   snapshot: Omit<BuildSnapshot, 'version'>;
   droppedKeys: string[];
+  bonusChanges: PassiveChange[];
   droppedAttributeChoices: number;
   ascendancyCleared: boolean;
   defaultAttributeCleared: boolean;
@@ -43,10 +45,10 @@ export async function changeBuildVersion(targetVersion: string, {
 }: VersionChangeFeedback = {}): Promise<void> {
   // Both controls supersede prior requests, even when selecting the current version.
   const request = ++versionRequest;
-  const { activeVersion } = useStore.getState();
+  const { activeVersion, status } = useStore.getState();
   if (targetVersion === activeVersion) return;
   const before = activeVersion ? readSnapshot(activeVersion) : null;
-  if (!before) {
+  if (!before || status.kind !== 'ready' || status.version !== activeVersion) {
     reportError('The current build could not be read.');
     return;
   }
@@ -58,12 +60,14 @@ export async function changeBuildVersion(targetVersion: string, {
     fingerprint: JSON.stringify(before),
   };
   let snapshot: BuildVersionChange['snapshot'] | null;
+  let bonusChanges: PassiveChange[];
   try {
     const data = await loadTreeData(targetVersion);
     const stale = staleReason(source);
     if (stale === 'edited') reportEdit?.();
     if (stale) return;
     snapshot = reconcileSnapshot(before, data);
+    bonusChanges = snapshot ? changedPassives(status.data, before, data, snapshot) : [];
   } catch {
     const stale = staleReason(source);
     if (stale === 'edited') reportEdit?.();
@@ -82,14 +86,17 @@ export async function changeBuildVersion(targetVersion: string, {
   const ascendancyCleared = before.ascendancyId !== snapshot.ascendancyId;
   const defaultAttributeCleared = before.defaultAttribute !== snapshot.defaultAttribute;
   const change = {
-    source, targetVersion, snapshot, droppedKeys, droppedAttributeChoices, ascendancyCleared, defaultAttributeCleared,
+    source, targetVersion, snapshot, bonusChanges, droppedKeys, droppedAttributeChoices, ascendancyCleared, defaultAttributeCleared,
   };
-  if (droppedKeys.length || droppedAttributeChoices || ascendancyCleared || defaultAttributeCleared) {
+  const losses = droppedKeys.length || droppedAttributeChoices || ascendancyCleared || defaultAttributeCleared;
+  if (losses || bonusChanges.length) {
     if (reviewLosses) {
       reviewLosses(change);
       return;
     }
-    if (!globalThis.confirm(`Create a copy for tree ${targetVersion}? Some allocations or attribute choices are unavailable and will be removed. Your original build will be kept.`)) return;
+    const warning = losses ? 'Some allocations or attribute choices will be removed. ' : '';
+    const bonuses = bonusChanges.length ? 'Some passive bonuses will change. ' : '';
+    if (!globalThis.confirm(`Create a copy for tree ${targetVersion}? ${warning}${bonuses}Your original build will be kept.`)) return;
   }
   commitBuildVersionChange(change);
 }

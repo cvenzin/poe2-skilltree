@@ -4,7 +4,8 @@ import { useStore } from '../state/store';
 import { allAllocated, bucketOf, type AllocationMode } from '../state/allocation';
 import { isUnlockConstraintSatisfied } from '../data/normalize';
 import PassiveRequirements from './PassiveRequirements';
-import { tokenizeStatLine } from '../interaction/statsMarkup';
+import PassiveStats from './PassiveStats';
+import { closeInspection } from './searchNavigation';
 import { useMemo } from 'react';
 import KeyboardNodeInspector from './KeyboardNodeInspector';
 import { modeName, pathCost, proposeNodeEdit } from '../interaction/nodeActions';
@@ -64,11 +65,11 @@ export default function NodeTooltip() {
 
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
   const contents = <>
-    <NodeTooltipContents node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
     {skill && <GrantedSkillInfo skill={skill} display={display} />}
     <PassiveRequirements data={data} nodeKey={hovered.nodeKey} allocated={allocated} display={display} />
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>
-      {variant && <NodeTooltipContents node={variant} bucket={null} />}
+      {variant && <NodeTooltipContents version={isMobile ? data.version : undefined} node={variant} bucket={null} />}
       {variantSkill && <GrantedSkillInfo skill={variantSkill} display={display} />}
       <div className="node-tooltip-note">{variant ? 'Change choice or refund' : 'Choose an option'}</div>
     </>}
@@ -96,24 +97,16 @@ export default function NodeTooltip() {
   );
 }
 
-function NodeTooltipContents({ node, bucket, dismissible, third, showTitle = true }: Readonly<{ node: TreeNode; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean; showTitle?: boolean }>) {
+function NodeTooltipContents({ node, version, bucket, dismissible, third, showTitle = true }: Readonly<{ node: TreeNode; version?: string; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean; showTitle?: boolean }>) {
   const stats = node.stats ?? [];
   return (
     <>
       {showTitle && <div className="node-tooltip-title" style={{ fontFamily: fontDisplay, color: palette.textTitle }}>
         <span>{node.name}</span>
         {dismissible && <button className="node-tooltip-close" type="button" aria-label="Dismiss node inspection"
-          onClick={() => useStore.getState().dismissInspection()}><ControlIcon name="close" /></button>}
+          onClick={closeInspection}><ControlIcon name="close" /></button>}
       </div>}
-      {stats.length > 0 && (
-        <ul style={statsListStyle}>
-          {stats.map((s) => (
-            <li key={s}>
-              <StatBody text={s} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {stats.length > 0 && <PassiveStats stats={stats} version={version} />}
       {bucket && <AllocationState bucket={bucket} third={third} />}
       {node.isBlighted && <InstillingInfo node={node} />}
     </>
@@ -144,61 +137,6 @@ function AllocationState({ bucket, third }: Readonly<{ bucket: AllocationMode; t
   );
 }
 
-// A single stat string may itself contain `\n`-separated lines and embedded
-// `• ` sub-bullets (see Hollow Palm Technique, Runic Meridians, etc.).
-// Render plain lines as paragraphs and bullet-prefixed lines as a nested
-// list with hanging indent so wrapped text aligns under the text, not the
-// bullet character. Each line is tokenized for `<underline>{...}` markup
-// (e.g. "Grants Skill: <underline>{Fire Spell on Hit}").
-function StatBody({ text }: Readonly<{ text: string }>) {
-  const lines = text.split('\n').map((line) => {
-    const m = /^•\s*(.*)$/.exec(line);
-    // `noUncheckedIndexedAccess` widens m[1] to `string | undefined` even
-    // though group 1 (`(.*)`) always captures. Default to the raw line so
-    // TS doesn't have to be convinced.
-    return m
-      ? ({ kind: 'bullet', text: m[1] ?? line } as const)
-      : ({ kind: 'text', text: line } as const);
-  });
-  return (
-    <div style={statBodyStyle}>
-      {lines.map((line, i) => {
-        const key = `${i}:${line.kind}:${line.text}`;
-        return line.kind === 'bullet' ? (
-          <div key={key} style={subBulletStyle}>
-            <span style={subBulletMarkStyle} aria-hidden>•</span>
-            <span><StatTokens text={line.text} /></span>
-          </div>
-        ) : (
-          <div key={key}><StatTokens text={line.text} /></div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Render a single stat line, wrapping `<underline>{...}` segments in an
- *  underlined span. The tokenizer also strips `[Tag|Display]` markup to
- *  display text, so the consumer doesn't have to pre-strip. */
-function StatTokens({ text }: Readonly<{ text: string }>) {
-  const tokens = tokenizeStatLine(text);
-  return (
-    <>
-      {tokens.map((tok, i) => {
-        const key = `${i}:${tok.kind}`;
-        return tok.kind === 'underline'
-          ? <span key={key} style={underlineStyle}>{tok.text}</span>
-          : <span key={key}>{tok.text}</span>;
-      })}
-    </>
-  );
-}
-
-const underlineStyle: React.CSSProperties = {
-  textDecoration: 'underline',
-  textUnderlineOffset: '0.15em',
-};
-
 // Allocation-state footer: a separated block under the stats listing the
 // node's weapon-set bucket and active/inactive sets.
 const allocStateStyle: React.CSSProperties = {
@@ -224,34 +162,4 @@ const allocLabelStyle: React.CSSProperties = {
   fontSize: 'var(--font-meta)',
   minWidth: '5.5em',
   flexShrink: 0,
-};
-
-const statsListStyle: React.CSSProperties = {
-  margin: 0,
-  color: palette.textStat,
-  padding: '11px 15px',
-  listStyle: 'none',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-};
-
-const statBodyStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 2,
-};
-
-// Hanging-indent for sub-bullets: the • lives in a fixed-width gutter while
-// the text column wraps. This keeps a wrapped sub-bullet line aligned under
-// the text, not under the bullet glyph.
-const subBulletStyle: React.CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: '1em 1fr',
-  columnGap: 4,
-};
-
-const subBulletMarkStyle: React.CSSProperties = {
-  color: palette.textMetal,
-  textAlign: 'center',
 };

@@ -20,7 +20,7 @@ import { createVariantPreviewCamera } from './variantPreviewCamera';
 import { applyUnlockHighlight, applyJewelOverlay } from './radiusOverlays';
 import { swapContext } from './classContext';
 import { useStore } from '../../state/store';
-import { handleSearchCameraTransition } from './searchCamera';
+import { handleSearchCameraTransition, linkedTarget } from './searchCamera';
 import { attachGestureSuppression } from './nodeInteraction';
 import { subscribeSceneState } from './storeSubscription';
 import { startRenderLoop } from './renderLoop';
@@ -202,9 +202,12 @@ export async function mount(
       s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute) {
       applyAll(s.allocation, s.previewPath);
     }
-    const searchChanged = s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor;
+    const target = linkedTarget(s);
+    const searchChanged = s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor ||
+      target !== linkedTarget(prev);
     if (searchChanged || previewChanged) {
-      applySearchHighlight(s.searchMatches, s.searchCursor, ctx.nodeWraps, searchMatchLayer, worldContainer, viewport.scale.x, previewChanged);
+      applySearchHighlight(target ? [target] : s.searchMatches, target ? 0 : s.searchCursor,
+        ctx.nodeWraps, searchMatchLayer, worldContainer, viewport.scale.x, previewChanged);
     }
     if (searchChanged || previewChanged || s.hovered?.nodeKey !== prev.hovered?.nodeKey) {
       applyConstraintContrast(ctx);
@@ -226,7 +229,7 @@ export async function mount(
       s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
       s.hovered?.nodeKey !== prev.hovered?.nodeKey || s.hovered?.inputType !== prev.hovered?.inputType ||
       s.searchCameraMode !== prev.searchCameraMode || s.searchStep !== prev.searchStep ||
-      s.searchQuery !== prev.searchQuery || s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor) {
+      s.searchQuery !== prev.searchQuery || searchChanged || s.searchPanelRight !== prev.searchPanelRight) {
       ctx.requestRender?.();
     }
   });
@@ -239,7 +242,11 @@ export async function mount(
   setInitialCamera(viewport, app, world, mainTree, null);
   ctx.edgeReferenceScale = viewport.scale.x;
   if (savedCamera) setInitialCamera(viewport, app, world, mainTree, savedCamera);
-  ctx.observer = attachResizeObserver(host, app, viewport, world, ctx);
+  ctx.observer = attachResizeObserver(host, app, viewport, world, ctx, () => {
+    const state = useStore.getState();
+    if (!state.variantPreview) handleSearchCameraTransition(viewport, world, ctx.fitScale,
+      ctx.nodeWraps, worldContainer, ctx.reduceMotion, state, state, true);
+  });
   const loop = startRenderLoop(app, viewport, () => searchPulsing);
   ctx.requestRender = loop.requestRender;
   ctx.removeRenderLoop = loop.destroy;

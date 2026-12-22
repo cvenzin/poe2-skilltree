@@ -62,6 +62,15 @@ it('mouse hover previews and the first click commits', () => {
   expect([...useStore.getState().allocation.shared]).toEqual(['2', '3']);
 });
 
+it('opens ordinary passive details on Shift+click without allocating', () => {
+  const { a, event, tap } = setup(false, makeTree({ '3': { stats: ['15% increased [Armour]'] } }));
+  event.shiftKey = true;
+  tap(a);
+  expect(useStore.getState().hovered).toMatchObject({ nodeKey: '3', inputType: 'keyboard' });
+  expect(useStore.getState().past).toHaveLength(0);
+  expect(useStore.getState().allocation.shared.size).toBe(0);
+});
+
 it.each(['mouse', 'pen'])('Shift+click inspects a granted skill without allocating or refunding on %s', (type) => {
   const data = makeTree({ '3': { grantedSkill: {
     typeLine: 'Example', secDescrText: 'Skill description', properties: [], gemTabs: [],

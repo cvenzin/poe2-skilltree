@@ -13,6 +13,8 @@ import RemovalConfirmation from '../src/ui/RemovalConfirmation';
 import { useStore, type AppState } from '../src/state/store';
 import { buildAllocation } from '../src/state/allocation';
 import { makeTree } from './fixtures/tree';
+import { keywordDefinition } from '../src/data/passiveKeywords';
+import { stripStatsMarkup, tokenizeStatLine } from '../src/interaction/statsMarkup';
 
 vi.mock('../src/state/store', async (original) => {
   const actual = await original<typeof import('../src/state/store')>();
@@ -26,6 +28,28 @@ beforeEach(() => {
   useStore.setState({ className: 'Witch', status: { kind: 'ready', version: 'test', data, atlases: {} as never } });
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it('keeps glossary keys distinct from the displayed text and preserves granted skill underlines', () => {
+  const line = '[Critical|Critical Hits] grant <underline>{[Fire] Storm}';
+  const tokens = tokenizeStatLine(line);
+  expect(tokens[0]).toEqual({ kind: 'keyword', tag: 'Critical', text: 'Critical Hits' });
+  expect(tokens.at(-1)).toEqual({ kind: 'underline', text: 'Fire Storm' });
+  expect(tokens.map((t) => t.text).join('')).toBe(stripStatsMarkup(line));
+  for (const v of VERSIONS) expect(keywordDefinition(v, 'Recently')).toContain('4 seconds');
+  expect(keywordDefinition('unknown', 'Recently')).toBeUndefined();
+  expect(keywordDefinition('1.0.0', 'Unknown')).toBeUndefined();
+});
+
+it.each(['touch', 'search', 'keyboard', 'mouse', 'pen'] as const)('only exposes verified terms in interactive %s details', (inputType) => {
+  const tree = makeTree({ '3': { name: 'Test', stats: ['[Critical|Critical Hits] grant [Unsupported|a bonus]'] } });
+  tree.version = '1.0.0';
+  useStore.setState({ status: { kind: 'ready', version: '1.0.0', data: tree, atlases: {} as never } });
+  useStore.getState().setHovered({ nodeKey: '3', clientX: 0, clientY: 0, inputType });
+  const html = renderToStaticMarkup(<NodeTooltip />);
+  expect(html).toContain('a bonus');
+  expect(html).not.toContain('a bonus</button>');
+  expect(html.includes('Critical Hits</button>')).toBe(!['mouse', 'pen'].includes(inputType));
+});
 
 it.each([['touch', 100, 'bottom'], ['touch', 700, 'top'], ['mouse', 100, null]] as const)(
   'uses actual %s input at y=%s for placement and hints', (inputType, clientY, edge) => {

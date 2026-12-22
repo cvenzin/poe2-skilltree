@@ -1,6 +1,6 @@
 import SkillsButton from './SkillsButton';
 import ControlIcon from './ControlIcon';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
 import { getPatchUpdateVersion, VERSIONS } from '../data/versions';
@@ -41,6 +41,17 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
   const resetConfirmOpen = useStore((s) => s.resetConfirmOpen);
   if (resetConfirmOpen && !expanded) setExpanded(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Phone search collapses Build on submit and uses the whole canvas.
+    const measure = () => {
+      const right = isMobile ? 0 : panel.current?.getBoundingClientRect().right ?? 0;
+      if (right !== useStore.getState().searchPanelRight) useStore.setState({ searchPanelRight: right });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [expanded, isMobile]);
   const searchRef = useRef<HTMLInputElement>(null);
   const focusSearchOnExpand = useRef(false);
   const restoreFocus = useRef(false);
@@ -107,7 +118,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
   }
 
   return (
-    <div className="tree-toolbar" role="region" aria-label="Build planner">
+    <div ref={panel} className="tree-toolbar" role="region" aria-label="Build planner">
       <header className="toolbar-header">
         <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="32" height="32" alt="" />
         <span className="toolbar-title">Build planner</span>

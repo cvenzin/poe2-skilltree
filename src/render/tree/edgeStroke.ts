@@ -1,6 +1,7 @@
 import { Mesh, Shader, Texture, UniformGroup } from 'pixi.js';
 import type { EdgeState } from './edgeState';
-import { EDGE_STYLE, EDGE_UNDERLAY, edgeScreenWidth } from './edgeStyle';
+import { EDGE_STYLE, EDGE_UNDERLAY, edgeScreenWidth, editingColour } from './edgeStyle';
+import type { AllocationMode } from '../../state/allocation';
 import { buildEdgeStrokeGeometry } from './edgeStrokeGeometry';
 import type { EdgeStrokePath } from './edgeStrokeGeometry';
 
@@ -68,6 +69,7 @@ export function createEdgeStroke(state: EdgeState) {
   mesh.visible = false;
   let paths: readonly EdgeStrokePath[] = [];
   let lastZoom = -1, lastReference = -1, lastResolution = -1;
+  let lastHighlight: number | null = null;
 
   // Mesh.destroy does not own custom shader/geometry resources. The event also
   // runs when a class swap or canvas teardown destroys the parent container.
@@ -83,11 +85,16 @@ export function createEdgeStroke(state: EdgeState) {
       previous.destroy(true);
       mesh.visible = paths.length > 0;
     },
-    setZoom(zoom: number, reference: number, resolution = 1) {
-      if (zoom === lastZoom && reference === lastReference && resolution === lastResolution) return;
+    setZoom(zoom: number, reference: number, resolution = 1, mode: AllocationMode = 'shared') {
+      const highlight = editingColour(state, mode);
+      if (zoom === lastZoom && reference === lastReference && resolution === lastResolution && highlight === lastHighlight) return;
+      if (highlight !== lastHighlight) {
+        uniforms.uniforms.uStroke = [...rgb(highlight ?? style.color), style.alpha];
+        lastHighlight = highlight;
+      }
       lastZoom = zoom; lastReference = reference; lastResolution = resolution;
       uniforms.uniforms.uZoom = Math.max(zoom, 0.0001);
-      uniforms.uniforms.uWidth = edgeScreenWidth(state, zoom, reference);
+      uniforms.uniforms.uWidth = edgeScreenWidth(state, zoom, reference) * (highlight ? 1.35 : 1);
       // Half a physical pixel at each boundary. Explicit feathering also
       // works on WebGL 1 without requiring standard-derivatives support.
       uniforms.uniforms.uFeather = 0.5 / Math.max(resolution, 1);

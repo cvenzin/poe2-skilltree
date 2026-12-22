@@ -2,9 +2,24 @@ import { Viewport } from 'pixi-viewport';
 import type { WorldSize } from './types';
 import { Container } from 'pixi.js';
 import { useStore, type AppState } from '../../state/store';
+import { SearchClamp } from './viewport';
 
-type SearchView = Pick<AppState, 'searchQuery' | 'searchMatches' | 'searchCursor' |
+type SearchView = Pick<AppState, 'searchQuery' | 'searchMatches' | 'searchCursor' | 'hovered' | 'searchPanelRight' |
   'preSearchCamera' | 'searchCameraMode' | 'searchStep'>;
+
+export function linkedTarget(view: SearchView) {
+  return view.hovered?.linked ? view.hovered.nodeKey : undefined;
+}
+
+function searchBounds(vp: Viewport, fit: number, inset: number) {
+  const clamp = vp.plugins?.get('clamp');
+  const zoom = vp.plugins?.get('clamp-zoom');
+  if (!(clamp instanceof SearchClamp) || !zoom) return fit;
+  clamp.inset = inset;
+  const minimum = Math.min(fit, (vp.screenWidth - inset) / vp.worldWidth);
+  zoom.options.minScale = minimum;
+  return minimum;
+}
 
 /** Keep neighboring paths and clusters visible, even for a single result.
  *  Scale this world-space context to the shorter screen dimension so narrow
@@ -33,10 +48,16 @@ export function handleSearchCameraTransition(
   reduceMotion: boolean,
   prev: SearchView,
   next: SearchView,
+  resized = false,
 ): void {
+  const target = linkedTarget(next);
+  if (!target && !next.searchMatches.length && (linkedTarget(prev) || prev.searchMatches.length)) {
+    searchBounds(vp, fitScale, 0);
+  }
   if (next.searchCameraMode === 'manual') return;
-  const stepped = prev.searchStep !== next.searchStep;
-  if (next.searchCameraMode === 'selection' && !stepped) return;
+  const stepped = prev.searchStep !== next.searchStep || (target && target !== linkedTarget(prev));
+  const layoutChanged = resized || next.searchPanelRight !== prev.searchPanelRight;
+  if (next.searchCameraMode === 'selection' && !stepped && !(layoutChanged && (target || next.searchCursor >= 0))) return;
   const becameActive = next.searchCameraMode === 'automatic' && next.searchQuery !== '' &&
     (prev.searchQuery === '' || prev.searchCameraMode !== next.searchCameraMode);
   const becameCleared = prev.searchQuery !== '' && next.searchQuery === '';
@@ -64,8 +85,9 @@ export function handleSearchCameraTransition(
     return;
   }
 
-  if ((becameActive || subsetChanged || stepped) && next.searchMatches.length > 0) {
-    frameCameraOnMatches(vp, world, fitScale, wraps, worldContainer, reduceMotion, next.searchMatches, next.searchCursor);
+  if ((becameActive || subsetChanged || stepped || layoutChanged) && (target || next.searchMatches.length)) {
+    frameCameraOnMatches(vp, world, fitScale, wraps, worldContainer, reduceMotion,
+      target ? [target] : next.searchMatches, target ? 0 : next.searchCursor, next.searchPanelRight);
   }
 }
 
@@ -78,6 +100,7 @@ function frameCameraOnMatches(
   reduceMotion: boolean,
   matches: readonly string[],
   cursor: number,
+  panelRight: number,
 ): void {
   const keys = cursor >= 0
     ? (matches[cursor] !== undefined ? [matches[cursor] as string] : [])
@@ -102,16 +125,19 @@ function frameCameraOnMatches(
   const h = Math.max(maxY - minY, 1);
   const padX = w * SEARCH_PADDING_FRACTION;
   const padY = h * SEARCH_PADDING_FRACTION;
-  const boxW = Math.max(w + 2 * padX, SEARCH_MIN_WORLD_SPAN);
   const boxH = Math.max(h + 2 * padY, SEARCH_MIN_WORLD_SPAN);
-  let scale = Math.min(vp.screenWidth / boxW, vp.screenHeight / boxH);
-  scale = Math.max(scale, fitScale);
+  // Fit the bounds into the visible strip, keeping the usual zoom for a
+  // single result. Pixi's camera still points at the full screen's midpoint.
+  const inset = panelRight < vp.screenWidth ? panelRight : 0;
+  let scale = Math.min((vp.screenWidth - inset) / (w + 2 * padX),
+    vp.screenWidth / SEARCH_MIN_WORLD_SPAN, vp.screenHeight / boxH);
+  scale = Math.max(scale, searchBounds(vp, fitScale, inset));
 
   // worldContainer is at position (-world.minX, -world.minY) inside the
   // viewport, so a worldContainer-local point (cx, cy) lives at viewport
   // coord (cx - world.minX, cy - world.minY). vp.animate's `position` is in
   // viewport coords.
-  const centerX = (minX + maxX) / 2 - world.minX;
+  const centerX = (minX + maxX) / 2 - world.minX - inset / (2 * scale);
   const centerY = (minY + maxY) / 2 - world.minY;
   vp.animate({
     position: { x: centerX, y: centerY },

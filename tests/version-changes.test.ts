@@ -4,6 +4,7 @@ import { loadTreeData } from '../src/data/loader';
 import { normalizeTreeData } from '../src/data/normalize';
 import type { RawTreeData } from '../src/data/types';
 import { changeBuildVersion, commitBuildVersionChange, type BuildVersionChange } from '../src/state/buildVersionChange';
+import { changedPassives } from '../src/state/passiveChanges';
 import { useBuildLibrary } from '../src/state/buildLibrary';
 import { createGggBuild } from '../src/state/gggBuild';
 import { useStore } from '../src/state/store';
@@ -33,6 +34,60 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('latest tree-version selection', () => {
+  it('reviews retained Witch bonuses before copying, rejects stale edits and preserves the source', async () => {
+    const tree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
+    const source = { className: 'Witch', ascendancyId: null, shared: ['4739'], set1: [], set2: [] };
+    useStore.getState().setStatus({ kind: 'ready', version: '0.5.5', data: tree('0.5.5'), atlases: {} as never });
+    useStore.getState().loadSnapshot(source);
+    const target = tree('1.0.0');
+    vi.mocked(loadTreeData).mockResolvedValue(target);
+    const reviewLosses = vi.fn<(change: BuildVersionChange) => void>();
+    await changeBuildVersion('1.0.0', { reviewLosses });
+    const change = reviewLosses.mock.calls[0]![0];
+    expect(change.droppedKeys).toEqual([]);
+    expect(change.bonusChanges).toHaveLength(1);
+    expect(change.bonusChanges[0]?.after.stats).toContain('Minions deal 10% increased Damage');
+    expect(useBuildLibrary.getState().library.builds).toHaveLength(0);
+    expect(useStore.getState().activeVersion).toBe('0.5.5');
+    useStore.getState().loadSnapshot({ ...source, shared: ['4739', '18845'] });
+    expect(commitBuildVersionChange(change)).toBe('edited');
+    await changeBuildVersion('1.0.0', { reviewLosses });
+    expect(commitBuildVersionChange(reviewLosses.mock.calls[1]![0])).toBe('saved');
+    expect(useBuildLibrary.getState().library.builds.map((b) => b.snapshot.version)).toEqual(['0.5.5', '1.0.0']);
+  });
+
+  it('copies immediately when only markup changed', async () => {
+    useStore.getState().setStatus({ kind: 'ready', version: '0.5.5',
+      data: makeTree({ '2': { stats: ['5% increased [Spell] Damage'] } }), atlases: {} as never });
+    vi.mocked(loadTreeData).mockResolvedValue(makeTree({ '2': { stats: ['5% increased <underline>{Spell} Damage'] } }));
+    const reviewLosses = vi.fn();
+    await changeBuildVersion('0.5.2', { reviewLosses });
+    expect(reviewLosses).not.toHaveBeenCalled();
+    expect(useStore.getState().activeVersion).toBe('0.5.2');
+  });
+
+  it('compares only chosen attributes and allocated options across all sets', () => {
+    const tree = (n: number) => {
+      const data = makeTree({
+        '2': { isGenericAttribute: true },
+        '3': { stats: ['unchanged'] },
+        '4': { stats: ['set 1 ' + n] },
+        '5': { stats: ['set 2 ' + n] },
+        '6': { stats: ['set 3 ' + n] },
+        '11': { variantEffects: [{ effect: 12, stats: [] }, { effect: 13, stats: [] }] },
+        '12': { variantParent: '11', stats: ['chosen ' + n] },
+        '13': { variantParent: '11', stats: ['unused ' + n] },
+      });
+      data.skillOverrides = { 99: { id: 'generic_attribute_strength', name: 'Strength', icon: '', stats: ['+' + n + ' to Strength'] } };
+      return data;
+    };
+    const build = { className: 'Witch', ascendancyId: 'Witch1', shared: ['2', '3', '11', '12'],
+      set1: ['4'], set2: ['5'], set3: ['6'], attributeChoices: { '2': 'strength' as const } };
+    const changes = changedPassives(tree(5), build, tree(6), build);
+    expect(changes.map((c) => c.key)).toEqual(['2', '12', '4', '5', '6']);
+    expect(changes[0]!.after.stats).toEqual(['+6 to Strength']);
+  });
+
   it('warns and removes the unavailable Chayula nodes from an exportable 0.5.0 copy', async () => {
     const readTree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData);
     const oldTree = readTree('0.5.0');

@@ -6,6 +6,13 @@ const RING_SEGMENTS = 48;
 const NORMAL_STROKE_WIDTH = 3;
 const FOCUSED_STROKE_WIDTH = 5;
 
+/** Leave small overviews intact. Fade the background rings progressively as
+ * filters cover more of the tree. The current result always uses full alpha. */
+export function backgroundRingAlpha(count: number, focused: boolean) {
+  const density = Math.max(0, Math.min(1, Math.log2(Math.max(1, count) / 16) / 5));
+  return focused ? 0.5 - density * 0.24 : 1 - density * 0.56;
+}
+
 const RING_VERTEX_SHADER = `
 in vec2 aPosition;
 in vec2 aUV;
@@ -20,15 +27,17 @@ uniform mat3 uTransformMatrix;
 uniform vec4 uColor;
 uniform float uRingZoom;
 uniform float uFocusedRing;
+uniform float uBackgroundAlpha;
 
 out vec4 vColor;
 
 void main(void) {
-  float strokeWidth = abs(aRingIndex - uFocusedRing) < 0.5 ? ${FOCUSED_STROKE_WIDTH}.0 : ${NORMAL_STROKE_WIDTH}.0;
+  bool focused = abs(aRingIndex - uFocusedRing) < 0.5;
+  float strokeWidth = focused ? ${FOCUSED_STROKE_WIDTH}.0 : ${NORMAL_STROKE_WIDTH}.0;
   vec2 position = aPosition + aNormal * aSide * (0.5 * strokeWidth / max(uRingZoom, 0.0001));
   mat3 modelViewProjectionMatrix = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((modelViewProjectionMatrix * vec3(position, 1.0)).xy, 0.0, 1.0);
-  vColor = uColor * uWorldColorAlpha;
+  vColor = uColor * uWorldColorAlpha * (focused ? 1.0 : uBackgroundAlpha);
 }
 `;
 
@@ -70,6 +79,7 @@ export function createSearchMatchLayer(): Container {
   const uniforms = new UniformGroup({
     uRingZoom: { value: 1, type: 'f32' },
     uFocusedRing: { value: -1, type: 'f32' },
+    uBackgroundAlpha: { value: 1, type: 'f32' },
   });
   const shader = Shader.from({
     gl: { vertex: RING_VERTEX_SHADER, fragment: RING_FRAGMENT_SHADER },
@@ -110,16 +120,17 @@ export function applySearchHighlight(
   const state = states.get(layer);
   if (!state) return;
 
-  if (forceRebuild || state.matches !== matches) {
+  const rebuild = forceRebuild || state.matches !== matches;
+  if (rebuild) {
     rebuildSearchRings(state, matches, wraps, worldContainer);
   }
 
   const focusedKey = cursor >= 0 ? matches[cursor] ?? null : null;
-  if (state.focusedKey !== focusedKey) {
+  if (rebuild || state.focusedKey !== focusedKey) {
     state.focusedKey = focusedKey;
-    state.uniforms.uniforms.uFocusedRing = focusedKey === null
-      ? -1
-      : state.ringIndexByKey.get(focusedKey) ?? -1;
+    const index = focusedKey === null ? -1 : state.ringIndexByKey.get(focusedKey) ?? -1;
+    state.uniforms.uniforms.uFocusedRing = index;
+    state.uniforms.uniforms.uBackgroundAlpha = backgroundRingAlpha(state.ringIndexByKey.size, index >= 0);
     state.uniforms.update();
   }
 
@@ -161,9 +172,6 @@ function rebuildSearchRings(
   oldGeometry.destroy(true);
   state.mesh.visible = inputs.length > 0;
   state.pulse.restart();
-  state.focusedKey = null;
-  state.uniforms.uniforms.uFocusedRing = -1;
-  state.uniforms.update();
 }
 
 /** Change only a uniform; this never clears, restrokes, or uploads ring vertices. */

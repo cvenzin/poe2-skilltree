@@ -121,7 +121,12 @@ All branches remain visible. Allocated nodes share a frame. The
 Set 1 in green, Set 2 in red and Set 3 in violet (`#C292FA`). An edge between
 different exclusive sets stays uncoloured.
 
-All six edge states (including blue path preview) share the stroke system in
+Selecting a weapon set under **Editing** makes its allocated connections
+35% wider and lightens their colour. Main restores normal widths and colours.
+Shared paths, other sets, locked connections and blue path previews retain
+their usual appearance. The renderer updates the stroke uniforms in place.
+
+All edge states (including blue path preview) share the stroke system in
 `src/render/tree/edgeStyle.ts`, also used by ascendancy connections. Base widths
 at the initial fitted camera are 1.65 CSS px for inactive, 2.7 px for
 allocated/shared and all weapon sets, and 3 px for preview. Widths grow with the zoom ratio

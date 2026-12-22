@@ -17,8 +17,9 @@ Traditions of Combat retains separate clickable option nodes.
 
 For Lessons in War the chooser lists each Warband's four passives from left
 to right. **Preview** temporarily frames that group on the tree and shows its
-stats. Close the preview or press Escape to return to the choices and restore
-the camera. Only choosing a Warband changes allocations or history.
+stats, starting at the first passive. Close the preview or press Escape to
+restore the camera, chooser scroll position and focus on the initiating
+Preview button. Only choosing a Warband changes allocations or history.
 
 ## Locked passives
 
@@ -26,8 +27,11 @@ Dimmed nodes and dotted connections show where a prerequisite is missing.
 Hover, tap or focus a result to restore contrast. Click a locked node, use
 Shift+click on its parent, or press Alt+Enter on a search result to inspect
 linked requirements and unlocks. On touch, the links appear in the tooltip.
-Following one focuses that passive using the current search camera mode and
-doesn't spend points or arm a second tap. Allocate each prerequisite manually.
+Following one temporarily highlights that passive by its key. The current
+query, results and cursor stay intact. Closing the linked inspection returns
+to the selected result or overview, respecting the camera preference. On a
+phone the original result tooltip reopens. Panning cancels inspection without
+recentring. Allocate each prerequisite manually.
 
 Spirit Walker shows Sacred Unity's progress and zero cost. Selecting Oracle
 shows its extra passives before The Unseen Path is allocated. **Hide unallocated
@@ -116,6 +120,12 @@ Filters follow visible tree nodes and selected ascendancy. Allocated includes
 shared nodes and all weapon sets. It updates on edits, undo and redo even with
 the toolbar closed. Only positioned nodes can receive a search ring.
 
+Search framing uses the space beside the expanded desktop Build panel.
+Collapsing the panel gives the camera the full width. Small overview searches
+keep bright rings. Above 16 results the rings fade progressively, reaching
+their minimum overview opacity at 512 results. During navigation the current
+ring stays bright while the other rings dim further.
+
 - **Automatic** fits matches, follows explicit selections and returns to the
   previous view on clear. It is the default.
 - **Focus on selection** moves only on explicit result navigation. Typing,
@@ -151,6 +161,24 @@ Build menu and are also available through their keyboard shortcuts. For more
 than ten allocated nodes, R opens the build controls and shows the reset
 confirmation with Cancel focused and the node count on the reset button.
 A second press of R confirms it. Holding R leaves the dialog open.
+
+## Passive keywords
+
+Shift+click a passive with a mouse or pen, press Alt+Enter on a search result,
+or open its touch tooltip. Dotted underlines brighten on hover, keyboard focus
+or expansion. Select a dotted term to read a short explanation
+below the stat. Select the term again or press Escape while focused on a term
+to close the explanation. Selecting another term in the same stat list
+replaces it. Reading a definition clears the pending tap to allocate.
+Ordinary hover keeps its original appearance and follows the pointer.
+
+The [local glossary](../src/data/passiveKeywords.ts) uses the export's tag
+even when the displayed word differs. Unsupported terms and versions stay
+plain. The definitions cover shared meanings in 0.5.0, 0.5.1, 0.5.2, 0.5.5
+and 1.0.0. Review them before enabling a new version. Reference material
+includes the [PoE2DB keyword glossary](https://poe2db.tw/us/Keywords),
+[0.5.0 patch notes](https://www.pathofexile.com/forum/view-thread/3932540)
+and [1.0.0 patch notes](https://poe2db.tw/us/Version_1.0.0).
 
 ## Shared behavior
 

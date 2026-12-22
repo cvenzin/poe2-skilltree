@@ -7,6 +7,7 @@ import type { CoordTransform, DrawableEdge } from './edgeGeometry';
 import { edgeState } from './edgeState';
 import type { EdgeState } from './edgeState';
 import type { Allocation } from '../../state/allocation';
+import { useStore } from '../../state/store';
 import { createEdgeStroke } from './edgeStroke';
 import type { EdgeStroke } from './edgeStroke';
 import { buildEdgeStrokePath } from './edgeStrokeGeometry';
@@ -96,7 +97,8 @@ function makeEdgeRedraw(
   // listener or ticker. Only uniforms change; geometry stays on the GPU.
   group.onRender = () => {
     const zoom = ctx.viewport?.scale.x ?? 1;
-    for (const state of EDGE_STATES) layers[state].setZoom(zoom, ctx.edgeReferenceScale, ctx.app?.renderer.resolution);
+    const mode = useStore.getState().allocationMode;
+    for (const state of EDGE_STATES) layers[state].setZoom(zoom, ctx.edgeReferenceScale, ctx.app?.renderer.resolution, mode);
   };
   return (allocation, previewPath) => {
     redrawEdgeLayers(layers, edges, allocation, previewPath, edgeCtxFrom(ctx));

@@ -1,8 +1,33 @@
 import { Application } from 'pixi.js';
 import type { WorldSize, NodeBounds, MountContext } from './types';
-import { Viewport } from 'pixi-viewport';
+import { Clamp, Viewport } from 'pixi-viewport';
 
 const MAX_ZOOM = 6;
+
+/** Keep overviews centered in the clear area beside Build. Convert the panel
+ * width to world units as zoom changes so panning still stops at the edges. */
+export class SearchClamp extends Clamp {
+  inset = 0;
+
+  override update() {
+    const vp = this.parent;
+    if (this.inset) {
+      const xPad = Math.max(0, (vp.screenWidth - this.inset - vp.screenWorldWidth) / 2);
+      const yPad = Math.max(0, (vp.screenHeight - vp.screenWorldHeight) / 2);
+      this.noUnderflow = true;
+      this.options.left = -(this.inset + xPad) / vp.scale.x;
+      this.options.right = vp.worldWidth + xPad / vp.scale.x;
+      this.options.top = -yPad / vp.scale.y;
+      this.options.bottom = vp.worldHeight + yPad / vp.scale.y;
+    } else if (this.noUnderflow) {
+      this.noUnderflow = false;
+      this.options.left = this.options.top = 0;
+      this.options.right = vp.worldWidth;
+      this.options.bottom = vp.worldHeight;
+    }
+    super.update();
+  }
+}
 
 /** Read the user's `prefers-reduced-motion: reduce` setting at mount time.
  *  We don't live-update on change — reloading the page picks up a flip. */
@@ -52,14 +77,8 @@ export function configureViewport(vp: Viewport, app: Application, world: WorldSi
   // Reduced motion: skip drag inertia entirely. Pan stops where the cursor
   // releases instead of gliding.
   if (!reduceMotion) vp.decelerate({ friction: 0.94, bounce: 0.6, minSpeed: 0.01 });
-  vp.clampZoom({ minScale: fitScale, maxScale: MAX_ZOOM })
-    .clamp({
-      left: 0,
-      right: world.width,
-      top: 0,
-      bottom: world.height,
-      underflow: 'center',
-    });
+  vp.clampZoom({ minScale: fitScale, maxScale: MAX_ZOOM });
+  vp.plugins.add('clamp', new SearchClamp(vp, { left: 0, right: world.width, top: 0, bottom: world.height }));
 }
 
 /** Breathing room around the main tree on initial fit (fraction of its bbox). */
@@ -111,9 +130,11 @@ export function attachResizeObserver(
   app: Application,
   vp: Viewport,
   world: WorldSize,
-  ctx: MountContext
+  ctx: MountContext,
+  onResize: () => void,
 ): ResizeObserver {
   const ro = new ResizeObserver(() => {
+    const changed = vp.screenWidth !== app.renderer.width || vp.screenHeight !== app.renderer.height;
     vp.resize(app.renderer.width, app.renderer.height, world.width, world.height);
     const fitScale = computeFitScale(app, world);
     ctx.fitScale = fitScale;
@@ -127,6 +148,7 @@ export function attachResizeObserver(
         ease: 'easeInOutCubic',
       });
     }
+    if (changed) onResize();
     ctx.requestRender?.();
   });
   ro.observe(host);

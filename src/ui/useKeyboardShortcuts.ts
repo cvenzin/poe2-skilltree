@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useStore } from '../state/store';
 import { allocationSize } from '../state/allocation';
 import { RESET_CONFIRM_THRESHOLD } from './ResetButton';
+import { closeInspection } from './searchNavigation';
 
 /**
  * Global keyboard shortcuts:
@@ -88,7 +89,7 @@ function handleReset(e: KeyboardEvent): void {
  *  canvas-focused Esc so the user can clear search without clicking back. */
 function handleEscape(): void {
   const s = useStore.getState();
-  if (s.hovered || s.pendingRemoval) { s.dismissInspection(); return; }
+  if (s.hovered || s.pendingRemoval) { closeInspection(); return; }
   if (s.resetConfirmOpen) {
     s.setResetConfirmOpen(false);
     return;

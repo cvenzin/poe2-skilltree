@@ -1,4 +1,5 @@
 import type { EdgeState } from './edgeState';
+import type { AllocationMode } from '../../state/allocation';
 
 /** Widths are CSS pixels, independent of the renderer's device pixel ratio. */
 export const EDGE_STYLE = {
@@ -12,6 +13,13 @@ export const EDGE_STYLE = {
 } as const satisfies Record<EdgeState, object>;
 
 export const EDGE_UNDERLAY = { color: 0x100e0b, alpha: 0.65, padding: 0.65 } as const;
+
+/** The active set remains distinguishable without hue. Shared paths never change. */
+export const EDITING_COLOUR = { set1: 0x9cf1b9, set2: 0xff9e98, set3: 0xdebaff } as const;
+
+export function editingColour(state: EdgeState, mode: AllocationMode) {
+  return mode !== 'shared' && state === mode ? EDITING_COLOUR[mode] : null;
+}
 
 /** Grow more slowly than the tree; retain fine lines at overview zoom and cap
  * close-up thickness. Reference is the initial fit, even with a saved camera. */

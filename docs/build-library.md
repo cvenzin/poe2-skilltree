@@ -79,11 +79,17 @@ continues to use HTTPS; HTTP and HTTPS origins have separate browser storage.
 
 ## Version changes and deletion
 
-The **Game patch** selector below the counters or accepting a patch update creates a named copy using
-the existing reconciliation rules. Allocations or choices removed by a version
-change require confirmation. Both controls show the same review, listing up to
-five affected node names and summarizing other losses. An unnamed source draft is first saved as
-**My build**, so the original is retained as well.
+Both the **Game patch** selector and the patch update button create a named
+copy. If the copy loses allocations or choices, or a retained passive has
+different bonuses, both controls open the same review. It lists up to five
+removed node names and summarizes other losses. Expand the changed passive
+count to compare old and new stat lines. Identical changes share a row with
+a count. The comparison uses each version's class, selected attributes and
+variant choices across all weapon sets. It ignores markup and spacing changes.
+
+Cancel leaves the source untouched. With no losses or changed bonuses, the
+copy proceeds immediately. When creating a copy from an unnamed draft, the
+planner first saves the original as **My build**.
 
 The collapsed toolbar announces an available update. Beside **Game patch**,
 a draft offers **Save draft and copy to** the new version. A named build

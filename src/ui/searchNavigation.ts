@@ -3,6 +3,25 @@ import { visibleSearchMatches } from '../interaction/search';
 import { allAllocated } from '../state/allocation';
 import { useStore } from '../state/store';
 
+/** Follow the exact graph key, even when several passives share a name. */
+export function inspectLinkedNode(nodeKey: string, mobile: boolean) {
+  useStore.getState().setHovered({
+    nodeKey, clientX: 0, clientY: 0, inputType: mobile ? 'search' : 'keyboard', linked: true,
+  });
+}
+
+/** Only an explicit close returns to the result. Panning and edits still cancel normally. */
+export function closeInspection() {
+  const state = useStore.getState();
+  state.dismissInspection();
+  if (!state.hovered?.linked || !state.searchMatches.length) return;
+  const nodeKey = state.searchMatches[state.searchCursor];
+  useStore.setState({ searchStep: state.searchStep + 1 });
+  if (state.hovered.inputType === 'search' && nodeKey) {
+    state.setHovered({ nodeKey, inputType: 'search', clientX: 0, clientY: 0 });
+  }
+}
+
 /** Enter and closing Build must see the text on screen, even during debounce. */
 export function commitSearch(query: string, data: TreeData) {
   const state = useStore.getState();

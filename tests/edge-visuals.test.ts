@@ -91,6 +91,26 @@ describe('cached edge paths', () => {
 });
 
 describe('edge resource reuse', () => {
+  it.each(['set1', 'set2', 'set3'] as const)('emphasizes only %s in greyscale, including a mode change without zoom', (set) => {
+    const shader = vi.spyOn(Shader, 'from').mockImplementation(() => ({ destroy: vi.fn() }) as unknown as Shader);
+    const stroke = createEdgeStroke(set);
+    const uniforms: { uWidth: number; uStroke: number[] } = shader.mock.calls[0]![0].resources!.edgeUniforms.uniforms;
+    const luminance = () => [0.2126, 0.7152, 0.0722].reduce((total, weight, i) =>
+      total + weight * uniforms.uStroke[i]!, 0);
+    for (const zoom of [0.02, 0.1, 2]) {
+      stroke.setZoom(zoom, 0.1);
+      const plain = uniforms.uWidth;
+      const brightness = luminance();
+      stroke.setZoom(zoom, 0.1, 1, set);
+      expect(uniforms.uWidth).toBeCloseTo(plain * 1.35);
+      expect(luminance()).toBeGreaterThan(brightness);
+      stroke.setZoom(zoom, 0.1, 1, set === 'set1' ? 'set2' : 'set1');
+      expect(uniforms.uWidth).toBe(plain);
+      expect(luminance()).toBe(brightness);
+    }
+    stroke.mesh.destroy();
+  });
+
   it('keeps buffers on zoom/unchanged state and releases resources with the parent', () => {
     // Node has no WebGL context; browser QA checks real shader compilation.
     vi.spyOn(Shader, 'from').mockImplementation(() => ({ destroy: vi.fn() }) as unknown as Shader);

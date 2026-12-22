@@ -25,26 +25,22 @@ export function stripStatsMarkup(text: string): string {
 }
 
 export type StatToken =
-  | { kind: 'text'; text: string }
-  | { kind: 'underline'; text: string };
+  | { kind: 'text' | 'underline'; text: string }
+  | { kind: 'keyword'; tag: string; text: string };
 
-/** Tokenize a stat line for rich rendering: strips `[Tag|Display]` markup
- *  (replaced by its display text) and splits on `<underline>{inner}` so the
- *  caller can wrap the inner text in an underlined element. Plain-text
- *  consumers (search index) should use {@link stripStatsMarkup} instead. */
+const STAT_MARKUP = new RegExp(UNDERLINE_MARKUP.source + '|' + BRACKET_MARKUP.source, 'g');
+
+/** Preserve the key independently of the visible inflected word.
+ * Granted skill names keep their underline and are never buttons. */
 export function tokenizeStatLine(text: string): StatToken[] {
-  const plain = expandBracketMarkup(text);
   const tokens: StatToken[] = [];
   let cursor = 0;
-  for (const m of plain.matchAll(UNDERLINE_MARKUP)) {
-    const start = m.index ?? 0;
-    if (start > cursor) tokens.push({ kind: 'text', text: plain.slice(cursor, start) });
-    // The regex requires group 1 to match, so m[1] is always a string at runtime;
-    // `noUncheckedIndexedAccess` widens it to `| undefined`, hence the fallback.
-    tokens.push({ kind: 'underline', text: m[1] ?? '' });
-    cursor = start + m[0].length;
+  for (const m of text.matchAll(STAT_MARKUP)) {
+    if (m.index > cursor) tokens.push({ kind: 'text', text: text.slice(cursor, m.index) });
+    if (m[1] !== undefined) tokens.push({ kind: 'underline', text: expandBracketMarkup(m[1]) });
+    else tokens.push({ kind: 'keyword', tag: m[2]!, text: m[3] ?? m[2]! });
+    cursor = m.index + m[0].length;
   }
-  if (cursor < plain.length) tokens.push({ kind: 'text', text: plain.slice(cursor) });
-  if (tokens.length === 0) tokens.push({ kind: 'text', text: plain });
+  if (cursor < text.length || !tokens.length) tokens.push({ kind: 'text', text: text.slice(cursor) });
   return tokens;
 }
