@@ -1,13 +1,31 @@
 import type { Edge, RawTreeData, TreeNode } from './types';
 
 export function normalizeEdges(raw: RawTreeData): Edge[] {
-  if (raw.edges) return raw.edges.map((e) => ({ ...e, from: String(e.from), to: String(e.to) }));
+  if (raw.edges) {
+    return raw.edges.map((e) => withOrbitCenter(raw, { ...e, from: String(e.from), to: String(e.to) }));
+  }
 
-  // Only some 1.0.0 links have geometry. Each outgoing neighbour contributes
-  // one edge, including straight links with no connections entry.
-  return Object.entries(raw.nodes).flatMap(([from, node]) => node.out.map((to) => ({
+  // In 1.0.0, out supplies the links and connections supplies overrides.
+  return Object.entries(raw.nodes).flatMap(([from, node]) => node.out.map((to) => withOrbitCenter(raw, {
     ...node.connections?.find((c) => c.to === to), from, to,
   })));
+}
+
+function withOrbitCenter(raw: RawTreeData, edge: Edge): Edge {
+  // Preserve explicit centers (which can be offset) and straight overrides (orbit 0).
+  if (edge.orbit !== undefined || edge.orbitX !== undefined || edge.orbitY !== undefined) return edge;
+  const a = raw.nodes[edge.from], b = raw.nodes[edge.to];
+  if (!a || !b || a.group !== b.group || a.orbit !== b.orbit || !(a.orbit > 0)) return edge;
+
+  // The group's orbits list can omit a ring, including Hallowed's inner one.
+  const center = raw.groups[a.group];
+  if (!center || a.x === undefined || a.y === undefined || b.x === undefined || b.y === undefined) return edge;
+  if (a.x === b.x && a.y === b.y) return edge;
+  const rA = Math.hypot(a.x - center.x, a.y - center.y);
+  const rB = Math.hypot(b.x - center.x, b.y - center.y);
+  // Coordinates in the export are rounded to as little as one decimal place.
+  if (!(rA >= 1 && rB >= 1 && Math.abs(rA - rB) <= 0.2)) return edge;
+  return { ...edge, orbit: a.orbit, orbitX: center.x, orbitY: center.y };
 }
 
 // These overrides grant alternate starts without explicit graph links.

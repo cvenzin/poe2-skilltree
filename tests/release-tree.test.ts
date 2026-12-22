@@ -33,7 +33,8 @@ it('loads per-node connections once, preserving straight links, arcs and the ups
     const loaded = await loadTreeData(version);
     expect(loaded.version).toBe(version);
     expect(loaded.edges).toHaveLength(6612);
-    expect(loaded.edges.filter((e) => e.orbitX !== undefined)).toHaveLength(1995);
+    // 1,995 explicit centers plus 1,133 links on shared group orbits.
+    expect(loaded.edges.filter((e) => e.orbitX !== undefined)).toHaveLength(3128);
     expect(loaded.edges).toContainEqual({ from: '4', to: '11578' });
     expect(loaded.edges).toContainEqual({ from: '16', to: '41619', orbit: 6, orbitX: 16147.8, orbitY: 6724.33 });
     expect(raw.nodes['16433']!.out).toEqual(['36676']);

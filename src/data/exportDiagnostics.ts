@@ -71,18 +71,8 @@ function warnOnSuspiciousCrossClusterEdges(
 }
 
 /**
- * Sanity check for `data.json`: straight edges (no `orbitX/Y`) whose visual
- * line passes through a non-endpoint node in the same group as at least one
- * endpoint. In 0.5.0 this catches 4-5 clusters where a notable sits at orbit
- * 0 (group centre) between two orbit-2 flankers, and the flanker↔flanker
- * edge is exported without arc data — so it's drawn as a straight line
- * overlapping the notable. Three sibling clusters carry proper `orbit` data
- * and render correctly, so this is a per-edge export miss.
- *
- * Logged-only — we don't patch arc data on the fly because the correct arc
- * centre isn't always the notable's position (some siblings use offset
- * centres) and an incorrect synthesis could hide deeper issues. BFS isn't
- * affected; this is purely a visual artefact.
+ * Flag straight links that still cross another node after orbit normalization.
+ * An obstacle alone doesn't tell us which arc center the export intended.
  */
 function warnOnEdgesOverdrawingNodes(raw: RawTreeData, edges: Edge[]): void {
   const issues: EdgeOverdrawIssue[] = [];
@@ -91,11 +81,7 @@ function warnOnEdgesOverdrawingNodes(raw: RawTreeData, edges: Edge[]): void {
   }
   if (issues.length === 0) return;
   console.warn(
-    `[data] ${issues.length} straight edge(s) in the export visually pass through ` +
-    `a non-endpoint same-group node — the edge is missing arc fields (orbitX/Y). ` +
-    `Renderer draws them straight; user sees a line through the obstacle node. ` +
-    `Sibling clusters in the same data ship proper arc data, so this is a ` +
-    `per-edge export miss. Not patched — log only.`,
+    `[data] ${issues.length} straight edge(s) pass through another same-group node after normalization.`,
     issues,
   );
 }

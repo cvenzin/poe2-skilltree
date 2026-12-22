@@ -140,6 +140,14 @@ inactive stays `#766B58`. The reference remains the initial fit when
 restoring a camera. A 0.65 px dark underlay on each side separates strokes from
 background artwork, without blur or animation.
 
+Across all versions, [edge normalization](../src/data/treeGraph.ts) preserves
+explicit arc centers and straight overrides (`orbit: 0` without a center).
+When a link has no geometry, nodes on the same positive orbit in the same
+group follow the shorter arc around the group center if their radii agree
+within 0.2 world units. This restores both rings around Hallowed while
+keeping the spokes straight. Allocation and pathfinding still use the
+original node links.
+
 Straight and curved centerlines reuse the existing Pixi path calculations and
 are cached when the layer mounts. State changes only repartition affected
 colour groups; unchanged groups retain their buffers. Zoom updates shader
