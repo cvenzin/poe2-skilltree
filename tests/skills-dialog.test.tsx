@@ -18,7 +18,10 @@ it.each(['Witch1', null])('opens the skill picker with no preset for ascendancy 
   state.gems = undefined;
   const html = renderToStaticMarkup(<SkillsDialog onClose={vi.fn()} />);
   expect(html).toContain('My skills · 0');
-  expect(html).toContain('Search skills or tags');
+  expect(html).toContain('Search skills, effects or tags');
+  expect(html).toContain('Details for Raging Spirits');
+  expect(html).toContain('T4 Spirit · 30 reserved');
+  expect(html).toContain('Consume a Fire Infusion to launch 12 firebolts');
   expect(html).not.toContain('Infernalist starter');
   expect(html).not.toContain('Unsocket ');
 });
@@ -29,6 +32,8 @@ it('opens an existing Infernalist plan with only the saved skills and sockets', 
   const html = renderToStaticMarkup(<SkillsDialog onClose={vi.fn()} />);
   expect(html).toContain('My skills · 1');
   expect(html).toContain('Remove Flame Wall');
+  expect(html).toContain('Details for Flame Wall');
+  expect(html).toContain('add fire damage to projectiles crossing the wall');
   expect(html).toContain('Unsocket Rapid Casting II');
   expect(html).toContain('1 socketed');
 });

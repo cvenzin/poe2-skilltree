@@ -4,7 +4,7 @@ import { MAX_SKILLS, MAX_SOCKETS, type SkillRow } from '../state/gemPlan';
 import { useStore } from '../state/store';
 import DialogHeader from './DialogHeader';
 import ControlIcon from './ControlIcon';
-import GemPicker, { GemLabel, GemLink, SkillIcon } from './GemPicker';
+import GemPicker, { GemInfo, GemLabel, SkillIcon } from './GemPicker';
 import './SkillsDialog.css';
 
 function overTier(id: string, tier: number) {
@@ -91,12 +91,11 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
       <section className="gem-detail" aria-label="Gem selection" key={selected}>
         {row && <>
           <div className="gem-title">
-            <SkillIcon skill={skill} />
-            <div>
+            {skill ? <GemLabel gem={skill} selected /> : <div>
               <h3>{nameOf(row[0])}</h3>
-              <small>{skill?.tags ?? 'Unavailable in this catalogue'}</small>
-            </div>
-            <GemLink id={row[0]} />
+              <small>Unavailable in this catalogue</small>
+            </div>}
+            <GemInfo id={row[0]} />
             <button type="button" className="gem-link" aria-label={`Remove ${nameOf(row[0])}`} onClick={remove}>
               <ControlIcon name="delete" />
             </button>
@@ -113,7 +112,7 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
               return <div key={id} className="gem-equipped">
                 {gem ? <GemLabel gem={gem} /> : <span>{nameOf(id)}</span>}
                 {overTier(id, tier) && <small className="gem-alert">Above T{tier}</small>}
-                <GemLink id={id} />
+                <GemInfo id={id} />
                 <button className="gem-link" type="button" aria-label={`Unsocket ${nameOf(id)}`}
                   onClick={() => change([row[0], ...row.slice(1).filter(g => g !== id)])}><ControlIcon name="close" size={16} /></button>
               </div>;

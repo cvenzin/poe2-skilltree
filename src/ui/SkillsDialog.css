@@ -76,11 +76,14 @@
   border-radius: 3px;
   box-shadow: 0 1px 3px #050505;
 }
+.gem-title { flex-wrap: wrap; }
 .gem-title .skill-art { width: 50px; margin-right: 4px; }
 .gem-title h3 { margin: 0 0 3px; font: 600 19px/1.25 var(--ui-display-font); color: var(--ui-text-title); }
-.gem-title div, .gem-name { flex: 1; min-width: 0; }
+.gem-title > div:first-child, .gem-name { flex: 1; min-width: 0; }
 .gem-name { font-weight: 550; text-align: left; }
 .gem-name small { display: block; margin-top: 2px; }
+.gem-name .gem-type { display: inline-block; margin: 0 0 0 8px; color: var(--ui-text-metal); }
+.gem-title .gem-type { margin-left: 0; }
 .gem-tip {
   background: #1c2326;
   border-left: 2px solid #537987;
@@ -98,7 +101,27 @@
   letter-spacing: .5px;
 }
 .gem-sockets { border-top: 1px solid var(--ui-divider); }
-.gem-equipped, .gem-choice { border-bottom: 1px solid var(--ui-divider); gap: 3px; }
+.gem-equipped, .gem-choice { border-bottom: 1px solid var(--ui-divider); gap: 3px; flex-wrap: wrap; }
+.gem-name .gem-effect { color: #a3cfc1; }
+.gem-effect span { color: #efae98; }
+.gem-effect span::before { content: ' · '; }
+.gem-dialog .gem-link[aria-expanded=true] { color: var(--ui-rune); }
+.gem-description {
+  order: 1;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  background: #171f23;
+  border-left: 2px solid #537987;
+  padding: 2px 10px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ui-text-metal);
+}
+.gem-description header { display: flex; align-items: center; justify-content: space-between; }
+.gem-description > div { margin-top: 10px; }
+.gem-description strong { color: var(--ui-text-title); }
+.gem-description p { margin: 0; }
+.gem-description ul { margin: 6px 0 0; padding-left: 16px; color: #c0d7dc; }
 .gem-equipped { padding: 4px 0 4px 6px; background: linear-gradient(90deg, #201f1c, #17181a); }
 .gem-equipped .skill-art, .gem-pick .skill-art { width: 32px; }
 .gem-equipped .skill-art, .gem-equipped .gem-tier { margin-right: 7px; }
@@ -142,6 +165,10 @@
   }
 }
 @media (max-width: 767px) {
+  .gem-title .skill-art { width: 36px; margin-right: 0; }
+  .gem-name .gem-type { display: block; margin-left: 0; }
+  .gem-effect span { display: block; }
+  .gem-effect span::before { content: none; }
   .gem-dialog { width: 100%; height: calc(100dvh - 16px); --toolbar-control-height: 42px; }
   .gem-layout { display: flex; flex-direction: column; overflow-y: auto; }
   .gem-plan, .gem-detail { padding: 12px; gap: 8px; flex-shrink: 0; }

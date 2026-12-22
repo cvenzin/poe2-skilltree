@@ -1,10 +1,20 @@
 # Skills and supports
 
 Open **Skills & supports** below **My builds**. Every class and ascendancy starts
-with an empty plan unless the build already includes skills. Search by name or
-tag and filter by skill, Spirit or granted gems. Select a skill to see its
+with an empty plan unless the build already includes skills. Search by name,
+tag or effect and filter by skill, Spirit or granted gems. Select a skill to see its
 sockets. The star marks a recommendation from PoE2DB. Other suggestions come
-from the skill's broader support list. Each gem links to its source for details.
+from the skill's broader support list. Search supports by name, tag or effect.
+For example, try `minion damage` or `cast speed`. Each rank shows its own
+effect and any listed trade-off in both the picker and equipped sockets.
+The info button expands the description, stat lines and PoE2DB link without
+changing the build. Skill and Spirit gems also show a summary, tier and any
+listed Spirit reservation. Blasphemy reserves Spirit per socketed curse.
+Expand a skill to see its tags, level range, costs, requirements and separate
+effects for components such as explosions and minion commands. Values run from
+the first listed gem level to the last. Normal quality bonuses appear separately
+where available. The planner doesn't apply quality, alternate quality or build
+modifiers to the displayed values.
 
 The tier selector limits new support suggestions across the whole plan.
 Lowering it flags higher tiers already in sockets. Choosing another numbered
@@ -40,7 +50,12 @@ retrieved on December 20, 2026 from PoE2DB's [skill](https://poe2db.tw/us/Skill_
 gemcutting lists and individual skill pages. The catalogue includes the
 231 ordinary and 60 Spirit skills in those lists, three additional grants
 and 486 tiered supports. Lineage supports and other grants are outside this
-snapshot. Bind Spectre, Tame Beast and Detonate have options without starred
+snapshot. English descriptions and stats come from the 294 skill and 486 support
+pages retrieved December 22, 2026 for 1.0. Fluke's source
+omits the lower bound on cost recovery, so only the maximum is shown.
+Missing Overwhelm, shatter and hit interval values are marked unspecified.
+Untranslated internal stat keys are omitted, including some quality effects.
+Bind Spectre, Tame Beast and Detonate have options without starred
 recommendations. Older tree versions show a patch warning.
 
 The app lazy loads the generated catalogue and local icon sheet. Only explicit
@@ -49,6 +64,19 @@ links open the database. To regenerate from a matching offline snapshot use
 in that directory as `skill-index.html`, `spirit-index.html` and
 `support-index.html`. Under `gem-cache/`, use each skill's PoE2DB URL slug
 for its page (`<slug>.html`) and the skill summary's icon (`<slug>.webp`).
+Include each support's English page in the same directory as `<slug>.html`.
+To refresh active, Spirit and granted skill text from those skill pages, run
+`node scripts/gen-gems.mjs <directory> --skills-only`. Review the summaries
+and optional drawbacks in `scripts/skill-summaries.json` against the individual
+components. The importer checks that the numbers occur on the page. Confirm
+the conditions, units and normal quality placement when updating the snapshot.
+To refresh just support text against the committed catalogue, run
+`node scripts/gen-gems.mjs <directory> --supports-only`. This only needs the
+support pages. Simple effects use the first stat. Review multi-line effects,
+conditions and penalties in `scripts/support-summaries.json`. Each entry
+has a summary followed by an optional drawback. The importer checks that
+summary percentages occur in the source. Check their meaning, other numbers
+and version changes manually against the full stats.
 Review changes to the gemcutting lists, tags, recommendations, Supported By
 sections and missing data before replacing a snapshot. Both the numeric
 support references and the 16-column sprite positions depend on sorted IDs.

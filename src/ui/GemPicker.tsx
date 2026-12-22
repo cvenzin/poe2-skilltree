@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { effects, matchesGem, nameOf, skills, socketGem, supportChoices, type Gem, type Skill } from '../data/gemCatalogue';
+import { useId, useState } from 'react';
+import { gemById, matchesGem, nameOf, skills, socketGem, supportChoices, type Gem, type Skill } from '../data/gemCatalogue';
 import type { SkillRow } from '../state/gemPlan';
 import ControlIcon from './ControlIcon';
 
@@ -13,21 +13,65 @@ export function SkillIcon({ skill }: Readonly<{ skill: Skill | undefined }>) {
   }} />;
 }
 
-export function GemLink({ id }: Readonly<{ id: string }>) {
-  return <a className="gem-link" href={`https://poe2db.tw/us/${encodeURIComponent(id)}`} target="_blank"
+function StatList({ lines }: Readonly<{ lines: string[] }>) {
+  return lines.length ? <ul>{lines.map((line, index) => <li key={index}>{line}</li>)}</ul> : null;
+}
+
+export function GemInfo({ id }: Readonly<{ id: string }>) {
+  const gem = gemById(id);
+  const [open, setOpen] = useState(false);
+  const details = useId();
+  const link = <a className="gem-link" href={`https://poe2db.tw/us/${encodeURIComponent(id)}`} target="_blank"
     rel="noopener noreferrer" aria-label={`${nameOf(id)} on PoE2DB`} title="Details on PoE2DB">
     <ControlIcon name="external" size={16} />
   </a>;
+  if (!gem) return link;
+  return <>
+    <button type="button" className="gem-link" aria-label={`Details for ${gem.name}`}
+      title="Gem details" aria-expanded={open} aria-controls={open ? details : undefined}
+      onClick={() => setOpen(!open)}>
+      <ControlIcon name="info" />
+    </button>
+    {open && <div className="gem-description" id={details}>
+      <header><strong>{gem.tags || gem.name}</strong>{link}</header>
+      <p>{gem.description}</p>
+      <StatList lines={gem.stats} />
+      {gem.triggered.map(({ heading, lines }, index) => <div key={index}>
+        <strong>{heading}</strong>
+        <StatList lines={lines} />
+      </div>)}
+    </div>}
+  </>;
 }
 
-export function GemLabel({ gem }: Readonly<{ gem: Gem }>) {
+function SkillType({ skill }: Readonly<{ skill: Skill }>) {
+  const spirit = skill.kind === 'spirit';
+  const type = spirit ? 'Spirit' : 'Skill';
+  const cost = spirit ? skill.reservation.replace(' Spirit', ' reserved') : skill.reservation;
+  return <small className="gem-type">
+    {skill.tier ? `T${skill.tier} ${type}` : 'Granted'}
+    {cost && ` · ${cost}`}
+  </small>;
+}
+
+function GemEffect({ gem }: Readonly<{ gem: Gem }>) {
+  return <small className="gem-effect">{gem.effect}
+    {gem.penalty && <span>{gem.penalty}</span>}
+  </small>;
+}
+
+export function GemLabel({ gem, selected = false }: Readonly<{ gem: Gem; selected?: boolean }>) {
   const active = 'options' in gem;
   return <>
     {active ? <SkillIcon skill={gem} /> : <span className="gem-tier" data-color={gem.color}>T{gem.tier}</span>}
-    <span className="gem-name">{gem.name}
-      <small>{active ? (gem.tier ? `${gem.kind === 'spirit' ? 'Spirit' : 'Skill'} · T${gem.tier} · ` : 'Granted · ') + gem.tags :
-        effects[gem.id] || gem.tags || 'Support'}</small>
-    </span>
+    {selected ? <div className="gem-name">
+      <h3>{gem.name}</h3>
+      {active && <SkillType skill={gem} />}
+      <GemEffect gem={gem} />
+    </div> : <span className="gem-name">{gem.name}
+      {active && <SkillType skill={gem} />}
+      <GemEffect gem={gem} />
+    </span>}
   </>;
 }
 
@@ -54,7 +98,7 @@ export default function GemPicker({ rows, row, skill, tier, onTier, pick }: Read
       return (!category || gem.kind === category) && !rows.some(r => r[0] === gem.id);
     }).map(gem => ({ gem, recommended: false }));
   const choices = candidates.filter(({ gem }) => !row?.includes(gem.id) && matchesGem(gem, query));
-  const placeholder = showSupports ? 'Search supports or tags' : 'Search skills or tags';
+  const placeholder = showSupports ? 'Search supports, effects or tags' : 'Search skills, effects or tags';
 
   return <div className="gem-picker">
     <div className="gem-filter">
@@ -86,15 +130,16 @@ export default function GemPicker({ rows, row, skill, tier, onTier, pick }: Read
               pick(gem.id);
               if (active) { setActive(false); setQuery(''); }
             }} disabled={!!row && next === row}
-            title={action + gem.name} aria-label={action + gem.name}>
+            title={action + gem.name} aria-label={action + gem.name}
+            aria-description={[gem.effect, gem.penalty].filter(Boolean).join('. ')}>
             <GemLabel gem={gem} />
             {recommended && <span className="gem-star" aria-label="Recommended">★</span>}
             <span className="gem-add" aria-hidden="true">{replaces ? '↔' : '+'}</span>
           </button>
-          <GemLink id={gem.id} />
+          <GemInfo id={gem.id} />
         </div>;
       })}
-      {!choices.length && <p role="status">{query ? 'No matches. Try another name or tag.' :
+      {!choices.length && <p role="status">{query ? 'No matches. Try another search.' :
         showSupports ? 'No more listed supports at this tier.' : 'No more skills in this category.'}</p>}
     </div>
   </div>;

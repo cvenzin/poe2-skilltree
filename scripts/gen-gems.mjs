@@ -1,10 +1,29 @@
 // Generate the offline 1.0 gem index from local PoE2DB snapshots. See docs/gems.md.
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
+import { gemEffect } from './gem-effects.mjs';
 
 const root = process.argv[2];
 if (!root) throw Error('Pass the directory containing the 1.0 source snapshots.');
 const read = (file) => readFileSync(root + '/' + file + '.html', 'utf8');
+const catalogue = 'src/data/gems.json';
+function enrich(gems) {
+  return gems.map(gem => ({ ...gem, ...gemEffect(gem, read('gem-cache/' + gem.id)) }));
+}
+function writeCatalogue(skills, supports) {
+  const list = items => items.map(g => JSON.stringify(g)).join(',\n');
+  writeFileSync(catalogue, '{"skills":[\n' + list(skills) + '\n],"supports":[\n' + list(supports) + '\n]}\n');
+}
+
+// Text-only refreshes keep the existing sorted references and icon sheet.
+const supportsOnly = process.argv.includes('--supports-only');
+const skillsOnly = process.argv.includes('--skills-only');
+if (supportsOnly || skillsOnly) {
+  if (supportsOnly && skillsOnly) throw Error('Choose one text refresh mode');
+  const { skills, supports } = JSON.parse(readFileSync(catalogue, 'utf8'));
+  writeCatalogue(skillsOnly ? enrich(skills) : skills, supportsOnly ? enrich(supports) : supports);
+  process.exit(0);
+}
 const links = (html) => [...html.matchAll(/href="\/us\/([\w-]+)">([^<]+)/g)];
 const entries = new Map();
 for (const kind of ['skill', 'spirit', 'support']) {
@@ -51,5 +70,4 @@ if (skills.some(g => !g.options.length)) throw Error('Missing support options');
 console.log('No recommendations', skills.filter(g => !g.recommended.length).map(g => g.id));
 await sharp({create: {width: 1024, height: Math.ceil(skills.length / 16) * 64,
   channels: 4, background: '#0000'}}).composite(layers).webp({quality: 86}).toFile('public/skills-1.0.webp');
-const list = items => items.map(g => JSON.stringify(g)).join(',\n');
-writeFileSync('src/data/gems.json','{"skills":[\n' + list(skills) + '\n],"supports":[\n' + list(supports) + '\n]}\n');
+writeCatalogue(enrich(skills), enrich(supports));

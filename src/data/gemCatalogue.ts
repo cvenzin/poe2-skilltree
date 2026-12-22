@@ -19,9 +19,21 @@ export function nameOf(id: string) {
   return byId.get(id)?.name ?? id.replaceAll('_', ' ');
 }
 
+function searchable(text: string) {
+  return text.toLowerCase().replace(/['’]/g, '');
+}
+
+const searchIndex = new WeakMap<Gem, string>();
 export function matchesGem(gem: Gem, query: string) {
-  const text = [gem.name, gem.tags, gem.kind].join(' ').toLowerCase().replaceAll("'", '');
-  return query.toLowerCase().replaceAll("'", '').trim().split(/\s+/).every(part => text.includes(part));
+  if (!query.trim()) return true;
+  let text = searchIndex.get(gem);
+  if (!text) {
+    const fields = [gem.name, gem.tags, gem.kind, gem.effect, gem.penalty, gem.description, ...gem.stats];
+    for (const section of gem.triggered) fields.push(section.heading, ...section.lines);
+    text = searchable(fields.join(' '));
+    searchIndex.set(gem, text);
+  }
+  return searchable(query).trim().split(/\s+/).every(part => text.includes(part));
 }
 
 export function supportChoices(skill: Skill, tier: number) {
@@ -53,24 +65,4 @@ export const tips: Record<string, string> = {
   Skeletal_Warrior: 'Use the warriors from your sceptre to screen your ranged minions.',
   Pain_Offering: 'Sacrifice a skeleton near your damage dealers. Keep them close to the spike for the buff.',
   Unearth: 'Aim through corpses to raise temporary minions between packs.',
-};
-
-export const effects: Record<string, string> = {
-  Fire_Attunement: 'Adds fire, reduces cold and lightning',
-  Multishot_I: 'Fires extra projectiles',
-  Elemental_Armament_I: 'Boosts elemental attack damage',
-  Elemental_Armament_II: 'Boosts elemental attack damage',
-  Multishot_II: 'Fires extra projectiles',
-  Feeding_Frenzy_I: 'Minions deal and take more damage',
-  Prolonged_Duration_I: 'Extends duration',
-  Prolonged_Duration_II: 'Extends duration',
-  Minion_Splash_I: 'Minion melee hits splash',
-  Rapid_Casting_I: 'Speeds up casting',
-  Efficiency_I: 'Reduces cost',
-  Fortress_I: 'Forms a ring of fire',
-  Meat_Shield_II: 'Minions deal and take less damage',
-  Last_Gasp: 'Delays death after a fatal hit',
-  Elemental_Army: 'Raises minion elemental resistances',
-  Searing_Flame_I: 'Stronger ignites, weaker hits',
-  Brutality_II: 'More physical damage, no other types',
 };
