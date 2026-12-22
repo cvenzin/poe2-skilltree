@@ -48,17 +48,20 @@ describe('public page metadata', () => {
     expect(documents.find(doc => doc['@type'] === 'WebApplication')?.description).toContain(DEFAULT_VERSION);
   });
 
-  it('offers a square search image and a wide link card on both pages', async () => {
+  it('uses square images for search and Open Graph and wide cards for X on both pages', async () => {
     const wide = 'https://poe2planner.app/passive-tree.jpg';
     const square = 'https://poe2planner.app/passive-tree-square.jpg';
     for (const html of [planner, guide]) {
       const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-        .map(match => JSON.parse(match[1]!) as { '@type': string, primaryImageOfPage?: string });
+        .map(match => JSON.parse(match[1]!) as { '@type': string, primaryImageOfPage?: string, image?: string });
       expect(documents.find(doc => doc['@type'] === 'WebPage')?.primaryImageOfPage).toBe(square);
-      expect(html).toContain(`property="og:image" content="${wide}"`);
+      if (html === planner) {
+        expect(documents.find(doc => doc['@type'] === 'WebApplication')?.image).toBe(square);
+      }
+      expect(html).toContain(`property="og:image" content="${square}"`);
       expect(html).toContain('property="og:image:type" content="image/jpeg"');
       expect(html).toContain('property="og:image:width" content="1200"');
-      expect(html).toContain('property="og:image:height" content="630"');
+      expect(html).toContain('property="og:image:height" content="1200"');
       expect(html).toContain(`name="twitter:image" content="${wide}"`);
       expect(html).toContain('name="twitter:card" content="summary_large_image"');
     }
