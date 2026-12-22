@@ -66,6 +66,22 @@ it('offers 1.0.0 directly on every installed older tree', () => {
   }
 });
 
+it('switches the same starting passive between Witch and Sorceress without changing the base node', () => {
+  const key = '3823';
+  const base = data.nodes[key]!;
+  for (const [cls, name, other] of [
+    ['Witch', 'Power of the Dead', 'Elemental Force'],
+    ['Sorceress', 'Elemental Force', 'Power of the Dead'],
+  ] as const) {
+    const node = classOverrides(data, cls)[key] ?? base;
+    expect(node.name).toBe(name);
+    expect(node.skill).toBe(base.skill);
+    expect(visibleSearchMatches(name, data, null, new Set(), cls)).toContain(key);
+    expect(visibleSearchMatches(other, data, null, new Set(), cls)).not.toContain(key);
+  }
+  expect(base.name).toBe('Elemental Force');
+});
+
 it('indexes the chosen class and finds variant names on their positioned parent', () => {
   expect(classOverrides(data, 'Duelist')['11037']?.name).toBe('Combatant');
   expect(visibleSearchMatches('Reaping', data, null, new Set(), 'Shadow')).toContain('7344');

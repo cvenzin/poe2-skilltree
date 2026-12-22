@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import SearchInput from '../src/ui/SearchInput';
 import { useStore } from '../src/state/store';
 import { makeTree } from './fixtures/tree';
+import { visibleSearchMatches } from '../src/interaction/search';
 
 // Run the real input handlers and debounce effect with controlled hook state,
 // as in canvas-errors.test.ts; no DOM or WebGL dependency is needed.
@@ -200,5 +201,38 @@ it('keeps the draft through no-op context selections and ordinary allocation cha
   useStore.getState().commitAllocation({ shared: new Set(['2']), set1: new Set(), set2: new Set(), set3: new Set() });
   render(); vi.advanceTimersByTime(200);
   expect(useStore.getState().searchQuery).toBe('life');
+  expect(useStore.getState().searchMatches).toEqual(['2', '3']);
+});
+
+it('uses node flags for shortcuts and preserves literal, gated and ascendancy searches', () => {
+  const tree = makeTree({
+    '2': { name: 'Jewel Power', x: 1, y: 1, isNotable: true },
+    '3': { name: 'Socket', x: 2, y: 1, isJewelSocket: true },
+    '4': { name: 'Instil', x: 3, y: 1, isBlighted: true },
+    '5': { name: 'Big', x: 4, y: 1, isKeystone: true },
+    '6': { name: 'Locked', x: 5, y: 1, isNotable: true, unlockConstraint: { nodes: [2] } },
+    '11': { name: 'Ascended', x: 6, y: 1, isNotable: true },
+  });
+  const find = (q: string) => visibleSearchMatches(q, tree, null, new Set());
+  expect(find('  KEYSTONE ')).toEqual(['5']);
+  expect(find('Notables')).toEqual(['2']);
+  expect(find('Jewel')).toEqual(['3']);
+  expect(find('Jewel sockets')).toEqual(['3']);
+  expect(find('"jewel"')).toEqual(['2']);
+  expect(find('“jewel”')).toEqual(['2']);
+  expect(find('jewel power')).toEqual(['2']);
+  expect(find('anoint-only')).toEqual(['4']);
+  expect(visibleSearchMatches('notable', tree, 'Witch1', new Set(['2']))).toEqual(['2', '6', '11']);
+});
+
+it('keeps allocated results live through edits, undo and redo without a mounted input', () => {
+  useStore.setState({ className: 'Witch', status: { kind: 'ready', version: 'test', data, atlases: {} as never } });
+  const state = useStore.getState();
+  state.setSearch('allocated', []);
+  state.requestNodeAllocation('3', data);
+  expect(useStore.getState().searchMatches).toEqual(['2', '3']);
+  state.undo();
+  expect(useStore.getState().searchMatches).toEqual([]);
+  state.redo();
   expect(useStore.getState().searchMatches).toEqual(['2', '3']);
 });

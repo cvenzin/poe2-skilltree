@@ -4,7 +4,8 @@ import { useStore } from '../state/store';
 import { allAllocated } from '../state/allocation';
 import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
-import { visibleSearchMatches } from '../interaction/search';
+import { searchFilter, searchFilters, visibleSearchMatches } from '../interaction/search';
+import { cameraModes, type SearchCameraMode } from '../state/searchCameraMode';
 import { proposeNodeEdit } from '../interaction/nodeActions';
 import './SearchInput.css';
 
@@ -39,6 +40,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
   const stepSearch = useStore((s) => s.stepSearch);
 
   const [draft, setDraft] = useState(query);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const pendingTimer = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
 
   // Sync the visible draft to external clears (Esc hotkey, context switch)
@@ -61,16 +63,12 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
     const timer = pendingTimer.current = globalThis.setTimeout(() => {
       // A reset may occur before React cleans up this effect.
       if (useStore.getState().searchResetToken !== resetToken) return;
-      if (draft.trim().length === 0) {
-        if (matches.length === 0 && draft === query) return;
-        setSearch(draft, []);
-        return;
-      }
+      if (draft === query) return;
       const state = useStore.getState();
       setSearch(draft, visibleSearchMatches(draft, data, state.ascendancyId, allAllocated(state.allocation), state.className));
     }, DEBOUNCE_MS);
     return () => { globalThis.clearTimeout(timer); };
-  }, [draft, query, resetToken, data, matches.length, setSearch]);
+  }, [draft, query, resetToken, data, setSearch]);
 
   const hasQuery = draft.length > 0;
   // Don't report stale matches while the latest input is being debounced.
@@ -119,7 +117,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
         aria-keyshortcuts="Alt+Enter"
       />
       <span className="visually-hidden" id="tree-search-help">
-        {noResults ? 'Try a shorter search. Escape clears the search.'
+        {noResults ? 'No matching nodes. Escape clears the search.'
           : 'Enter: next match. Shift+Enter: previous match. Alt+Enter: inspect and edit the selected node.'}
       </span>
       <span className="visually-hidden" role="status">{announcement}</span>
@@ -127,7 +125,7 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
         <ControlIcon name="search" size={16} />
       </label>
       <span className="tree-search__shortcuts" aria-hidden="true">
-        {noResults ? <><span>Try a shorter search</span><span><kbd>Esc</kbd> Clear</span></> : <>
+        {noResults ? <><span>{searchFilter(draft) ? 'No nodes in this group' : 'Try a shorter search'}</span><span><kbd>Esc</kbd> Clear</span></> : <>
           <span><kbd>Enter</kbd> Next</span>
           <span><kbd>Shift+Enter</kbd> Previous</span>
           <span><kbd>Alt+Enter</kbd> Inspect</span>
@@ -144,6 +142,47 @@ export default function SearchInput({ data, inputRef }: Readonly<SearchInputProp
           <ControlIcon name="close" size={16} />
         </button>
       )}
+      <button type="button" className="tree-search__options-toggle" aria-expanded={optionsOpen}
+        aria-label="Search filters and camera" title="Search filters and camera"
+        onClick={() => setOptionsOpen(!optionsOpen)}>
+        <ControlIcon name="filters" />
+      </button>
+      {optionsOpen && <SearchOptions draft={draft} onFilter={(term) => {
+        globalThis.clearTimeout(pendingTimer.current);
+        const state = useStore.getState();
+        setDraft(term);
+        setSearch(term, visibleSearchMatches(term, data, state.ascendancyId, allAllocated(state.allocation), state.className));
+      }} />}
+    </div>
+  );
+}
+
+const cameraHelp = {
+  automatic: 'Fit matches as you type. Clear search to return to your previous view.',
+  selection: 'Move only when you step through matches with Enter or Shift+Enter.',
+  manual: 'Highlight matches without moving the camera.',
+};
+
+function SearchOptions({ draft, onFilter }: Readonly<{ draft: string; onFilter: (term: string) => void }>) {
+  const mode = useStore((s) => s.searchCameraMode);
+  const setMode = useStore((s) => s.setSearchCameraMode);
+  const active = searchFilter(draft);
+  return (
+    <div className="tree-search__options">
+      <div role="group" aria-label="Node filters" className="tree-search__filters">
+        {searchFilters.map((filter) => (
+          <button key={filter.flag} type="button" aria-pressed={filter === active}
+            onClick={() => onFilter(filter === active ? '' : filter.terms[0])}>{filter.label}</button>
+        ))}
+      </div>
+      <span>Use quotes to search for a word like “jewel” in names and stats.</span>
+      <label>Search camera
+        <select className="ui-field" value={mode} aria-describedby="search-camera-help"
+          onChange={(event) => setMode(event.target.value as SearchCameraMode)}>
+          {Object.entries(cameraModes).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+      <span id="search-camera-help">{cameraHelp[mode]}</span>
     </div>
   );
 }

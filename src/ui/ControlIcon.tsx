@@ -7,6 +7,7 @@ const paths = {
   down: 'm5 8 5 5 5-5',
   external: 'M4 16 16 4M6 4h10v10',
   search: 'M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0ZM12.5 12.5 18 18',
+  filters: 'M2 6h4m4 0h8M2 14h8m4 0h4M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM14 14a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
   name: 'm3 17 1-4L15 2l3 3L7 16l-4 1ZM12 5l3 3',
   duplicate: 'M7 7h10v10H7zM3 13V3h10',
   delete: 'M3 5h14M8 5V2h4v3M5 5l1 12h8l1-12M8 9l.25 4M12 9l-.25 4',

@@ -9,8 +9,53 @@ import { handleSearchCameraTransition } from '../src/render/tree/searchCamera';
 import { computeWorldBounds } from '../src/render/tree/geometry';
 import { spritesForNode } from '../src/render/frameForNode';
 import { useStore } from '../src/state/store';
+import { readSearchCameraMode } from '../src/state/searchCameraMode';
 
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
+
+it('remembers the camera preference separately from builds and tolerates unavailable storage', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('window', { localStorage: { getItem: storage.get.bind(storage), setItem: storage.set.bind(storage) } });
+  try {
+    expect(readSearchCameraMode()).toBe('automatic');
+    useStore.getState().setSearchCameraMode('selection');
+    expect(readSearchCameraMode()).toBe('selection');
+    vi.stubGlobal('window', { get localStorage() { throw new Error('unavailable'); } });
+    useStore.getState().setSearchCameraMode('manual');
+    expect(useStore.getState().searchCameraMode).toBe('manual');
+    expect(readSearchCameraMode()).toBe('automatic');
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it.each(['selection', 'manual'] as const)('limits camera movement in %s mode during an active search', (mode) => {
+  const animate = vi.fn();
+  const vp = { screenWidth: 390, screenHeight: 844, center: { x: 1, y: 2 }, scale: { x: 1 }, animate } as unknown as Viewport;
+  const world = { width: 10000, height: 10000, minX: 0, minY: 0 };
+  const container = new Container();
+  const wraps = new Map([['a', container.addChild(new Container())], ['b', container.addChild(new Container())]]);
+  const act = (change: () => void) => {
+    const prev = useStore.getState();
+    change();
+    handleSearchCameraTransition(vp, world, 0.01, wraps, container, true, prev, useStore.getState());
+  };
+  const state = useStore.getState();
+  act(() => state.setSearch('life', ['a']));
+  expect(useStore.getState().preSearchCamera).not.toBeNull();
+  animate.mockClear();
+  act(() => state.setSearchCameraMode(mode));
+  expect(useStore.getState().preSearchCamera).toBeNull();
+  act(() => state.setSearch('allocated', ['a', 'b']));
+  expect(animate).not.toHaveBeenCalled();
+  act(() => state.stepSearch(-1));
+  const count = mode === 'selection' ? 1 : 0;
+  expect(animate).toHaveBeenCalledTimes(count);
+  act(() => state.setSearch('allocated', ['a'])); // A refund clamps the cursor.
+  expect(animate).toHaveBeenCalledTimes(count);
+  act(() => state.stepSearch(1)); // A single result can be re-focused.
+  act(() => state.clearSearch());
+  expect(animate).toHaveBeenCalledTimes(count * 2);
+  container.destroy({ children: true });
+});
 
 it.each([[1280, 720], [390, 844]])('frames a 0.5.5 Witch life result with surrounding context at %s × %s', (width, height) => {
   const data = normalizeTreeData(JSON.parse(readFileSync('public/trees/0.5.5/data.json', 'utf8')) as RawTreeData);

@@ -48,6 +48,11 @@ changing behavior and update them when supported behavior changes.
   - For rendering, check asset loading, missing frames, version/class switching,
     and resource cleanup.
   - For UI changes, check desktop and mobile interactions where relevant.
+- Include screenshots of new visible features inline in the final response.
+  Show desktop and mobile layouts when relevant. If capture is blocked, explain why.
+- Keep the tree, tooltips and controls uncluttered. If a proposed feature
+  risks adding visual clutter, flag it before implementation and discuss a
+  simpler alternative with the user.
 - Report verification as **passed, failed, skipped, or blocked**. Report a check
   as passed only after performing it. Explain failures and incomplete checks.
 - Regenerate PNGs with `node scripts/gen-icons.mjs` when changing the icon

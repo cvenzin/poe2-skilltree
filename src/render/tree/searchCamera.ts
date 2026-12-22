@@ -1,7 +1,10 @@
 import { Viewport } from 'pixi-viewport';
 import type { WorldSize } from './types';
 import { Container } from 'pixi.js';
-import { useStore } from '../../state/store';
+import { useStore, type AppState } from '../../state/store';
+
+type SearchView = Pick<AppState, 'searchQuery' | 'searchMatches' | 'searchCursor' |
+  'preSearchCamera' | 'searchCameraMode' | 'searchStep'>;
 
 /** Keep neighboring paths and clusters visible, even for a single result.
  *  Scale this world-space context to the shorter screen dimension so narrow
@@ -11,7 +14,8 @@ const SEARCH_MIN_WORLD_SPAN = 2800;
 const SEARCH_PADDING_FRACTION = 0.15;
 
 /**
- * Camera transitions tied to search state changes. Three cases:
+ * Automatic camera transitions. Manual leaves the viewport alone, and
+ * selection only frames explicit navigation, never background match updates.
  *   1. Search just became non-empty (`prev.searchQuery === '' && next != ''`):
  *      capture the camera into `preSearchCamera` so Esc can restore it.
  *   2. Matches or cursor changed (with matches > 0): frame the bbox of the
@@ -27,10 +31,14 @@ export function handleSearchCameraTransition(
   wraps: ReadonlyMap<string, Container>,
   worldContainer: Container,
   reduceMotion: boolean,
-  prev: { searchQuery: string; searchMatches: readonly string[]; searchCursor: number; preSearchCamera: { x: number; y: number; scale: number } | null },
-  next: { searchQuery: string; searchMatches: readonly string[]; searchCursor: number; preSearchCamera: { x: number; y: number; scale: number } | null },
+  prev: SearchView,
+  next: SearchView,
 ): void {
-  const becameActive = prev.searchQuery === '' && next.searchQuery !== '';
+  if (next.searchCameraMode === 'manual') return;
+  const stepped = prev.searchStep !== next.searchStep;
+  if (next.searchCameraMode === 'selection' && !stepped) return;
+  const becameActive = next.searchCameraMode === 'automatic' && next.searchQuery !== '' &&
+    (prev.searchQuery === '' || prev.searchCameraMode !== next.searchCameraMode);
   const becameCleared = prev.searchQuery !== '' && next.searchQuery === '';
   const subsetChanged =
     next.searchQuery !== '' &&
@@ -56,7 +64,7 @@ export function handleSearchCameraTransition(
     return;
   }
 
-  if ((becameActive || subsetChanged) && next.searchMatches.length > 0) {
+  if ((becameActive || subsetChanged || stepped) && next.searchMatches.length > 0) {
     frameCameraOnMatches(vp, world, fitScale, wraps, worldContainer, reduceMotion, next.searchMatches, next.searchCursor);
   }
 }

@@ -1,5 +1,6 @@
 .tree-search {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-height: var(--toolbar-control-height);
   padding: 0 8px;
@@ -29,24 +30,64 @@
 }
 .tree-search[data-empty] .tree-search__count { color: var(--ui-text-title); }
 .tree-search:focus-within .tree-search__icon { color: var(--ui-rune); }
-.tree-search button { width: 28px; height: 28px; margin-right: -6px; }
+.tree-search > button { width: 28px; height: 28px; margin-right: -6px; }
+.tree-search__options {
+  order: 3;
+  flex: 1 0 100%;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--ui-divider);
+  padding: 9px 0;
+  font-size: var(--font-hint);
+  color: var(--ui-text-muted);
+  cursor: default;
+}
+.tree-search__options label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ui-text-title);
+  font-size: var(--font-label);
+}
+.tree-search__options select { max-width: 100%; }
+.tree-search__filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.tree-search .tree-search__filters button {
+  flex: 1 0 26%;
+  min-width: max-content;
+  box-sizing: border-box;
+  width: auto;
+  height: var(--toolbar-control-height);
+  padding: 0 9px;
+  font: inherit;
+  font-size: var(--font-label);
+  border-color: var(--ui-divider);
+  background: var(--ui-header-bg);
+}
+.tree-search .tree-search__filters button:hover { border-color: var(--edge-highlight); }
+.tree-search button:is([aria-pressed=true], [aria-expanded=true]) {
+  color: var(--ui-rune);
+  background: var(--ui-rune-dark);
+  border-color: var(--ui-rune);
+}
 .tree-search__shortcuts { display: none; }
 @media (max-width: 1024px), (pointer: coarse) {
-  .tree-search button { width: 44px; height: 44px; }
+  .tree-search > button { width: 44px; height: 44px; }
 }
 @media (max-width: 359px) {
-  .tree-search { flex-wrap: wrap; }
   .tree-search__count { order: 1; flex: 1 0 100%; max-width: none; padding: 0 0 6px 24px; box-sizing: border-box; }
 }
 @media (min-width: 1025px) and (pointer: fine) {
-  .tree-search:focus-within { flex-wrap: wrap; }
-  .tree-search:focus-within .tree-search__shortcuts {
+  .tree-search:has(input:focus) .tree-search__shortcuts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 5px;
-    order: 2;
+    /* Keep controls stationary when clicking from the field into the filters. */
+    order: 4;
     flex-basis: 100%;
     padding: 6px 0 7px;
     border-top: 1px solid var(--ui-divider);

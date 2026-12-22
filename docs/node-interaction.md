@@ -67,6 +67,36 @@ Traditions of Combat retains separate clickable option nodes.
   from that editor requires confirmation there. Cancelling leaves the build
   unchanged; a completed edit is undoable in one step.
 
+## Search filters and camera
+
+The sliders beside search open **Search filters and camera**. Choosing a
+shortcut replaces the query. Choose it again to clear it. Whole queries
+match the following filters regardless of case. Quotes preserve a literal
+substring search, so `"notable"` finds text mentioning the word.
+
+| Shortcut | Accepted queries |
+| --- | --- |
+| Keystones | `keystone`, `keystones` |
+| Notables | `notable`, `notables` |
+| Jewel sockets | `jewel`, `jewels`, `jewel socket`, `jewel sockets` |
+| Anoint only | `anoint`, `anoints`, `anoint only`, `anoint-only` |
+| Allocated | `allocated` |
+
+Filters follow visible tree nodes and selected ascendancy. Allocated includes
+shared nodes and all weapon sets. It updates on edits, undo and redo even with
+the toolbar closed. Only positioned nodes can receive a search ring.
+
+- **Automatic** fits matches, follows explicit selections and returns to the
+  previous view on clear. It is the default.
+- **Focus on selection** moves only on explicit result navigation. Typing,
+  edits and clearing the search leave the camera alone.
+- **Manual** only changes the highlights, even when stepping through matches.
+
+The preference stays in this browser across builds, versions and reloads.
+When local storage is unavailable it lasts for the session. Changing modes
+discards the old camera snapshot. Switching back to Automatic during search
+captures the current view before framing results.
+
 ## Keyboard access
 
 Search highlights matching nodes on the tree and shows the count or “No matches” for a nonblank query. Stepping

@@ -16,9 +16,15 @@ Live: <https://poe2planner.app/>
 - Click or tap a variant passive to choose its effect. Search also finds
   options by name. The planner saves the selection in builds and links.
 - Search nodes by name or stats to highlight matches with circles on the tree; Enter / Shift+Enter steps through matches.
+  The sliders beside search open five shortcuts. Type `keystone`, `notable`,
+  `jewel`, `anoint` or `allocated` to use them directly. Quote a term such as
+  `"jewel"` for a literal text search. **Search camera** remembers Automatic,
+  Focus on selection or Manual in this browser.
   Class, ascendancy and build switches clear the field and cancel pending searches.
   Enter uses the text currently in the field even before the debounce finishes;
   focused results retain the surrounding paths and clusters on narrow screens too.
+- Starting passives in 1.0.0 automatically show the selected class's icons,
+  names and bonuses.
 - Hover an unallocated node with the mouse to preview the cheapest path;
   click to allocate. On touch, tap once to preview and again to allocate.
 - Hover allocated nodes to preview their removal and dependent branches in red;

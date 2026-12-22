@@ -213,6 +213,7 @@ export async function mount(
       s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute ||
       s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
       s.hovered?.nodeKey !== prev.hovered?.nodeKey || s.hovered?.inputType !== prev.hovered?.inputType ||
+      s.searchCameraMode !== prev.searchCameraMode || s.searchStep !== prev.searchStep ||
       s.searchQuery !== prev.searchQuery || s.searchMatches !== prev.searchMatches || s.searchCursor !== prev.searchCursor) {
       ctx.requestRender?.();
     }

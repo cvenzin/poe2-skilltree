@@ -3,6 +3,21 @@ import { stripStatsMarkup } from './statsMarkup';
 import { computeConstraintHiddenKeys } from '../data/normalize';
 import { classOverrides } from '../data/passiveDisplay';
 
+// Only whole, unquoted queries activate a shortcut. Quoting "jewel", for
+// example, finds the word in names and stats, including non-socket passives.
+export const searchFilters = [
+  { label: 'Keystones', terms: ['keystone', 'keystones'], flag: 'isKeystone' },
+  { label: 'Notables', terms: ['notable', 'notables'], flag: 'isNotable' },
+  { label: 'Jewel sockets', terms: ['jewel', 'jewels', 'jewel socket', 'jewel sockets'], flag: 'isJewelSocket' },
+  { label: 'Anoint only', terms: ['anoint', 'anoints', 'anoint only', 'anoint-only'], flag: 'isBlighted' },
+  { label: 'Allocated', terms: ['allocated'], flag: 'allocated' },
+] as const;
+
+export function searchFilter(query: string) {
+  const term = normalizeForSearch(query.trim());
+  return searchFilters.find(({ terms }) => terms.some((alias) => alias === term));
+}
+
 /**
  * Search index for a single loaded tree.
  *
@@ -56,7 +71,12 @@ export function visibleSearchMatches(query: string, data: TreeData, ascendancyId
     cached = { className, index: buildSearchIndex(data, className) };
     indices.set(data, cached);
   }
-  return filterConstraintHidden(findMatches(query, cached.index), data, ascendancyId, allocated);
+  const filter = searchFilter(query);
+  const matches = filter
+    ? cached.index.filter(({ key }) => filter.flag === 'allocated'
+      ? allocated.has(key) : data.nodes[key]?.[filter.flag]).map(({ key }) => key)
+    : findMatches(query, cached.index);
+  return filterConstraintHidden(matches, data, ascendancyId, allocated);
 }
 
 /** Case- and accent-insensitive normalisation. NFD decomposes a base
@@ -68,7 +88,7 @@ export function normalizeForSearch(s: string): string {
 /** Substring match over the precomputed haystack. Returns the matched node
  *  keys in index order — stable across re-runs with the same data + query. */
 export function findMatches(query: string, index: readonly SearchEntry[]): string[] {
-  const q = normalizeForSearch(query.trim());
+  const q = normalizeForSearch(query.trim().replace(/^["“](.*)["”]$/, '$1'));
   if (q.length === 0) return [];
   const matches: string[] = [];
   for (const entry of index) {

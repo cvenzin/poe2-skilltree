@@ -1,6 +1,7 @@
 import type { GemPlan } from './gemPlan';
 import { create } from 'zustand';
 import { visibleSearchMatches } from '../interaction/search';
+import { readSearchCameraMode, saveSearchCameraMode, type SearchCameraMode } from './searchCameraMode';
 import type { TreeData } from '../data/types';
 import type { AtlasBundle } from '../render/atlas';
 import { attributeOptions, choicesForAllocation, isAttributeChoice, parseAttributeChoices, reconcileAttributeChoices,
@@ -123,10 +124,12 @@ export interface AppState extends AttributeState, NodeActionState {
   /** Matched node keys for the current `searchQuery`. Order is index-stable
    *  so Enter / Shift+Enter step-through is deterministic. */
   searchMatches: readonly string[];
-  /** Index into `searchMatches` for the currently-focused result (Enter steps
-   *  through). -1 = no specific focus (bbox framing applies); otherwise the
-   *  camera frames just `searchMatches[searchCursor]`. */
+  /** Index into searchMatches, or -1 for all results. */
   searchCursor: number;
+  /** Explicit navigation, even when stepping through a single result. */
+  searchStep: number;
+  searchCameraMode: SearchCameraMode;
+  setSearchCameraMode: (mode: SearchCameraMode) => void;
   /** Camera state captured the first time the user types into the search input,
    *  restored on Esc-clear so they return to where they were looking. Cleared
    *  again on context switch (class/ascendancy/version). */
@@ -216,6 +219,8 @@ export const useStore = create<AppState>()((set, get, api) => ({
   resetConfirmOpen: false,
   searchQuery: '',
   searchResetToken: 0,
+  searchStep: 0,
+  searchCameraMode: readSearchCameraMode(),
   searchMatches: [],
   searchCursor: -1,
   preSearchCamera: null,
@@ -393,9 +398,15 @@ export const useStore = create<AppState>()((set, get, api) => ({
 
   setResetConfirmOpen: (open) => set({ resetConfirmOpen: open }),
 
+  setSearchCameraMode: (mode) => {
+    saveSearchCameraMode(mode);
+    set((s) => s.searchCameraMode === mode ? s : { searchCameraMode: mode, preSearchCamera: null });
+  },
+
   setSearch: (query, matches) => set((s) => ({
     searchQuery: query,
     searchMatches: matches,
+    preSearchCamera: query ? s.preSearchCamera : null,
     // Reset cursor to "no specific match focused" — Enter sets it to 0 to
     // start step-through. Empty matches → -1.
     searchCursor: query !== s.searchQuery || matches.length === 0 ? -1 : Math.min(s.searchCursor, matches.length - 1),
@@ -419,7 +430,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
     // not "go to the next of -1" which would be index 1.
     const start = s.searchCursor === -1 ? (delta > 0 ? 0 : s.searchMatches.length - 1) : s.searchCursor + delta;
     const wrapped = ((start % s.searchMatches.length) + s.searchMatches.length) % s.searchMatches.length;
-    return { searchCursor: wrapped };
+    return { searchCursor: wrapped, searchStep: s.searchStep + 1 };
   }),
 
   loadSnapshot: (snap) => set((s) => {
