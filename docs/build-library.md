@@ -85,7 +85,9 @@ different bonuses, both controls open the same review. It lists up to five
 removed node names and summarizes other losses. Expand the changed passive
 count to compare old and new stat lines. Identical changes share a row with
 a count. The comparison uses each version's class, selected attributes and
-variant choices across all weapon sets. It ignores markup and spacing changes.
+variant choices across all weapon sets. Reordering lines, editing markup or
+changing spacing alone leaves bonuses unchanged. Each occurrence of a repeated
+bonus counts. The review keeps each patch's original line order.
 
 Cancel leaves the source untouched. With no losses or changed bonuses, the
 copy proceeds immediately. When creating a copy from an unnamed draft, the

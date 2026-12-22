@@ -56,6 +56,29 @@ describe('latest tree-version selection', () => {
     expect(useBuildLibrary.getState().library.builds.map((b) => b.snapshot.version)).toEqual(['0.5.5', '1.0.0']);
   });
 
+  it('copies the six-point Druid route without a warning for reordered bonuses', async () => {
+    const tree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
+    const source = { className: 'Druid', ascendancyId: null, shared: ['13855', '54708', '3918', '59695', '28950', '41838'], set1: [], set2: [] };
+    useStore.getState().setStatus({ kind: 'ready', version: '0.5.5', data: tree('0.5.5'), atlases: {} as never });
+    useStore.getState().loadSnapshot(source);
+    vi.mocked(loadTreeData).mockResolvedValue(tree('1.0.0'));
+    const reviewLosses = vi.fn();
+    await changeBuildVersion('1.0.0', { reviewLosses });
+    expect(reviewLosses).not.toHaveBeenCalled();
+    expect(useStore.getState().activeVersion).toBe('1.0.0');
+    expect(useBuildLibrary.getState().library.builds.map((b) => b.snapshot.shared)).toEqual([source.shared, source.shared]);
+  });
+
+  it('compares duplicate counts and retains the original order for real changes', () => {
+    const tree = (stats: string[]) => makeTree({ '2': { stats } });
+    const build = { className: 'Witch', ascendancyId: null, shared: ['2'], set1: [], set2: [] };
+    const previous = tree(['+5 [Life]', '+2 Mana', '+5 Life']);
+    expect(changedPassives(previous, build, tree(['+5 Life', '+5 Life', '+2 Mana']), build)).toEqual([]);
+    const changes = changedPassives(previous, build, tree(['+2 Mana', '+5 Life', '+2 Mana']), build);
+    expect(changes[0]?.before.stats).toEqual(['+5 Life', '+2 Mana', '+5 Life']);
+    expect(changes[0]?.after.stats).toEqual(['+2 Mana', '+5 Life', '+2 Mana']);
+  });
+
   it('copies immediately when only markup changed', async () => {
     useStore.getState().setStatus({ kind: 'ready', version: '0.5.5',
       data: makeTree({ '2': { stats: ['5% increased [Spell] Damage'] } }), atlases: {} as never });

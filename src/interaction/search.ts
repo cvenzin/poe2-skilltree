@@ -35,8 +35,7 @@ export function searchFilter(query: string) {
  */
 export interface SearchEntry {
   key: string;
-  names: readonly string[];
-  haystack: string;
+  choices: readonly { names: string[]; haystack: string }[];
 }
 
 export function buildSearchIndex(data: TreeData, className: string | null = null): SearchEntry[] {
@@ -49,15 +48,20 @@ export function buildSearchIndex(data: TreeData, className: string | null = null
     if (node.x === undefined || node.y === undefined) continue;
     if (node.ascendancyId && !data.playableAscendancyIds.has(node.ascendancyId)) continue;
 
-    const names: string[] = [];
-    const fields: string[] = [];
-    const options = node.variantEffects?.map(({ effect }) => data.nodes[effect]) ?? [];
-    for (const skill of [node, ...options]) {
-      if (skill?.name) names.push(normalizeForSearch(stripStatsMarkup(skill.name)));
-      for (const stat of skill?.stats ?? []) fields.push(normalizeForSearch(stripStatsMarkup(stat)));
-    }
-    const haystack = [...names, ...fields].join('\n').trim();
-    if (haystack) out.push({ key, names, haystack });
+    // Each choice inherits its parent's fields, never a sibling's bonuses.
+    // Keep one entry per visible node for filters and result navigation.
+    const options = node.variantEffects?.length
+      ? node.variantEffects.map(({ effect }) => data.nodes[effect]) : [undefined];
+    const choices = options.map((option) => {
+      const names: string[] = [];
+      const fields: string[] = [];
+      for (const skill of [node, option]) {
+        if (skill?.name) names.push(normalizeForSearch(stripStatsMarkup(skill.name)));
+        for (const stat of skill?.stats ?? []) fields.push(normalizeForSearch(stripStatsMarkup(stat)));
+      }
+      return { names, haystack: [...names, ...fields].join('\n').trim() };
+    });
+    if (choices.some(({ haystack }) => haystack)) out.push({ key, choices });
   }
   return out;
 }
@@ -116,10 +120,14 @@ export function findMatches(query: string, index: readonly SearchEntry[]): strin
   const exact: string[] = [];
   const matches: string[] = [];
   for (const entry of index) {
-    if (!include.every((term) => entry.haystack.includes(term)) ||
-        exclude.some((term) => entry.haystack.includes(term))) continue;
-    if (entry.names.includes(name)) exact.push(entry.key);
-    else matches.push(entry.key);
+    let bucket: string[] | undefined;
+    for (const { haystack, names } of entry.choices) {
+      if (!include.every((term) => haystack.includes(term)) ||
+          exclude.some((term) => haystack.includes(term))) continue;
+      bucket = names.includes(name) ? exact : matches;
+      if (bucket === exact) break;
+    }
+    bucket?.push(entry.key);
   }
   return exact.concat(matches);
 }

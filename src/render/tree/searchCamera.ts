@@ -11,16 +11,6 @@ export function linkedTarget(view: SearchView) {
   return view.hovered?.linked ? view.hovered.nodeKey : undefined;
 }
 
-function searchBounds(vp: Viewport, fit: number, inset: number) {
-  const clamp = vp.plugins?.get('clamp');
-  const zoom = vp.plugins?.get('clamp-zoom');
-  if (!(clamp instanceof SearchClamp) || !zoom) return fit;
-  clamp.inset = inset;
-  const minimum = Math.min(fit, (vp.screenWidth - inset) / vp.worldWidth);
-  zoom.options.minScale = minimum;
-  return minimum;
-}
-
 /** Keep neighboring paths and clusters visible, even for a single result.
  *  Scale this world-space context to the shorter screen dimension so narrow
  *  screens retain the same neighborhood rather than cropping to one node. */
@@ -51,16 +41,21 @@ export function handleSearchCameraTransition(
   resized = false,
 ): void {
   const target = linkedTarget(next);
-  if (!target && !next.searchMatches.length && (linkedTarget(prev) || prev.searchMatches.length)) {
-    searchBounds(vp, fitScale, 0);
+  const stepped = prev.searchStep !== next.searchStep || (target && target !== linkedTarget(prev));
+  const becameCleared = prev.searchQuery !== '' && next.searchQuery === '';
+  const stopFollowing = next.searchCameraMode !== 'automatic' && next.searchCameraMode !== prev.searchCameraMode;
+  const lostMatches = !target && !next.searchMatches.length && (linkedTarget(prev) || prev.searchMatches.length);
+  const editingSelection = next.searchCameraMode === 'selection' && !stepped && prev.searchQuery !== next.searchQuery;
+  if (stopFollowing || lostMatches || editingSelection || becameCleared) {
+    vp.plugins?.remove('animate');
+    const clamp = vp.plugins?.get('clamp');
+    if (clamp instanceof SearchClamp) clamp.release(fitScale, becameCleared ? prev.preSearchCamera : null);
   }
   if (next.searchCameraMode === 'manual') return;
-  const stepped = prev.searchStep !== next.searchStep || (target && target !== linkedTarget(prev));
   const layoutChanged = resized || next.searchPanelRight !== prev.searchPanelRight;
   if (next.searchCameraMode === 'selection' && !stepped && !(layoutChanged && (target || next.searchCursor >= 0))) return;
   const becameActive = next.searchCameraMode === 'automatic' && next.searchQuery !== '' &&
     (prev.searchQuery === '' || prev.searchCameraMode !== next.searchCameraMode);
-  const becameCleared = prev.searchQuery !== '' && next.searchQuery === '';
   const subsetChanged =
     next.searchQuery !== '' &&
     (prev.searchMatches !== next.searchMatches || prev.searchCursor !== next.searchCursor);
@@ -131,7 +126,8 @@ function frameCameraOnMatches(
   const inset = panelRight < vp.screenWidth ? panelRight : 0;
   let scale = Math.min((vp.screenWidth - inset) / (w + 2 * padX),
     vp.screenWidth / SEARCH_MIN_WORLD_SPAN, vp.screenHeight / boxH);
-  scale = Math.max(scale, searchBounds(vp, fitScale, inset));
+  const clamp = vp.plugins?.get('clamp');
+  scale = Math.max(scale, clamp instanceof SearchClamp ? clamp.frame(fitScale, inset) : fitScale);
 
   // worldContainer is at position (-world.minX, -world.minY) inside the
   // viewport, so a worldContainer-local point (cx, cy) lives at viewport

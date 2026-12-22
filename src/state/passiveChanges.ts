@@ -39,7 +39,8 @@ export function changedPassives(source: TreeData, original: Build, target: TreeD
   const changes: PassiveChange[] = [];
   for (const [key, after] of describeBuild(target, copy)) {
     const before = old.get(key);
-    if (!before || before.stats.join('\n') === after.stats.join('\n')) continue;
+    // Compare every occurrence, keeping the export order intact for display.
+    if (!before || before.stats.toSorted().join('\n') === after.stats.toSorted().join('\n')) continue;
     changes.push({ key, before, after });
   }
   return changes;

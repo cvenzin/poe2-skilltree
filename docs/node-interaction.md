@@ -101,6 +101,11 @@ Use `"spell damage"` for a phrase within a field and `fire -spell` or
 `fire -"spell damage"` to exclude results. Include at least one positive term.
 Negative values such as `-1` and hyphens within words remain searchable.
 
+For a passive with mutually exclusive choices, all terms must match the
+parent and one choice together. Exclusions apply to that pair. For example,
+`forge -tempest` finds Lessons in War through Redblade, while `forge tempest`
+cannot combine Redblade with Mutewind. Each parent appears once.
+
 The sliders beside search open **Search filters and camera**. Choosing a
 shortcut replaces the query. Choose it again to clear it. Whole queries
 match the following filters regardless of case. Quotes preserve a literal
@@ -145,6 +150,9 @@ The preference stays in this browser across builds, versions and reloads.
 When local storage is unavailable it lasts for the session. Changing modes
 discards the old camera snapshot. Switching back to Automatic during search
 captures the current view before framing results.
+Switching to Manual or Focus on selection stops ongoing search movement.
+If a wide overview used extra room beside Build, clearing it in these modes
+keeps the current view. Normal limits return as you pan or zoom back in.
 
 ## Keyboard access
 

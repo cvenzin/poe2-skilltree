@@ -7,15 +7,47 @@ const MAX_ZOOM = 6;
 /** Keep overviews centered in the clear area beside Build. Convert the panel
  * width to world units as zoom changes so panning still stops at the edges. */
 export class SearchClamp extends Clamp {
-  inset = 0;
+  private inset = 0;
+  private retainedLeft = 0;
+  private restoreFit = 0;
+
+  frame(fit: number, inset: number) {
+    this.inset = inset;
+    this.retainedLeft = this.restoreFit = 0;
+    const minimum = Math.min(fit, (this.parent.screenWidth - inset) / this.parent.worldWidth);
+    this.parent.plugins.get('clamp-zoom')!.options.minScale = minimum;
+    return minimum;
+  }
+
+  /** Releasing a narrow overview must not leave the current pose outside the
+   * new limits. Retire the extra space as the user pans or zooms back in. */
+  release(fit: number, restore?: { x: number; scale: number } | null) {
+    if (!this.inset && !restore) return;
+    const vp = this.parent;
+    this.inset = 0;
+    // A new Automatic search can have started from an earlier manual overview.
+    // Allow both endpoints of the return animation until it finishes.
+    this.retainedLeft = Math.max(0, vp.x, restore ? vp.screenWidth / 2 - restore.x * restore.scale : 0);
+    this.restoreFit = fit;
+    vp.plugins.get('clamp-zoom')!.options.minScale = Math.min(fit, vp.scale.x, restore?.scale ?? fit);
+  }
 
   override update() {
     const vp = this.parent;
-    if (this.inset) {
+    if ((this.restoreFit || this.retainedLeft) && !vp.plugins.get('animate')) {
+      if (this.restoreFit) {
+        const minimum = Math.min(vp.scale.x, this.restoreFit);
+        vp.plugins.get('clamp-zoom')!.options.minScale = minimum;
+        if (minimum === this.restoreFit) this.restoreFit = 0;
+      }
+      this.retainedLeft = Math.max(0, Math.min(this.retainedLeft, vp.x));
+      if (this.retainedLeft <= (vp.screenWidth - vp.screenWorldWidth) / 2) this.retainedLeft = 0;
+    }
+    if (this.inset || this.retainedLeft) {
       const xPad = Math.max(0, (vp.screenWidth - this.inset - vp.screenWorldWidth) / 2);
       const yPad = Math.max(0, (vp.screenHeight - vp.screenWorldHeight) / 2);
       this.noUnderflow = true;
-      this.options.left = -(this.inset + xPad) / vp.scale.x;
+      this.options.left = -Math.max(this.retainedLeft, this.inset + xPad) / vp.scale.x;
       this.options.right = vp.worldWidth + xPad / vp.scale.x;
       this.options.top = -yPad / vp.scale.y;
       this.options.bottom = vp.worldHeight + yPad / vp.scale.y;

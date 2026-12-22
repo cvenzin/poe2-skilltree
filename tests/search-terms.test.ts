@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
-import { buildSearchIndex, findMatches } from '../src/interaction/search';
+import { readFileSync } from 'node:fs';
+import { normalizeTreeData } from '../src/data/normalize';
+import { buildSearchIndex, findMatches, visibleSearchMatches } from '../src/interaction/search';
 import { makeTree } from './fixtures/tree';
 
 const data = makeTree({
@@ -11,6 +13,19 @@ const data = makeTree({
 });
 const index = buildSearchIndex(data);
 const find = (query: string) => findMatches(query, index);
+
+it('matches a single Warband with the parent and ignores excluded siblings', () => {
+  const tree = normalizeTreeData(JSON.parse(readFileSync('public/trees/1.0.0/data.json', 'utf8')), '1.0.0');
+  const search = (query: string) => visibleSearchMatches(query, tree, 'Duelist1', new Set(), 'Duelist');
+  expect(search('redblade mutewind')).toEqual([]);
+  expect(search('forge tempest')).toEqual([]);
+  expect(search('forge -tempest')).toEqual(['635']);
+  expect(search('redblade -mutewind')[0]).toBe('635');
+  expect(search('warband "molten one"')).toEqual(['635']);
+  expect(search('forge -warband')).not.toContain('635');
+  expect(search('lessons in war')).toEqual(['635']);
+  expect(search('notable').filter((key) => key === '635')).toHaveLength(1);
+});
 
 it('combines words across names and stats, promoting exact names with stable ties', () => {
   expect(find('  MANA   stealth ')).toEqual(['3', '2']);

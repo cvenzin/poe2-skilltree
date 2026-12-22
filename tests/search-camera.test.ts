@@ -15,7 +15,7 @@ import { closeInspection, inspectLinkedNode, inspectMobileMatch } from '../src/u
 
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
 
-it('keeps a whole-tree overview beside Build through viewport clamping and restores the original camera', () => {
+function tabletCamera() {
   const vp = new Viewport({ screenWidth: 768, screenHeight: 870, worldWidth: 10000, worldHeight: 10000,
     noTicker: true, events: { domElement: { addEventListener: vi.fn(), removeEventListener: vi.fn() } } as never });
   const world = { width: 10000, height: 10000, minX: 0, minY: 0 };
@@ -30,14 +30,19 @@ it('keeps a whole-tree overview beside Build through viewport clamping and resto
   left.position.set(500, 5000);
   right.position.set(9500, 5000);
   const wraps = new Map([['left', left], ['right', right]]);
-  const act = (change: () => void) => {
+  const act = (change: () => void, elapsed = 550) => {
     const prev = useStore.getState();
     change();
     handleSearchCameraTransition(vp, world, fit, wraps, container, false, prev, useStore.getState());
-    vp.update(550);
+    vp.update(elapsed);
     vp.update(16);
   };
   useStore.setState({ searchPanelRight: 408 });
+  return { vp, act, fit, left, right };
+}
+
+it('keeps a whole-tree overview beside Build through viewport clamping and restores the original camera', () => {
+  const { vp, act, fit, left, right } = tabletCamera();
   act(() => useStore.getState().setSearch('notable', ['left', 'right']));
   expect(left.getGlobalPosition().x).toBeGreaterThan(408);
   expect(right.getGlobalPosition().x).toBeLessThan(768);
@@ -46,6 +51,61 @@ it('keeps a whole-tree overview beside Build through viewport clamping and resto
   expect(vp.toScreen(5000, 5000).x).toBeCloseTo(384);
   expect(vp.scale.x).toBeCloseTo(0.1);
   expect(vp.plugins.get('clamp-zoom')?.options.minScale).toEqual(fit);
+  vp.destroy({ children: true });
+});
+
+it.each(['manual', 'selection'] as const)('keeps the first pan smooth after clearing a broad overview in %s', (mode) => {
+  const { vp, act, fit } = tabletCamera();
+  const state = useStore.getState();
+  if (mode === 'selection') act(() => state.setSearchCameraMode(mode));
+  act(() => state.setSearch('notable', ['left', 'right']));
+  if (mode === 'selection') act(state.showSearchOverview);
+  const scale = vp.scale.x;
+  const x = vp.x;
+  expect(scale).toBeLessThan(fit);
+  if (mode === 'manual') act(() => state.setSearchCameraMode(mode));
+  act(state.clearSearch);
+  expect(vp.x).toBeCloseTo(x);
+  vp.moveCenter(vp.center.x + 1 / scale, vp.center.y);
+  vp.update(16);
+  expect(vp.scale.x).toBeCloseTo(scale);
+  expect(vp.x).toBeCloseTo(x - 1);
+  vp.setZoom(0.1);
+  vp.moveCenter(5000, 5000);
+  vp.update(16);
+  expect(vp.plugins.get('clamp-zoom')?.options.minScale).toBe(fit);
+  expect(vp.plugins.get('clamp')?.options.left).toBe(0);
+  vp.destroy({ children: true });
+});
+
+it('restores a retained overview after another automatic search', () => {
+  const { vp, act } = tabletCamera();
+  const state = useStore.getState();
+  act(() => state.setSearch('notable', ['left', 'right']));
+  act(() => state.setSearchCameraMode('manual'));
+  act(state.clearSearch);
+  const scale = vp.scale.x;
+  const x = vp.x;
+  act(() => state.setSearchCameraMode('automatic'));
+  act(() => state.setSearch('left', ['left']));
+  expect(vp.scale.x).toBeGreaterThan(scale);
+  act(state.clearSearch, 150);
+  vp.update(250);
+  expect(vp.scale.x).toBeCloseTo(scale);
+  expect(vp.x).toBeCloseTo(x);
+  vp.destroy({ children: true });
+});
+
+it('cancels a running camera animation when switching to manual', () => {
+  const { vp, act } = tabletCamera();
+  const state = useStore.getState();
+  act(() => state.setSearch('notable', ['left', 'right']), 180);
+  expect(vp.plugins.get('animate')).toBeTruthy();
+  const pose = [vp.x, vp.y, vp.scale.x];
+  act(() => state.setSearchCameraMode('manual'));
+  expect(vp.plugins.get('animate')).toBeFalsy();
+  act(state.clearSearch);
+  expect([vp.x, vp.y, vp.scale.x]).toEqual(pose);
   vp.destroy({ children: true });
 });
 
