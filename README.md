@@ -217,7 +217,11 @@ As in the planner, a cluster uses its brighter artwork when a connected notable
 is allocated and its darker artwork otherwise.
 The planner and export guide use `passive-tree-square.jpg` (1200 × 1200) for
 `primaryImageOfPage` and Open Graph. The planner also uses it for the
-`WebApplication` image. Both pages keep `passive-tree.jpg` (1200 × 630)
+`WebApplication` image. The interactive tree renders on a canvas, so
+`public/sitemap.xml` lists the square preview explicitly for both pages.
+`max-image-preview:large` permits larger search previews. Google decides
+whether to show a thumbnail for each query.
+Both pages keep `passive-tree.jpg` (1200 × 630)
 for X cards through `twitter:image`. The generator also writes the
 wide image to `social-preview.png` and `og-image.png` for older embeds.
 

@@ -51,7 +51,13 @@ describe('public page metadata', () => {
   it('uses square images for search and Open Graph and wide cards for X on both pages', async () => {
     const wide = 'https://poe2planner.app/passive-tree.jpg';
     const square = 'https://poe2planner.app/passive-tree-square.jpg';
+    expect(sitemap).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    const entries = addSitemapDates(sitemap, () => '2026-12-22').split('<url>');
     for (const html of [planner, guide]) {
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      const entry = entries.find(item => item.includes(`<loc>${canonical}</loc>`));
+      expect(entry).toContain(`<image:loc>${square}</image:loc>`);
+      expect(html).toContain('name="robots" content="index, follow, max-image-preview:large"');
       const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
         .map(match => JSON.parse(match[1]!) as { '@type': string, primaryImageOfPage?: string, image?: string });
       expect(documents.find(doc => doc['@type'] === 'WebPage')?.primaryImageOfPage).toBe(square);
