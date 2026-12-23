@@ -112,8 +112,14 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
   window.addEventListener('pointermove', move, true);
   const wheel = () => { ctx.activationPreview = null; useStore.getState().dismissInspection(); };
   const contextMenu = (event: Event) => event.preventDefault();
+  // Pixi handles taps on pointerup. A subsequent native click can hit a
+  // newly opened dialog. Touchend stays on the element where the tap began.
+  const suppressTapClick = (event: TouchEvent) => {
+    if (event.cancelable) event.preventDefault();
+  };
   canvas.addEventListener('wheel', wheel, true);
   canvas.addEventListener('contextmenu', contextMenu);
+  canvas.addEventListener('touchend', suppressTapClick, { passive: false });
   window.addEventListener('pointerup', up, true);
   window.addEventListener('pointercancel', up, true);
   return () => {
@@ -123,6 +129,7 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
     window.removeEventListener('pointermove', move, { capture: true });
     canvas.removeEventListener('wheel', wheel, { capture: true });
     canvas.removeEventListener('contextmenu', contextMenu);
+    canvas.removeEventListener('touchend', suppressTapClick);
     window.removeEventListener('pointerup', up, { capture: true });
     window.removeEventListener('pointercancel', up, { capture: true });
     pointers.clear();

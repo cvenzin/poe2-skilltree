@@ -6,13 +6,13 @@ import { attachNodeInteraction } from '../src/render/tree/nodeInteraction';
 import { buildPathingContext } from '../src/interaction/pathingContext';
 import type { MountContext } from '../src/render/tree/types';
 import { useStore } from '../src/state/store';
+import { buildAllocation } from '../src/state/allocation';
 import { makeTree } from './fixtures/tree';
 
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
-  const data = makeTree();
+function setup(data = makeTree()) {
   useStore.setState({ className: 'Witch', status: { kind: 'ready', version: 'test', data, atlases: {} as never } });
   const canvas = new EventTarget() as HTMLCanvasElement;
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 500 }) as DOMRect;
@@ -60,10 +60,37 @@ function setup() {
     send('pointerdown', x, pointerType);
     send('pointerup', x, pointerType);
   };
-  return { ctx, wraps, tap, send, detach, dispose: () => {
+  const touchEnd = (target: EventTarget = canvas) => {
+    const event = new Event('touchend', { cancelable: true });
+    Object.defineProperty(event, 'target', { value: target });
+    win.dispatchEvent(event);
+    target.dispatchEvent(event);
+    return event;
+  };
+  return { ctx, wraps, tap, send, touchEnd, detach, dispose: () => {
     detach(); root.destroy({ children: true });
   } };
 }
+
+it('consumes the opening touch before it can click an attribute bonus under the finger', () => {
+  useStore.setState({ allocation: buildAllocation(['2', '3'], [], []), attributeChoices: { '3': 'strength' } });
+  const scene = setup(makeTree({ '3': { isGenericAttribute: true } }));
+  try {
+    scene.tap(50);
+    expect(useStore.getState().attributeEditor).toEqual({ kind: 'node', nodeKey: '3' });
+    // Android can synthesize a click at the release point after Pixi's pointerup.
+    expect(scene.touchEnd().defaultPrevented).toBe(true);
+    expect(useStore.getState().attributeChoices).toEqual({ '3': 'strength' });
+    expect(useStore.getState().past).toHaveLength(0);
+
+    const dialog = new EventTarget();
+    expect(scene.touchEnd(dialog).defaultPrevented).toBe(false);
+    useStore.getState().removeAttributeNode('3');
+    expect([...useStore.getState().allocation.shared]).toEqual(['2']);
+    expect(useStore.getState().attributeEditor).toBeNull();
+    expect(useStore.getState().past).toHaveLength(1);
+  } finally { scene.dispose(); }
+});
 
 it('previews the first tap inside padding and allocates on the second tap', () => {
   const scene = setup();
@@ -112,6 +139,7 @@ it('ignores presses outside the canvas and removes the ancestor listener on tear
     expect(useStore.getState().hovered).toBe(inspected);
     expect(scene.ctx.gestureActive).toBe(false);
     scene.detach();
+    expect(scene.touchEnd().defaultPrevented).toBe(false);
     scene.send('pointerdown', 300);
     expect(useStore.getState().hovered).toBe(inspected);
   } finally { scene.dispose(); }

@@ -88,8 +88,9 @@ group. Switching away from Oracle removes those passives and their hit targets.
 - Tap an allocated node to remove it. If removal would also remove dependent
   nodes, mark those nodes on the tree and ask for confirmation with the point
   impact. A single-node removal is immediate.
-- An allocated attribute node opens its bonus editor. Removing dependent nodes
-  from that editor requires confirmation there. Cancelling leaves the build
+- Tapping an allocated attribute node opens its bonus editor. Choosing a
+  bonus or pressing **Remove node** takes a separate tap. Removing dependent
+  nodes requires confirmation in the editor. Cancelling leaves the build
   unchanged; a completed edit is undoable in one step.
 
 ## Search filters and camera
