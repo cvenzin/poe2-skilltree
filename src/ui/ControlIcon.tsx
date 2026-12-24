@@ -5,6 +5,8 @@ const paths = {
   info: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 9v5M10 6v.5',
   more: 'M4 10h.1M10 10h.1M16 10h.1',
   down: 'm5 8 5 5 5-5',
+  update: 'M10 17V4m-6 6 6-6 6 6',
+  check: 'm3 10 5 5 9-10',
   previous: 'm12 5-5 5 5 5',
   next: 'm8 5 5 5-5 5',
   external: 'M4 16 16 4M6 4h10v10',

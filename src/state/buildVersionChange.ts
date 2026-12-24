@@ -38,11 +38,11 @@ function staleReason(source: VersionChangeSource): StaleReason | null {
   return JSON.stringify(readSnapshot(source.version)) === source.fingerprint ? null : 'edited';
 }
 
-export async function changeBuildVersion(targetVersion: string, {
-  reviewLosses,
+/** Prepare a review without saving a draft or switching versions. */
+export async function prepareBuildVersionChange(targetVersion: string, {
   reportError = (message) => useStore.getState().setValidationMessage(message),
   reportEdit,
-}: VersionChangeFeedback = {}): Promise<void> {
+}: Omit<VersionChangeFeedback, 'reviewLosses'> = {}): Promise<BuildVersionChange | undefined> {
   // Both controls supersede prior requests, even when selecting the current version.
   const request = ++versionRequest;
   const { activeVersion, status } = useStore.getState();
@@ -85,13 +85,25 @@ export async function changeBuildVersion(targetVersion: string, {
     .filter(([key, choice]) => snapshot.attributeChoices?.[key] !== choice).length;
   const ascendancyCleared = before.ascendancyId !== snapshot.ascendancyId;
   const defaultAttributeCleared = before.defaultAttribute !== snapshot.defaultAttribute;
-  const change = {
+  return {
     source, targetVersion, snapshot, bonusChanges, droppedKeys, droppedAttributeChoices, ascendancyCleared, defaultAttributeCleared,
   };
-  const losses = droppedKeys.length || droppedAttributeChoices || ascendancyCleared || defaultAttributeCleared;
+}
+
+export function hasVersionLosses(change: BuildVersionChange): boolean {
+  return change.droppedKeys.length > 0 || change.droppedAttributeChoices > 0 ||
+    change.ascendancyCleared || change.defaultAttributeCleared;
+}
+
+/** The manual selector can still copy immediately when nothing changes. */
+export async function changeBuildVersion(targetVersion: string, feedback: VersionChangeFeedback = {}): Promise<void> {
+  const change = await prepareBuildVersionChange(targetVersion, feedback);
+  if (!change || staleReason(change.source)) return;
+  const losses = hasVersionLosses(change);
+  const { bonusChanges } = change;
   if (losses || bonusChanges.length) {
-    if (reviewLosses) {
-      reviewLosses(change);
+    if (feedback.reviewLosses) {
+      feedback.reviewLosses(change);
       return;
     }
     const warning = losses ? 'Some allocations or attribute choices will be removed. ' : '';

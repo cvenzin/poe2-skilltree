@@ -145,7 +145,8 @@ the query open for editing. Manually collapsing Build keeps the current query
 even if its debounce is pending. The collapsed row shows navigation only when
 there are matches. Previous and next wrap around. Tap the count for an overview
 or, for a single match, to inspect it again. Clear restores the regular Build
-row. Search inspection never commits an edit or counts as the first allocation
+row, including the patch update button when available. Search inspection
+never commits an edit or counts as the first allocation
 tap. The camera follows the chosen preference, including on overview requests.
 
 The preference stays in this browser across builds, versions and reloads.

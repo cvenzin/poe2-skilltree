@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadTreeData } from '../src/data/loader';
 import { normalizeTreeData } from '../src/data/normalize';
 import type { RawTreeData } from '../src/data/types';
-import { changeBuildVersion, commitBuildVersionChange, type BuildVersionChange } from '../src/state/buildVersionChange';
+import {
+  changeBuildVersion, commitBuildVersionChange, prepareBuildVersionChange, type BuildVersionChange,
+} from '../src/state/buildVersionChange';
 import { changedPassives } from '../src/state/passiveChanges';
 import { useBuildLibrary } from '../src/state/buildLibrary';
 import { createGggBuild } from '../src/state/gggBuild';
@@ -34,6 +36,28 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('latest tree-version selection', () => {
+  it('waits for confirmation on a lossless update and preserves the original draft', async () => {
+    vi.mocked(loadTreeData).mockResolvedValue(makeTree());
+    const change = await prepareBuildVersionChange('1.0.1');
+    expect(change).toMatchObject({ droppedKeys: [], bonusChanges: [] });
+    expect(useStore.getState().activeVersion).toBe('0.5.5');
+    expect(useBuildLibrary.getState().library.builds).toHaveLength(0);
+    expect(localStorage.setItem).not.toHaveBeenCalled();
+    expect(commitBuildVersionChange(change!)).toBe('saved');
+    expect(commitBuildVersionChange(change!)).toBe('superseded');
+    expect(useBuildLibrary.getState().library.builds.map(b => [b.name, b.snapshot.version, b.snapshot.shared]))
+      .toEqual([['My build', '0.5.5', ['2']], ['My build (1.0.1)', '1.0.1', ['2']]]);
+  });
+
+  it('keeps the original tree open if saving an update fails', async () => {
+    vi.mocked(loadTreeData).mockResolvedValue(makeTree());
+    const change = await prepareBuildVersionChange('1.0.1');
+    useBuildLibrary.setState({ storageBlocked: true });
+    expect(commitBuildVersionChange(change!)).toBe('save-failed');
+    expect(useStore.getState().activeVersion).toBe('0.5.5');
+    expect(useBuildLibrary.getState().library.builds).toHaveLength(0);
+  });
+
   it('reviews the removed Shaper of Winter before copying a Stormweaver to 1.0.1', async () => {
     const tree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
     useStore.setState({ activeVersion: '1.0.0', status: { kind: 'ready', version: '1.0.0', data: tree('1.0.0'), atlases: {} as never } });

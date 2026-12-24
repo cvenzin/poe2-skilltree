@@ -3,7 +3,7 @@ import ControlIcon from './ControlIcon';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
-import { getPatchUpdateVersion, VERSIONS } from '../data/versions';
+import { VERSIONS } from '../data/versions';
 import WeaponSetControls from './WeaponSetControls';
 import UndoRedoButtons from './UndoRedoButtons';
 import ResetButton from './ResetButton';
@@ -22,22 +22,28 @@ import VersionDialog from './VersionDialog';
 import { useIsMobile } from './useIsMobile';
 import './Toolbar.css';
 
+interface Props {
+  data: TreeData;
+  justUpdated?: boolean;
+  onUpdated: (version: string) => void;
+}
+
 /** Character setup, search, point counters, and build actions over the canvas. */
-export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
+export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props>) {
   const className = useStore((s) => s.className);
   const ascendancyId = useStore((s) => s.ascendancyId);
   const activeVersion = useStore((s) => s.activeVersion);
   const setAscendancy = useStore((s) => s.setAscendancy);
-  const patchUpdateVersion = getPatchUpdateVersion(activeVersion);
-
-  const [pending, reviewLosses] = useState<BuildVersionChange | null>(null);
+  const [pending, setPending] = useState<{ change: BuildVersionChange; update: boolean } | null>(null);
   const activeId = useBuildLibrary((s) => s.library.activeId);
-  const review = pending && pending.source.version === activeVersion && pending.source.buildId === activeId
-    ? <VersionDialog data={data} change={pending} onClose={() => reviewLosses(null)} /> : null;
+  const update = <TreeVersionNotice onReview={change => setPending({ change, update: true })} />;
+  const review = pending && pending.change.source.version === activeVersion && pending.change.source.buildId === activeId
+    ? <VersionDialog data={data} change={pending.change} onClose={() => setPending(null)}
+        onUpdated={pending.update ? onUpdated : undefined} /> : null;
 
   const isMobile = useIsMobile();
   // Use the initial viewport only: resizing must not discard an open panel.
-  const [expanded, setExpanded] = useState(() => !isMobile);
+  const [expanded, setExpanded] = useState(() => !isMobile && !justUpdated);
   const resetConfirmOpen = useStore((s) => s.resetConfirmOpen);
   if (resetConfirmOpen && !expanded) setExpanded(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -54,7 +60,7 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
   }, [expanded, isMobile]);
   const searchRef = useRef<HTMLInputElement>(null);
   const focusSearchOnExpand = useRef(false);
-  const restoreFocus = useRef(false);
+  const restoreFocus = useRef(!!justUpdated);
   useEffect(() => {
     const state = useStore.getState();
     if ((expanded || !isMobile) && state.hovered?.inputType === 'search') state.dismissInspection();
@@ -101,14 +107,17 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
       <>
         <div className="toolbar-collapsed">
           <button ref={toggleRef} type="button" className="toolbar-toggle"
-            aria-label={patchUpdateVersion ? `Open build controls. Patch ${patchUpdateVersion} is available.` : 'Open build controls'}
+            aria-label="Open build controls"
             aria-expanded={false} aria-controls="tree-toolbar-content" onClick={toggleExpanded}>
             <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="24" height="24" alt="" />
             <span>Build</span>
             <ControlIcon name="down" size={16} />
-            {patchUpdateVersion && <span className="toolbar-update">Update to {patchUpdateVersion}</span>}
           </button>
+          {update}
           {isMobile && <MobileSearchNav data={data} buildButton={toggleRef} />}
+          {justUpdated && <output className="update-success" aria-live="polite">
+            <ControlIcon name="check" /> Updated to {activeVersion} · Original build saved
+          </output>}
         </div>
         {/* Keep node and first-allocation dialogs available with the menu closed. */}
         <AttributeControls data={data} showTrigger={false} />
@@ -153,12 +162,14 @@ export default function Toolbar({ data }: Readonly<{ data: TreeData }>) {
               <label className="toolbar-version">
                 <span>Game patch</span>
                 <select className="ui-field" aria-label="Game patch" value={activeVersion ?? ''}
-                  onChange={(e) => { void changeBuildVersion(e.target.value, { reviewLosses }); }}>
+                  onChange={(e) => { void changeBuildVersion(e.target.value, {
+                    reviewLosses: change => setPending({ change, update: false }),
+                  }); }}>
                   {VERSIONS.map((v) => <option key={v} value={v}>{v}</option>)}
                 </select>
               </label>
             )}
-            <TreeVersionNotice reviewLosses={reviewLosses} />
+            {update}
           </div>
         </div>
         {review}

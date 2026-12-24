@@ -79,26 +79,30 @@ continues to use HTTPS; HTTP and HTTPS origins have separate browser storage.
 
 ## Version changes and deletion
 
-Both the **Game patch** selector and the patch update button create a named
-copy. If the copy loses allocations or choices, or a retained passive has
-different bonuses, both controls open the same review. It lists up to five
-removed node names and summarizes other losses. Expand the changed passive
+On older trees, **Update to** followed by the latest patch number appears
+beside **Build** and beside **Game patch** in the expanded toolbar. It opens
+a review directly, even when all allocations carry over. **Update build**
+opens a named copy on the latest tree, collapses the toolbar and briefly
+confirms that the original was saved. Cancel leaves the source untouched.
+When copying an unnamed draft, the planner first saves the original as
+**My build**. A named original stays in **My builds**.
+
+The **Game patch** selector also creates a named copy. It opens a review
+only if the copy loses allocations or choices, or a retained passive has
+different bonuses. Otherwise it copies immediately.
+
+Both reviews list up to five removed node names and summarize other losses.
+If nothing is lost, the review confirms that all allocations are preserved.
+Expand the changed passive
 count to compare old and new stat lines. Identical changes share a row with
 a count. The comparison uses each version's class, selected attributes and
 variant choices across all weapon sets. Reordering lines, editing markup or
 changing spacing alone leaves bonuses unchanged. Each occurrence of a repeated
 bonus counts. The review keeps each patch's original line order.
 
-Cancel leaves the source untouched. With no losses or changed bonuses, the
-copy proceeds immediately. When creating a copy from an unnamed draft, the
-planner first saves the original as **My build**.
-
-The collapsed toolbar announces an available update. Beside **Game patch**,
-a draft offers **Save draft and copy to** the new version. A named build
-offers **Copy to** the new version. Both use the selector’s version-change
-workflow, including upgrades from 0.5.x to 1.0.0. A newer
-choice supersedes an earlier load or confirmation. Editing or switching the
-source build invalidates a pending copy.
+Both controls support upgrades from 0.5.x to 1.0.x. A newer choice
+supersedes an earlier load or confirmation. Editing or switching the source
+build invalidates a pending copy.
 
 Changing **Class** on a populated build requires confirmation because it clears
 all allocations and their undo history.

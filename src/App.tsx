@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from './state/store';
 import { loadTreeData } from './data/loader';
 import { VERSIONS } from './data/versions';
@@ -31,6 +31,16 @@ export default function App() {
   const setActiveVersion = useStore((s) => s.setActiveVersion);
   const loadSnapshot = useStore((s) => s.loadSnapshot);
   const retry = useStore((s) => s.retry);
+  // The toolbar unmounts while the new tree loads. Start the notice only
+  // once the copy is restored, so slow atlas loads don't consume its timer.
+  const [updatedVersion, setUpdatedVersion] = useState<string | null>(null);
+  if (updatedVersion && updatedVersion !== activeVersion) setUpdatedVersion(null);
+  const justUpdated = status.kind === 'ready' && status.version === updatedVersion;
+  useEffect(() => {
+    if (!justUpdated) return;
+    const timer = globalThis.setTimeout(() => setUpdatedVersion(null), 3200);
+    return () => globalThis.clearTimeout(timer);
+  }, [justUpdated]);
 
   useKeyboardShortcuts();
 
@@ -96,6 +106,7 @@ export default function App() {
           if (migrated) {
             loadSnapshot(migrated);
           } else {
+            setUpdatedVersion(null);
             applyBootSnapshot(activeVersion, data, loadSnapshot);
             useStore.getState().setValidationMessage('The build could not be carried into this tree version.');
           }
@@ -108,6 +119,7 @@ export default function App() {
         stopPersist = startPersistence(activeVersion);
       } catch (e: unknown) {
         if (cancelled) return;
+        setUpdatedVersion(null);
         setStatus({
           kind: 'error',
           version: activeVersion,
@@ -171,7 +183,7 @@ export default function App() {
           className={className}
           ascendancyId={ascendancyId}
         />
-        <Toolbar data={status.data} />
+        <Toolbar key={status.version} data={status.data} justUpdated={justUpdated} onUpdated={setUpdatedVersion} />
         <NodeTooltip />
         <RemovalConfirmation />
         <ValidationToast />

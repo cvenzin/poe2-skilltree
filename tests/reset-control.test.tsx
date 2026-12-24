@@ -5,6 +5,7 @@ import Toolbar from '../src/ui/Toolbar';
 import { useKeyboardShortcuts } from '../src/ui/useKeyboardShortcuts';
 import ResetButton from '../src/ui/ResetButton';
 import { useStore } from '../src/state/store';
+import { DEFAULT_VERSION } from '../src/data/versions';
 import { buildAllocation } from '../src/state/allocation';
 import { keys, makeTree } from './fixtures/tree';
 
@@ -25,6 +26,24 @@ function findButtons(element: Element): Element[] {
 }
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
 
+it('offers a separate update button beside Build on phones and replaces it with confirmation on success', () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+  try {
+    const data = makeTree();
+    useStore.setState({ activeVersion: '1.0.0' });
+    const html = renderToStaticMarkup(<Toolbar data={data} onUpdated={vi.fn()} />);
+    expect(html).toMatch(/aria-label="Open build controls"[^>]*>.*?<\/button><button[^>]*aria-haspopup="dialog"/);
+    expect(html).toContain(`Update to ${DEFAULT_VERSION}`);
+    expect(html).not.toContain('Game patch');
+
+    useStore.setState({ activeVersion: DEFAULT_VERSION });
+    const updated = renderToStaticMarkup(<Toolbar data={data} justUpdated onUpdated={vi.fn()} />);
+    expect(updated).toContain('Open build controls');
+    expect(updated).not.toContain('Update to ');
+    expect(updated).toContain(`Updated to ${DEFAULT_VERSION} · Original build saved`);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it('shows the R confirmation in a collapsed toolbar before accepting a second deliberate press', () => {
   const events = new EventTarget();
   vi.stubGlobal('window', Object.assign(events, { matchMedia: () => ({ matches: true }) }));
@@ -35,7 +54,7 @@ it('shows the R confirmation in a collapsed toolbar before accepting a second de
     captureShortcuts = true;
     useKeyboardShortcuts();
     captureShortcuts = false;
-    const render = () => renderToStaticMarkup(<Toolbar data={data} />);
+    const render = () => renderToStaticMarkup(<Toolbar data={data} onUpdated={vi.fn()} />);
     const press = (repeat = false) => events.dispatchEvent(Object.assign(new Event('keydown'), { key: 'r', repeat }));
     expect(render()).toContain('Open build controls');
     press();

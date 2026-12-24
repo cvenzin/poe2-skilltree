@@ -4,6 +4,20 @@ import VersionDialog from '../src/ui/VersionDialog';
 import type { BuildVersionChange } from '../src/state/buildVersionChange';
 import { makeTree } from './fixtures/tree';
 
+it.each([null, 'saved'])('explains the original and confirms a lossless update for build %s', buildId => {
+  const change: BuildVersionChange = {
+    source: { version: '1.0.0', request: 1, buildId, fingerprint: '' },
+    targetVersion: '1.0.1',
+    snapshot: { className: 'Witch', ascendancyId: null, shared: ['2'], set1: [], set2: [] },
+    droppedKeys: [], bonusChanges: [], ascendancyCleared: false, droppedAttributeChoices: 0, defaultAttributeCleared: false,
+  };
+  const html = renderToStaticMarkup(<VersionDialog data={makeTree()} change={change} onClose={() => {}} onUpdated={() => {}} />);
+  expect(html).toContain('Update to 1.0.1?');
+  expect(html).toContain(buildId ? '1.0.0 build will stay in My builds' : '1.0.0 draft will be saved as “My build”');
+  expect(html).toContain('All allocations preserved');
+  expect(html).toMatch(/Cancel<\/button>.*Update build<\/button>/);
+});
+
 it('reviews patch losses without hiding cleared choices or overflowing the node list', () => {
   const change: BuildVersionChange = {
     source: { version: 'old', request: 1, buildId: null, fingerprint: '' },
@@ -17,6 +31,7 @@ it('reviews patch losses without hiding cleared choices or overflowing the node 
     change={change} onClose={() => {}} />);
   expect(html).toContain('Copy to tree new?');
   expect(html).toContain('Lost passive');
+  expect(html).not.toContain('All allocations preserved');
   expect(html).toContain('6 allocated nodes');
   expect(html).toContain('And 1 more');
   expect(html).toContain('ascendancy will be cleared');

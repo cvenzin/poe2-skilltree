@@ -59,6 +59,15 @@
 .ui-dialog-body { padding: var(--inset); display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .ui-dialog-body p { margin: 0; text-wrap: pretty; }
 .version-dialog ul { margin: 0; padding: 10px 12px 10px 32px; background: var(--ui-field-bg); color: var(--ui-text-title); }
+.version-preserved { display: flex; align-items: center; gap: 8px; color: var(--ui-success-text); }
+.version-losses {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  color: var(--ui-danger-text);
+  background: var(--ui-danger-bg);
+  border-left: 2px solid var(--ui-danger-border);
+}
 .version-bonuses { background: var(--ui-field-bg); border: 1px solid var(--ui-divider); }
 .version-bonuses summary { padding: 12px; color: var(--ui-rune); cursor: pointer; }
 .version-bonuses section { padding: 10px 12px; border-top: 1px solid var(--ui-divider); }

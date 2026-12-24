@@ -53,8 +53,9 @@ Live: <https://poe2planner.app/>
 - Shareable URL hash encodes class, ascendancy, allocations, and version.
 - Returning visitors with an unnamed draft and no allocated nodes start on
   the latest default tree. Named builds, populated drafts and shared links
-  keep their version. The copy action beside **Game patch** offers the latest tree,
-  previews any lost allocations or choices and preserves the original build.
+  keep their version. Tap **Update** beside **Build** to review lost allocations,
+  cleared choices and changed bonuses. **Update build** opens a copy on the
+  latest tree and keeps the original in **My builds**.
 - Manifold Master unlocks Set 3 for the Master at Arms. Assign a free Weapon
   Mastery to each set, and save or share all three branches.
 - Export shared passives and Sets 1 and 2 to PoE 2's in-game `.build` format.

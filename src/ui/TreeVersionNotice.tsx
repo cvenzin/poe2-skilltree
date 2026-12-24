@@ -1,38 +1,34 @@
 import { useState } from 'react';
 import { useStore } from '../state/store';
 import { getPatchUpdateVersion } from '../data/versions';
-import { changeBuildVersion, type BuildVersionChange } from '../state/buildVersionChange';
-import { useBuildLibrary } from '../state/buildLibrary';
+import { prepareBuildVersionChange, type BuildVersionChange } from '../state/buildVersionChange';
+import ControlIcon from './ControlIcon';
 
-export default function TreeVersionNotice({ reviewLosses }: Readonly<{ reviewLosses: (change: BuildVersionChange) => void }>) {
+export default function TreeVersionNotice({ onReview }: Readonly<{ onReview: (change: BuildVersionChange) => void }>) {
   const activeVersion = useStore((s) => s.activeVersion);
-  const draft = useBuildLibrary((s) => !s.library.activeId);
   const targetVersion = getPatchUpdateVersion(activeVersion);
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   if (!targetVersion || !activeVersion) return null;
 
   const checkUpdate = async () => {
+    if (checking) return;
     setChecking(true);
-    setError(null);
     try {
-      await changeBuildVersion(targetVersion, {
-        reviewLosses,
-        reportError: setError,
-        reportEdit: () => setError('The build changed while checking. Check the update again.'),
+      const change = await prepareBuildVersionChange(targetVersion, {
+        reportEdit: () => useStore.getState().setValidationMessage('The build changed. Check the update again.'),
       });
+      if (change) onReview(change);
     } finally {
       setChecking(false);
     }
   };
 
   return (
-    <div className="tree-update" role="region" aria-label="Tree update">
-      <button type="button" onClick={() => { void checkUpdate(); }} disabled={checking} className="ui-button">
-        {checking ? 'Checking…' : draft ? `Save draft and copy to ${targetVersion}` : `Copy to ${targetVersion}`}
-      </button>
-      {error && <span role="alert">{error}</span>}
-    </div>
+    <button type="button" className="tree-update ui-button" aria-haspopup="dialog"
+      aria-disabled={checking} aria-busy={checking} onClick={() => { void checkUpdate(); }}>
+      <ControlIcon name="update" size={16} />
+      {checking ? 'Checking…' : `Update to ${targetVersion}`}
+    </button>
   );
 }
