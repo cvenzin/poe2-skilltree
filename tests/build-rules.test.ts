@@ -74,7 +74,7 @@ describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
   it.each(['set1', 'set2'] as const)('supports Weapon Master beyond 24 specialized points in %s', (mode) => {
     const state = ready(data, 'Mercenary', 'Mercenary2');
     const base = addPath(data, EMPTY_ALLOCATION, 'Mercenary', 'Mercenary2', '8272');
-    const next = addPath(data, base, 'Mercenary', 'Mercenary2', version === '1.0.0' ? '28975' : '712', mode);
+    const next = addPath(data, base, 'Mercenary', 'Mercenary2', version.startsWith('1.0.') ? '28975' : '712', mode);
     expect(countBudgets(next, 'Mercenary2', data)[mode]).toBeGreaterThan(24);
     expect(effectiveBudgetCaps(next, 'Mercenary2', data)).toEqual({ passive: 123, weaponSet: 124 });
     expect(state.tryAllocate(next, data)).toBe(true);
@@ -191,7 +191,7 @@ describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
     const ascendancy = useStore.getState().allocation;
     state.requestNodeAllocation('52', data);
     state.setAllocationMode('set1');
-    const dependent = version === '1.0.0' ? '36333' : '33393';
+    const dependent = version.startsWith('1.0.') ? '36333' : '33393';
     state.requestNodeAllocation(dependent, data);
     expect(useStore.getState().allocation.set1).toEqual(new Set([dependent]));
     state.setAllocationMode('shared');

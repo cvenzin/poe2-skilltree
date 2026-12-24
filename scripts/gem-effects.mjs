@@ -70,7 +70,8 @@ export function gemEffect(gem, html) {
         gem.tier && !['Elemental_Penetration', 'Skeletal_Sniper'].includes(gem.id))) {
     throw Error('Check gem page for ' + gem.id);
   }
-  const description = fields(popup, 'secDescrText')[0]?.replace('cvausing', 'causing').replace('bythose', 'by those');
+  const description = fields(popup, 'secDescrText')[0]?.replace('cvausing', 'causing').replace('bythose', 'by those')
+    .replaceAll('[HitDamage|Hit]', 'Hit');
   const sections = popup.split('<div class="hybridHeader gemTabs">').map(part => readSection(part, skill));
   const stats = sections.filter(section => !section.heading).flatMap(section => section.lines);
   const triggered = sections.filter(section => section.heading && section.lines.length);
@@ -80,6 +81,15 @@ export function gemEffect(gem, html) {
       ...properties.filter(p => p.includes(':') && !p.startsWith('Tier:')),
       ...fields(popup, 'requirements'), ...stats,
     ];
+    // In 1.0.1 the target count and distance are split across two incomplete lines.
+    if (gem.id === 'Herald_of_Plague') {
+      const count = details.indexOf('Each Poison affecting enemies you kill is Spread to (3—5) enemies within metres');
+      const range = details.indexOf('Each Poison affecting enemies you Kill is Spread to an enemy within (1.6—1.8) metres');
+      if (count >= 0 && range >= 0) {
+        details[range] = details[range].replace('an enemy', '(3—5) enemies');
+        details.splice(count, 1);
+      }
+    }
     const summary = skillSummaries[gem.id];
     if (!summary || !description || !details.some(line => line.startsWith('Level:'))) {
       throw Error('Missing skill data for ' + gem.id);

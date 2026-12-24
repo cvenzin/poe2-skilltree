@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { TreeData } from '../../data/types';
 import type { PathingContext } from '../../interaction/pathingContext';
 import type { MountContext } from './types';
-import { passiveRadii } from '../../interaction/pathing';
+import { entwinedRadius, passiveRadii } from '../../interaction/pathing';
 import { ringRadiusForWrap, destroyChildren } from './nodes';
 import { isUnlockConstraintSatisfied } from '../../data/normalize';
 
@@ -64,16 +64,13 @@ export function applyJewelOverlay(
   if (!node || node.isBlighted) return;
   const wrap = wraps.get(hovered.nodeKey);
   if (!wrap) return;
-  const radii = passiveRadii(data);
-
-  // Keystone hover, Entwined Realities allocated → visualise the Medium Radius
-  // that defines which non-keystone passives become free-allocatable. Drawn in
+  // Keystone hover previews the range for disconnected allocation. Drawn in
   // the same violet as the unlock-highlight rings so it reads as the same
   // mechanic. Works for any keystone (allocated or not) for build planning.
   if (node.isKeystone && pathing?.entwinedActive) {
     const pos = worldContainer.toLocal(wrap.getGlobalPosition());
     const ring = new Graphics()
-      .circle(pos.x, pos.y, radii.medium)
+      .circle(pos.x, pos.y, entwinedRadius(data))
       .stroke({ color: UNLOCK_RING_COLOR, width: 4, alpha: 0.55 });
     ring.eventMode = 'none';
     layer.addChild(ring);
@@ -82,6 +79,7 @@ export function applyJewelOverlay(
 
   if (!node.isJewelSocket) return;
 
+  const radii = passiveRadii(data);
   const pos = worldContainer.toLocal(wrap.getGlobalPosition());
 
   // Draw Large first so the inner rings paint on top — useful when one

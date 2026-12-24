@@ -1,5 +1,5 @@
 // Sources and version scope are documented in docs/node-interaction.md.
-const reviewed = new Set(['0.5.0', '0.5.1', '0.5.2', '0.5.5', '1.0.0']);
+const reviewed = new Set(['0.5.0', '0.5.1', '0.5.2', '0.5.5', '1.0.0', '1.0.1']);
 const terms = new Map<string, string>([
   ['Recently', 'During the last 4 seconds.'],
   ['Presence', 'The area around you where certain effects apply. It moves with you.'],

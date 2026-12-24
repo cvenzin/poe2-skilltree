@@ -99,7 +99,7 @@ function rebuildSpriteContents(
   state: NodeState
 ): void {
   destroyChildren(wrap);
-  const sprites = spritesForNode(node, state);
+  const sprites = spritesForNode(node, state, atlases.atlases.get('frame')?.textures);
   if (sprites.icon) addSprite(wrap, atlases, sprites.icon.atlas, sprites.icon.key, placeholderDot());
   if (sprites.frame) addSprite(wrap, atlases, sprites.frame.atlas, sprites.frame.key, null);
 }
@@ -157,7 +157,7 @@ export function drawNodes(
 }
 
 function buildNodeSprite(node: import('../../data/types').TreeNode, atlases: AtlasBundle): Container | null {
-  const sprites = spritesForNode(node);
+  const sprites = spritesForNode(node, 'idle', atlases.atlases.get('frame')?.textures);
   const wrap = new Container();
 
   // Z-order: icon (square 34×34 art) goes UNDER the frame ring so the frame

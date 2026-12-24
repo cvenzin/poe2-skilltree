@@ -1,4 +1,5 @@
 import type { TreeData, TreeNode } from '../data/types';
+import { isReleaseTree } from '../data/versions';
 import { hasThirdSet } from '../state/weaponMasteries';
 import { computeLockedKeys, isPassivePlaceholder } from '../data/normalize';
 import {
@@ -182,19 +183,19 @@ export function buildBlockedKeys(
   return blocked;
 }
 
-/** Druid Oracle's "Entwined Realities" ascendancy notable (skill 32905):
- *  "Non-Keystone Passive Skills in Medium Radius of allocated Keystone Passive
- *  Skills can be allocated without being connected to your tree."
- *
- *  PoE 2 Medium Radius is 1150 × the 1.2 passive-tree distance multiplier.
- *  See docs/passive-tree-effects.md for sources and export cross-checks. */
+/** See docs/passive-tree-effects.md for sources and export cross-checks. */
 const ENTWINED_REALITIES_SKILL_ID = 32905;
 export const MEDIUM_RADIUS = 1380;
 const legacyRadii = { small: 1200, medium: MEDIUM_RADIUS, large: 1560 };
 const releaseRadii = { small: 840, medium: 966, large: 1092 };
 
 export function passiveRadii(data: TreeData) {
-  return data.version === '1.0.0' ? releaseRadii : legacyRadii;
+  return isReleaseTree(data.version) ? releaseRadii : legacyRadii;
+}
+
+export function entwinedRadius(data: TreeData) {
+  // 1.0.1 changes only Entwined Realities to Very Large (1500 × 1.2 × 0.7).
+  return data.version === '1.0.1' ? 1260 : passiveRadii(data).medium;
 }
 
 export function isEntwinedRealitiesActive(
@@ -229,7 +230,7 @@ export function computeEntwinedAllocatableKeys(
   }
   if (keystonePoints.length === 0) return new Set();
 
-  const radiusSq = passiveRadii(data).medium ** 2;
+  const radiusSq = entwinedRadius(data) ** 2;
   const out = new Set<string>();
   for (const [key, n] of Object.entries(data.nodes)) {
     if (!isEntwinedEligible(key, n, lockedKeys)) continue;

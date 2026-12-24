@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { gemById, nameOf, skillById, socketGem, tips } from '../data/gemCatalogue';
+import { isReleaseTree } from '../data/versions';
 import { MAX_SKILLS, MAX_SOCKETS, type SkillRow } from '../state/gemPlan';
 import { useStore } from '../state/store';
 import DialogHeader from './DialogHeader';
@@ -52,7 +53,7 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
     setRows(remaining);
     select(remaining[0]?.[0]);
   }
-  const needsPassive = version === '1.0.0' && ((selected === 'Demon_Magus' && !shared.has('13174')) ||
+  const needsPassive = isReleaseTree(version) && ((selected === 'Demon_Magus' && !shared.has('13174')) ||
     (selected === 'Summon_Infernal_Hound' && !shared.has('17754')));
   const missingSpell = selected === 'Demon_Magus' && !row?.slice(1).some(id => skillById(id));
   return <dialog className="ui-dialog gem-dialog" ref={dialog} aria-labelledby="gem-heading"
@@ -123,8 +124,8 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
       </section>
     </div>
     <footer className="ui-dialog-actions">
-      <small><a className="ui-link" href="https://poe2db.tw/us/Skill_Gems" target="_blank" rel="noopener noreferrer">PoE2DB · 1.0</a>
-        {version !== '1.0.0' ? ' · May differ from this patch' : ` · ${count} socketed`}</small>
+      <small><a className="ui-link" href="https://poe2db.tw/us/Skill_Gems" target="_blank" rel="noopener noreferrer">PoE2DB · 1.0.1</a>
+        {version !== '1.0.1' ? ' · May differ from this patch' : ` · ${count} socketed`}</small>
       <button className="ui-button" type="button" onClick={close}>Cancel</button>
       <button className="ui-button ui-primary" type="button" onClick={apply} disabled={!rows.length && !saved}>Save skills</button>
     </footer>

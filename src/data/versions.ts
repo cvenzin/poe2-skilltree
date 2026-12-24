@@ -1,8 +1,12 @@
 // Bundled trees in public/trees/<version>/, newest first.
 // Follow the repository's update-poe2-tree skill when importing a version.
 
-export const VERSIONS = ['1.0.0', '0.5.5', '0.5.2', '0.5.1', '0.5.0'] as const;
-export const DEFAULT_VERSION: (typeof VERSIONS)[number] = '1.0.0';
+export const VERSIONS = ['1.0.1', '1.0.0', '0.5.5', '0.5.2', '0.5.1', '0.5.0'] as const;
+export const DEFAULT_VERSION: (typeof VERSIONS)[number] = '1.0.1';
+
+export function isReleaseTree(version: string | null | undefined) {
+  return version === '1.0.0' || version === '1.0.1';
+}
 
 /** Offer the current default across release lines, including 0.5.x → 1.0.0. */
 export function getPatchUpdateVersion(version: string | null): string | null {

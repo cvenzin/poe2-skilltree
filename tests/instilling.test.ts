@@ -80,7 +80,7 @@ describe.each(VERSIONS)('instilling metadata in %s', (version) => {
     const tree = normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData);
     const anoints = Object.values(tree.nodes).filter((node) => node.isBlighted);
     // 0.5.0 has unnamed placeholders; do not backfill newer recipe data.
-    expect(anoints).toHaveLength(version === '0.5.0' ? 0 : version === '1.0.0' ? 18 : 17);
+    expect(anoints).toHaveLength(version === '0.5.0' ? 0 : version.startsWith('1.0.') ? 18 : 17);
     for (const node of anoints) {
       expect(node.recipe).toHaveLength(3);
       for (const id of node.recipe!) {

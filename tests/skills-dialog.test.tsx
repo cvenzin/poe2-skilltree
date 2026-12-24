@@ -5,7 +5,7 @@ import SkillsDialog from '../src/ui/SkillsDialog';
 
 const state = {
   ascendancyId: 'Witch1' as string | null,
-  activeVersion: '1.0.0',
+  activeVersion: '1.0.1',
   allocation: { shared: new Set<string>() },
   gems: undefined as GemPlan | undefined,
 };

@@ -21,8 +21,8 @@ describe.each(VERSIONS)('passive previews in %s', (version) => {
 
   it('keeps ordinary passives searchable while blocked for every editing mode', () => {
     const keys = visibleSearchMatches('hidden', data, null, empty);
-    expect(keys).toHaveLength(version === '1.0.0' ? 15 : 2);
-    if (version === '1.0.0') expect(keys.filter((key) => data.nodes[key]?.isNotable)).toHaveLength(9);
+    expect(keys).toHaveLength(version.startsWith('1.0.') ? 15 : 2);
+    if (version.startsWith('1.0.')) expect(keys.filter((key) => data.nodes[key]?.isNotable)).toHaveLength(9);
     const pathing = buildPathingContext(data, startNodeKeyForClass('Witch', data), null,
       frontierKeysFor(data, 'Witch', null), EMPTY_ALLOCATION);
     for (const key of keys) {

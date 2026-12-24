@@ -69,8 +69,8 @@ describe.each(VERSIONS)('passive effects in export %s', (version) => {
   });
 
   it('previews, commits, restores and cascades real nodes near the radius boundary in every mode', () => {
-    // Oasis moved. Resolute Reprisal is 953 units away in 1.0.0, Shock Chance 1328 in 0.5.x.
-    const dependent = version === '1.0.0' ? '56860' : '4';
+    // Distances from Oasis are 1236 (1.0.1), 953 (1.0.0) and 1328 (0.5.x).
+    const dependent = version === '1.0.1' ? '13030' : version === '1.0.0' ? '56860' : '4';
     const start = startNodeKeyForClass('Druid', data);
     const roots = frontierKeysFor(data, 'Druid', 'Druid1');
     let base = EMPTY_ALLOCATION;

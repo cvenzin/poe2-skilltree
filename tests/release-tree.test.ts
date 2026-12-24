@@ -7,7 +7,7 @@ import type { RawTreeData } from '../src/data/types';
 import { DEFAULT_CLASS, DEFAULT_VERSION, getPatchUpdateVersion } from '../src/data/versions';
 import { visibleSearchMatches } from '../src/interaction/search';
 import { passiveTooltipNode } from '../src/interaction/passiveEffects';
-import { computeEntwinedAllocatableKeys, passiveRadii } from '../src/interaction/pathing';
+import { computeEntwinedAllocatableKeys, entwinedRadius, passiveRadii } from '../src/interaction/pathing';
 import { proposeNodeEdit } from '../src/interaction/nodeActions';
 import { buildAllocation } from '../src/state/allocation';
 import { countBudgets, effectiveBudgetCaps } from '../src/state/budgets';
@@ -19,6 +19,7 @@ import { useStore } from '../src/state/store';
 const version = '1.0.0';
 const raw = JSON.parse(readFileSync('public/trees/1.0.0/data.json', 'utf8')) as RawTreeData;
 const data = normalizeTreeData(raw, version);
+const patch = normalizeTreeData(JSON.parse(readFileSync('public/trees/1.0.1/data.json', 'utf8')) as RawTreeData, '1.0.1');
 const state = useStore.getState;
 
 beforeEach(() => {
@@ -44,7 +45,6 @@ it('loads per-node connections once, preserving straight links, arcs and the ups
 
 it('selects only named, populated ascendancies', () => {
   const names = data.playableClassIndices.map((i) => data.classes[i]!.name);
-  expect(DEFAULT_VERSION).toBe(version);
   expect(names[0]).toBe(DEFAULT_CLASS);
   expect(names).toHaveLength(10);
   expect(data.playableAscendancyIds.size).toBe(26);
@@ -58,11 +58,12 @@ it('selects only named, populated ascendancies', () => {
   }
 });
 
-it('offers 1.0.0 directly on every installed older tree', () => {
-  for (const older of ['0.5.0', '0.5.1', '0.5.2', '0.5.5']) {
-    expect(getPatchUpdateVersion(older)).toBe(version);
+it('offers 1.0.1 directly on every installed older tree', () => {
+  expect(DEFAULT_VERSION).toBe('1.0.1');
+  for (const older of ['0.5.0', '0.5.1', '0.5.2', '0.5.5', '1.0.0']) {
+    expect(getPatchUpdateVersion(older)).toBe(DEFAULT_VERSION);
   }
-  for (const current of [null, version, 'unknown', '1.1.0']) {
+  for (const current of [null, DEFAULT_VERSION, 'unknown', '1.1.0']) {
     expect(getPatchUpdateVersion(current)).toBeNull();
   }
 });
@@ -99,7 +100,11 @@ it('finds mana and stealth on the same node even before its prerequisite is met'
     .toEqual(['10451', '25226', '40171']);
 });
 
-it('allocates and round-trips every variant with one paid choice and its parent', () => {
+it.each([
+  ['1.0.0', data, 47],
+  ['1.0.1', patch, 45],
+] as const)('allocates and round-trips every variant in %s with one paid choice and its parent', (version, data, expected) => {
+  useStore.setState({ activeVersion: version, status: { kind: 'ready', version, data, atlases: {} as never } });
   let total = 0;
   for (const [key, node] of Object.entries(data.nodes)) {
     if (!node.variantEffects) continue;
@@ -124,7 +129,7 @@ it('allocates and round-trips every variant with one paid choice and its parent'
       total++;
     }
   }
-  expect(total).toBe(47);
+  expect(total).toBe(expected);
 });
 
 it('reveals only the selected Warband and cascades its passives on replacement', () => {
@@ -165,4 +170,41 @@ it('shrinks the Oracle radius and keeps fractional sword range visible under Hul
   expect(keys.has('2672')).toBe(false);
   const titan = buildAllocation(['30115'], [], []);
   expect(passiveTooltipNode(data.nodes['9762']!, data, titan, 'Warrior1').stats?.[0]).toMatch(/^\+0\.1 metres/);
+});
+
+it('keeps jewel radii and expands only the Oracle range in 1.0.1', () => {
+  expect(passiveRadii(patch)).toEqual(passiveRadii(data));
+  expect(entwinedRadius(patch)).toBe(1260);
+  const keys = computeEntwinedAllocatableKeys(patch, new Set(['32905', '52']), 'Druid1', new Set());
+  expect(keys.has('28267')).toBe(true); // 1255.7 from Zealot's Oath
+  expect(keys.has('32764')).toBe(false); // 1275.8
+});
+
+it('keeps class overrides and new clusters searchable without exposing free quest choices in 1.0.1', () => {
+  expect(classOverrides(patch, 'Witch')['3823']?.name).toBe('Power of the Dead');
+  expect(visibleSearchMatches('Harmony of Elements', patch, null, new Set())).toContain('16395');
+  expect(patch.nodes['52660']).toBeUndefined();
+  expect(patch.nodes['51539']).toBeUndefined();
+  expect(Object.values(patch.nodes).some(n => n.id?.startsWith('QuestFlagRewardPassive'))).toBe(false);
+  expect(patch.playableAscendancyIds.size).toBe(26);
+  expect(patch.classes[patch.playableClassIndices[0]!]!.name).toBe(DEFAULT_CLASS);
+  expect(patch.edges).toHaveLength(6638);
+  for (const key of patch.constrainedNodeKeys) {
+    for (const skill of patch.nodes[key]!.unlockConstraint!.nodes) expect(patch.nodeBySkillId.has(skill)).toBe(true);
+  }
+});
+
+it('carries a 1.0.0 Path Seeker variant into a positioned 1.0.1 option and exports its own ID', () => {
+  state().setClass('Ranger');
+  state().setAscendancy('Ranger3');
+  state().requestNodeAllocation('12795', data);
+  state().requestNodeAllocation('44871', data);
+  const original = readSnapshot(version)!;
+  const copied = reconcileSnapshot(original, patch)!;
+  expect(copied.shared).toEqual(original.shared);
+  expect(patch.nodes['12795']?.variantParent).toBeUndefined();
+  expect(patch.nodes['12795']?.out).toContain('44871');
+  const build = createGggBuild({ ...copied, version: '1.0.1' }, patch, 'Pathfinder', 'https://example.com/');
+  expect(build.passives).toContain('AscendancyRanger3Notable8_1');
+  expect(reconcileShareHash(decodeShareHash(new URL(build.link).hash)!, patch)?.shared).toContain('12795');
 });

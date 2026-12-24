@@ -51,10 +51,17 @@ const supports = sorted.filter(g => g.kind === 'support');
 const skills = sorted.filter(g => g.kind !== 'support');
 const supportIds = new Map(supports.map((g, i) => [g.id, i]));
 const layers = [];
-if (skills.length !== 294 || supports.length !== 486) throw Error('Unexpected 1.0 catalogue size');
+if (skills.length !== 294 || supports.length !== 488) throw Error('Unexpected 1.0.1 catalogue size');
+const reuseIcons = process.argv.includes('--reuse-icons');
+if (reuseIcons) {
+  const previous = JSON.parse(readFileSync(catalogue, 'utf8')).skills;
+  if (skills.length !== previous.length || skills.some((s, i) => previous[i].id !== s.id)) {
+    throw Error('Skill order changed. Regenerate the icon sheet.');
+  }
+}
 for (const [i, skill] of skills.entries()) {
   const path = 'gem-cache/' + skill.id;
-  layers.push({
+  if (!reuseIcons) layers.push({
     input: await sharp(root + '/' + path + '.webp').resize(64, 64).png().toBuffer(),
     top: Math.floor(i / 16) * 64, left: i % 16 * 64,
   });
@@ -68,6 +75,6 @@ for (const [i, skill] of skills.entries()) {
 }
 if (skills.some(g => !g.options.length)) throw Error('Missing support options');
 console.log('No recommendations', skills.filter(g => !g.recommended.length).map(g => g.id));
-await sharp({create: {width: 1024, height: Math.ceil(skills.length / 16) * 64,
+if (!reuseIcons) await sharp({create: {width: 1024, height: Math.ceil(skills.length / 16) * 64,
   channels: 4, background: '#0000'}}).composite(layers).webp({quality: 86}).toFile('public/skills-1.0.webp');
 writeCatalogue(enrich(skills), enrich(supports));

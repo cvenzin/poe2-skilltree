@@ -1,4 +1,5 @@
 import type { TreeData, TreeNode } from './types';
+import { isReleaseTree } from './versions';
 
 // Only the starting region changes. Cache the small set of replacements,
 // keeping the original graph keys, allocation flags and table IDs.
@@ -6,7 +7,7 @@ const cache = new WeakMap<TreeData, Map<string, Record<string, TreeNode>>>();
 const empty: Record<string, TreeNode> = {};
 
 export function classOverrides(data: TreeData, className: string | null): Record<string, TreeNode> {
-  if (!className || data.version !== '1.0.0') return empty;
+  if (!className || !isReleaseTree(data.version)) return empty;
   let byClass = cache.get(data);
   if (!byClass) {
     byClass = new Map();

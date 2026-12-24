@@ -54,10 +54,11 @@ describe.each(VERSIONS)('bundled export %s', (version) => {
       rendered.push(...Object.entries(classOverrides(data, cls.name)));
     }
     const missing: string[] = [];
+    const frames = new Set(Object.keys(atlases.get('frame')!.frames));
     for (const [key, node] of rendered) {
       if (node.ascendancyId && !data.playableAscendancyIds.has(node.ascendancyId)) continue;
       for (const state of ['idle', 'preview', 'allocated'] as const) {
-        const sprites = spritesForNode(node, state);
+        const sprites = spritesForNode(node, state, frames);
         for (const sprite of [sprites.icon, sprites.frame]) {
           if (sprite && !atlases.get(sprite.atlas)?.frames[sprite.key]) missing.push(`${key}/${state}/${sprite.key}`);
         }

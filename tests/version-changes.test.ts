@@ -34,6 +34,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('latest tree-version selection', () => {
+  it('reviews the removed Shaper of Winter before copying a Stormweaver to 1.0.1', async () => {
+    const tree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
+    useStore.setState({ activeVersion: '1.0.0', status: { kind: 'ready', version: '1.0.0', data: tree('1.0.0'), atlases: {} as never } });
+    const shared = ['13673', '61985', '29398', '18849'];
+    useStore.getState().loadSnapshot({ className: 'Sorceress', ascendancyId: 'Sorceress1', shared, set1: [], set2: [] });
+    vi.mocked(loadTreeData).mockResolvedValue(tree('1.0.1'));
+    const reviewLosses = vi.fn<(change: BuildVersionChange) => void>();
+    await changeBuildVersion('1.0.1', { reviewLosses });
+    const change = reviewLosses.mock.calls[0]![0];
+    expect(change.droppedKeys).toEqual(['18849']);
+    expect(commitBuildVersionChange(change)).toBe('saved');
+    expect(useBuildLibrary.getState().library.builds.map(b => b.snapshot.shared)).toEqual([shared, shared.slice(0, 3)]);
+  });
+
   it('reviews retained Witch bonuses before copying, rejects stale edits and preserves the source', async () => {
     const tree = (version: string) => normalizeTreeData(JSON.parse(readFileSync(`public/trees/${version}/data.json`, 'utf8')) as RawTreeData, version);
     const source = { className: 'Witch', ascendancyId: null, shared: ['4739'], set1: [], set2: [] };

@@ -28,7 +28,7 @@ it('provides readable effect summaries and source details for the full gem catal
   expect(skills.filter(g => g.kind === 'skill')).toHaveLength(231);
   expect(skills.filter(g => g.kind === 'spirit')).toHaveLength(60);
   expect(skills.filter(g => g.kind === 'granted')).toHaveLength(3);
-  expect(supports).toHaveLength(486);
+  expect(supports).toHaveLength(488);
   for (const gem of [...skills, ...supports]) {
     const { id, tags, name, effect, penalty, description, stats, triggered } = gem;
     expect(['', tags, name, 'Support'], id).not.toContain(effect.trim());
@@ -38,6 +38,18 @@ it('provides readable effect summaries and source details for the full gem catal
     expect([effect, penalty, description, ...lines].join(' '), id)
       .not.toMatch(/<[^>]*>|&\w+;|\[|\{\d+\}|between %|undefined|every seconds|Advanced Thaumaturgy/);
   }
+});
+
+it('offers the 1.0.1 supports at their cutting tiers and keeps updated poison effects searchable', () => {
+  for (const [skill, support, tier] of [
+    ['Gas_Arrow', 'Toxic_Residue', 3], ['Escape_Shot', 'Scattered_Fragments', 5],
+  ] as const) {
+    const options = (level: number) => supportChoices(skillById(skill)!, level).map(c => c.gem.id);
+    expect(options(tier - 1)).not.toContain(support);
+    expect(options(tier)).toContain(support);
+  }
+  expect(matchesGem(skillById('Cobra_Lash')!, 'non-necrotic poison')).toBe(true);
+  expect(skillById('Herald_of_Plague')!.stats.join(' ')).toContain('(3—5) enemies within (1.6—1.8) metres');
 });
 
 it('preserves level ranges, reservations, and searchable active and Spirit effects', () => {

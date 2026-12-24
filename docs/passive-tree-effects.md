@@ -1,17 +1,23 @@
 # Passive effects on tree planning
 
 The bundled GGG exports remain unchanged. Allocation rules and derived tooltip
-values use these adapters for the bundled 0.5.x and 1.0.0 trees.
+values use these adapters for the bundled 0.5.x and 1.0.x trees.
 
-## Variant skills and starting regions in 1.0.0
+## Variant skills and starting regions in 1.0.x
 
 For each `isMultipleChoiceVariant` skill, the normalizer resolves
 `variantEffects` against `skillOverrides`. Each effect becomes a positionless
 option with its upstream skill key. The existing multiple-choice rules charge
 one point for the chosen option and keep the parent free. Path Seeker restores
-the two alternate starts and their four-point bonuses. Lessons in War uses
+the two alternate starts and their four-point bonuses in 1.0.0. In 1.0.1 the
+export supplies both options as positioned nodes with the same keys, exits
+and bonuses. Lessons in War uses
 the chosen effect as the gate for four warband skills. Four overlapping blank
 slots are excluded from search, rendering and allocation.
+
+The 19 disconnected `QuestFlagRewardPassive` records in 1.0.1 represent
+campaign rewards. Normalization omits them before expanding their variants.
+The planner does not track quest completion or grant those bonuses.
 
 The current class's `overridePairs` control starting-region icons, names and
 stats while allocation uses the original graph keys. Two Druid pairs refer
@@ -36,12 +42,21 @@ limits previews and switching ascendancy removes the old overlay registrations.
 ## Entwined Realities and radius previews
 
 Allocation, cascade retention and the Oracle keystone hover ring use the same
-Medium radius. The jewel preview shows all three sizes in world units.
+patch-specific distance. Jewel previews still show three sizes in world units.
 
-| Tree | Small | Medium | Large |
-| --- | ---: | ---: | ---: |
-| 0.5.x | 1200 | 1380 | 1560 |
-| 1.0.0 | 840 | 966 | 1092 |
+| Tree | Small | Medium | Large | Entwined Realities |
+| --- | ---: | ---: | ---: | ---: |
+| 0.5.x | 1200 | 1380 | 1560 | 1380 |
+| 1.0.0 | 840 | 966 | 1092 | 966 |
+| 1.0.1 | 840 | 966 | 1092 | 1260 |
+
+[GGG's 1.0.1 notes](https://pathofexile2.com/community/post/24252) and
+[PoE2DB](https://poe2db.tw/us/Entwined_Realities) change Entwined Realities
+to Very Large. The planner estimates 1260 world units using the
+[Very Large base radius](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/Data.lua)
+of 1500 × 1.2 × 0.7. The export's `keystonesInRadius` entries still stop at
+Medium. The wiki's [Entwined Realities](https://www.poe2wiki.net/wiki/Entwined_Realities)
+page still described Medium on December 24, 2026.
 
 [GGG's 1.0.0 patch notes](https://pathofexile2.com/community/post/683)
 reduce jewel radii by 30%. Applying the same Medium change to Entwined

@@ -203,11 +203,12 @@ ascendancy connection is independent of the weapon-set branch.
 
 ## In-game Build Planner export
 
-For 1.0.0 variant skills the planner exports the positioned passive ID and
+For 1.0.x variant skills the planner exports the positioned passive ID and
 recommends the option through `additional_text`. The embedded link restores
 the exact choice. [GGG's BuildPassive documentation](https://www.pathofexile.com/developer/docs/game#buildplanner)
 lists `weapon_set` indices 0–2 and has no separate variant field. Whether the
 client accepts an override ID directly is unverified.
+Path Seeker's 1.0.1 options have their own positions and export their own IDs.
 
 The file includes Main and Sets 1 and 2. Weapon Mastery nodes include
 `additional_text` naming their assigned set. Set 3 allocations are preserved

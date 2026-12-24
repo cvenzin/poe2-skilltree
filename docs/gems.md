@@ -25,7 +25,7 @@ an active spell such as Fireball. Fire spells can summon Raging Spirits as of
 
 Use **Add skill** to add another skill. Skill tips are editorial suggestions.
 The editor leaves passives unchanged and checks the two Infernalist grants
-on the 1.0.0 tree. It does not simulate equipment, Spirit, attributes, socket
+on both 1.0.x trees. It does not simulate equipment, Spirit, attributes, socket
 unlocks, support families with different names, or all meta trigger rules.
 A listed support may apply to only one component of a skill.
 
@@ -44,14 +44,17 @@ the gems. The passive list in that file stays unchanged.
 
 ## Data and attribution
 
-Game data and skill artwork © Grinding Gear Games. English 1.0 snapshot
-retrieved on December 20, 2026 from PoE2DB's [skill](https://poe2db.tw/us/Skill_Gems),
+Game data and skill artwork © Grinding Gear Games. English 1.0.1 snapshot
+retrieved on December 24, 2026 from PoE2DB's [skill](https://poe2db.tw/us/Skill_Gems),
 [Spirit](https://poe2db.tw/us/Spirit_Gems) and [support](https://poe2db.tw/us/Support_Gems)
 gemcutting lists and individual skill pages. The catalogue includes the
 231 ordinary and 60 Spirit skills in those lists, three additional grants
-and 486 tiered supports. Lineage supports and other grants are outside this
-snapshot. English descriptions and stats come from the 294 skill and 486 support
-pages retrieved December 22, 2026 for 1.0. Fluke's source
+and 488 tiered supports, including Toxic Residue and Scattered Fragments.
+Lineage supports and other grants are outside this snapshot. Descriptions,
+stats and support links use all 294 skill and 488 support pages. The original
+December 20 icon sheet retains the same skill order. Herald of Plague combines
+the separate distance and target count lines, following the 3–5 targets in
+[GGG's patch notes](https://pathofexile2.com/community/post/24252). Fluke's source
 omits the lower bound on cost recovery, so only the maximum is shown.
 Missing Overwhelm, shatter and hit interval values are marked unspecified.
 Untranslated internal stat keys are omitted, including some quality effects.
@@ -65,6 +68,8 @@ in that directory as `skill-index.html`, `spirit-index.html` and
 `support-index.html`. Under `gem-cache/`, use each skill's PoE2DB URL slug
 for its page (`<slug>.html`) and the skill summary's icon (`<slug>.webp`).
 Include each support's English page in the same directory as `<slug>.html`.
+Use `--reuse-icons` for a full catalogue refresh with unchanged artwork.
+This skips the WebP inputs and checks that every skill still has the same index.
 To refresh active, Spirit and granted skill text from those skill pages, run
 `node scripts/gen-gems.mjs <directory> --skills-only`. Review the summaries
 and optional drawbacks in `scripts/skill-summaries.json` against the individual

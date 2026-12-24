@@ -6,14 +6,15 @@ for the tree. Input behavior follows the pointer being used: a mouse on a
 phone-sized screen uses desktop interactions, and touch on a larger screen
 uses mobile interactions.
 
-## Ascendancy variants in 1.0.0
+## Ascendancy variants in 1.0.x
 
 Click or tap a variant skill, or use Alt+Enter on its search result, to
 inspect the options. The first action opens a dialog. Choosing an option
 commits its path. Reopen the skill to change the choice or remove the node.
 Replacements go through the existing review for dependent branches.
 Searching for an option selects its visible parent on the tree.
-Traditions of Combat retains separate clickable option nodes.
+Traditions of Combat retains separate clickable option nodes. Path Seeker
+uses the chooser in 1.0.0 and separate clickable nodes in 1.0.1.
 
 For Lessons in War the chooser lists each Warband's four passives from left
 to right. **Preview** temporarily frames that group on the tree and shows its
@@ -183,8 +184,8 @@ Ordinary hover keeps its original appearance and follows the pointer.
 
 The [local glossary](../src/data/passiveKeywords.ts) uses the export's tag
 even when the displayed word differs. Unsupported terms and versions stay
-plain. The definitions cover shared meanings in 0.5.0, 0.5.1, 0.5.2, 0.5.5
-and 1.0.0. Review them before enabling a new version. Reference material
+plain. The definitions cover shared meanings in 0.5.0, 0.5.1, 0.5.2, 0.5.5,
+1.0.0 and 1.0.1. Review them before enabling a new version. Reference material
 includes the [PoE2DB keyword glossary](https://poe2db.tw/us/Keywords),
 [0.5.0 patch notes](https://www.pathofexile.com/forum/view-thread/3932540)
 and [1.0.0 patch notes](https://poe2db.tw/us/Version_1.0.0).

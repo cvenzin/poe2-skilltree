@@ -23,8 +23,11 @@ export function normalizeTreeData(raw: RawTreeData, version?: string): TreeData 
   // Socket"), and show empty radius rings on hover. Removing them here keeps
   // render / search / pathing / hover consistent from one place. Safe because
   // nothing connects to them (no edge references their keys).
+  // 1.0.1 also includes disconnected campaign rewards. Exclude them before
+  // expanding variants so their choices can't become passive allocations.
   const nodes = Object.fromEntries(
-    Object.entries(raw.nodes).filter(([, n]) => !n.id?.startsWith('voices_jewel_slot'))
+    Object.entries(raw.nodes).filter(([, n]) => !n.id?.startsWith('voices_jewel_slot') &&
+      !(n.id?.startsWith('QuestFlagRewardPassive') && !n.in.length && !n.out.length))
   );
   expandVariants(nodes, raw);
 

@@ -10,7 +10,7 @@ Live: <https://poe2planner.app/>
 
 - [Skills & supports](docs/gems.md) lets you search gems, filter supports by tier and include your selections in saved builds and shared links.
 
-- The default 1.0.0 tree has 10 playable classes and 26 ascendancies, including
+- The default 1.0.1 tree has 10 playable classes and 26 ascendancies, including
   Duelist (Master at Arms and Knight) and Shadow (Assassin and Infiltrator).
   Saved builds and links keep their own tree version.
 - Click or tap a variant passive to choose its effect. Search also finds
@@ -27,7 +27,7 @@ Live: <https://poe2planner.app/>
   Class, ascendancy and build switches clear the field and cancel pending searches.
   Enter uses the text currently in the field even before the debounce finishes;
   focused results retain the surrounding paths and clusters on narrow screens too.
-- Starting passives in 1.0.0 automatically show the selected class's icons,
+- Starting passives in 1.0.x automatically show the selected class's icons,
   names and bonuses.
 - [Locked passives](docs/node-interaction.md#locked-passives) appear dimmed with dotted
   paths. Click or tap to inspect their prerequisites. Choose Oracle to reveal its
@@ -136,9 +136,8 @@ and enable **Enforce HTTPS** once GitHub has provisioned the certificate.
 DNS is managed at Porkbun and points the apex domain and `www` to GitHub Pages.
 This repository deploys through GitHub Actions, so a `CNAME` file is not required.
 
-Vite uses the major and minor numbers of `DEFAULT_VERSION` in page and social
-titles (for example, 1.0 for 1.0.0). Social descriptions and structured data
-keep the full default version. The About panel shows the active tree version
+Vite uses the full `DEFAULT_VERSION` in the planner's page and social titles,
+social descriptions and structured data. The About panel shows the active tree version
 and uses `data-nosnippet` to keep its controls out of search snippets.
 Edit `src/siteMetadata.ts` to change the title or the description shared by
 search, the About panel and the no-JavaScript fallback.

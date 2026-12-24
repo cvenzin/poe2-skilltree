@@ -14,9 +14,9 @@ const planner = readFileSync('index.html', 'utf8');
 const guide = readFileSync('guides/export-to-poe2/index.html', 'utf8');
 
 describe('public page metadata', () => {
-  it.each([['1.0.0', '1.0'], ['1.1.3', '1.1'], ['2.10.0', '2.10']])(
-    'shows only the release in the title for tree %s', (version, release) => {
-      expect(plannerTitle(version)).toBe(`PoE2 Passive Skill Tree Planner – Path of Exile 2 (${release})`);
+  it.each(['1.0.0', '1.0.1', '1.1.3', '2.10.0'])(
+    'keeps the full patch in the title for tree %s', version => {
+      expect(plannerTitle(version)).toBe(`PoE2 Passive Skill Tree Planner – Path of Exile 2 (${version})`);
     },
   );
 

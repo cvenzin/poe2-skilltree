@@ -1,0 +1,260 @@
+{
+    "frames": {
+        "frame:KeystoneFrameUnallocated": {
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 109,
+                "h": 111
+            }
+        },
+        "frame:KeystoneFrameCanAllocate": {
+            "frame": {
+                "x": 109,
+                "y": 0,
+                "w": 109,
+                "h": 111
+            }
+        },
+        "frame:KeystoneFrameAllocated": {
+            "frame": {
+                "x": 218,
+                "y": 0,
+                "w": 109,
+                "h": 111
+            }
+        },
+        "frame:AscendancyFrameNotableUnallocated": {
+            "frame": {
+                "x": 0,
+                "y": 111,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameNotableCanAllocate": {
+            "frame": {
+                "x": 103,
+                "y": 111,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameNotableAllocated": {
+            "frame": {
+                "x": 206,
+                "y": 111,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameMultichoiceUnallocated": {
+            "frame": {
+                "x": 0,
+                "y": 213,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameMultichoiceCanAllocate": {
+            "frame": {
+                "x": 103,
+                "y": 213,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameMultichoiceAllocated": {
+            "frame": {
+                "x": 206,
+                "y": 213,
+                "w": 103,
+                "h": 102
+            }
+        },
+        "frame:AscendancyFrameNormalUnallocated": {
+            "frame": {
+                "x": 327,
+                "y": 0,
+                "w": 80,
+                "h": 80
+            }
+        },
+        "frame:AscendancyFrameNormalCanAllocate": {
+            "frame": {
+                "x": 327,
+                "y": 80,
+                "w": 80,
+                "h": 80
+            }
+        },
+        "frame:AscendancyFrameNormalAllocated": {
+            "frame": {
+                "x": 327,
+                "y": 160,
+                "w": 80,
+                "h": 80
+            }
+        },
+        "frame:OracleFrameNotableUnallocated": {
+            "frame": {
+                "x": 0,
+                "y": 315,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:OracleFrameNotableCanAllocate": {
+            "frame": {
+                "x": 76,
+                "y": 315,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:OracleFrameNotableAllocated": {
+            "frame": {
+                "x": 152,
+                "y": 315,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:NotableFrameUnallocated": {
+            "frame": {
+                "x": 228,
+                "y": 315,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:NotableFrameCanAllocate": {
+            "frame": {
+                "x": 304,
+                "y": 315,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:NotableFrameAllocated": {
+            "frame": {
+                "x": 407,
+                "y": 0,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:JewelFrameUnallocated": {
+            "frame": {
+                "x": 407,
+                "y": 76,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:JewelFrameCanAllocate": {
+            "frame": {
+                "x": 407,
+                "y": 152,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:JewelFrameAllocated": {
+            "frame": {
+                "x": 407,
+                "y": 228,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:BlightedNotableFrameUnallocated": {
+            "frame": {
+                "x": 407,
+                "y": 304,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:BlightedNotableFrameCanAllocate": {
+            "frame": {
+                "x": 0,
+                "y": 391,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:BlightedNotableFrameAllocated": {
+            "frame": {
+                "x": 76,
+                "y": 391,
+                "w": 76,
+                "h": 76
+            }
+        },
+        "frame:PSSkillFrameHighlighted": {
+            "frame": {
+                "x": 327,
+                "y": 240,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:PSSkillFrameActive": {
+            "frame": {
+                "x": 152,
+                "y": 391,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:PSSkillFrame": {
+            "frame": {
+                "x": 203,
+                "y": 391,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:OracleFrameUnallocated": {
+            "frame": {
+                "x": 254,
+                "y": 391,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:OracleFrameCanAllocate": {
+            "frame": {
+                "x": 305,
+                "y": 391,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:OracleFrameAllocated": {
+            "frame": {
+                "x": 356,
+                "y": 391,
+                "w": 51,
+                "h": 51
+            }
+        },
+        "frame:AscendancyStartNode": {
+            "frame": {
+                "x": 407,
+                "y": 391,
+                "w": 45,
+                "h": 45
+            }
+        }
+    },
+    "meta": {
+        "image": "frame.webp",
+        "scale": "0.5",
+        "size": {
+            "w": 483,
+            "h": 467
+        }
+    }
+}

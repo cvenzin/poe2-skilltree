@@ -1,5 +1,63 @@
 # Tree export imports
 
+## 1.0.1
+
+Imported on 2026-12-24 from [GGG's 1.0.1 commit](https://github.com/grindinggear/poe2-skilltree-export/commit/1a72b08b75823aae3110523a81f164a99511e7e7)
+on `main`, dated 2026-12-23. GGG published no matching tag or release.
+See the [patch notes](https://pathofexile2.com/community/post/24252) and
+[subsequent hotfix](https://pathofexile2.com/community/post/25389).
+All 42 files in `public/trees/1.0.1/` match the
+[source archive](https://codeload.github.com/grindinggear/poe2-skilltree-export/zip/1a72b08b75823aae3110523a81f164a99511e7e7)
+byte for byte. The SHA-256 of `data.json` is
+`568b170cc9eccdefd9a83aef051d8e047eafca1badd6016e0e77e22a839e4e9b`.
+The default is 1.0.1 with Witch first. All five earlier versions remain available.
+
+### Graph and mechanics audit
+
+- Compared with 1.0.0, the 5,630 raw records include 38 added keys and one
+  removed key. Of the retained nodes, 49 changed stats, 17 changed names,
+  nine changed incoming links and six changed outgoing links. The graph has
+  6,638 edges. The class roster, 26 playable ascendancies, starting overrides
+  and 225 unlock constraints remain intact.
+- New clusters include Harmony of Elements, Prospero's Pact and Infinite
+  Incantation. Stormweaver's Shaper of Storms now covers Chill and Shock.
+  Copy review reports the removed Shaper of Winter (18849). Players can
+  choose their new route without overwriting the original.
+- Path Seeker now supplies positioned options 12795 and 57253 with explicit
+  links and four-point grants. The existing choice and budget rules handle
+  both. The remaining 14 variant passives supply 45 override choices.
+  Normalization excludes 19 disconnected quest rewards and their options.
+  The planner does not model quest completion.
+- Entwined Realities uses Very Large for allocation, refunds and preview.
+  The 1260-unit estimate and unchanged jewel sizes are documented in
+  [passive effects](passive-tree-effects.md). Reviewed free skills, point
+  grants, Manifold Master, Traveller's Wisdom, Smith's Masterwork, Hulking
+  Form stat scaling and keyword definitions. The base caps remain 123/24/8
+  with the existing [campaign limitations](weapon-set-support.md#points).
+- GGG changed the Mercenary background and repacked frame and skill
+  atlases. The frame atlas dropped nine alternate jewel frames. Socket
+  rendering uses the supplied `JewelFrame` states when alternate art is
+  absent. The [gem catalogue](gems.md) was refreshed separately.
+
+### Verification
+
+**Passed** — 590 tests across 43 files, production build and lint. The build
+warned about two chunks over 750 kB. Checked all six exports, atlas frames,
+variants, alternate starts, the Oracle boundary, budgets, version copies,
+sharing and export. All 42 files loaded over HTTP. The built page and both
+social titles include 1.0.1.
+
+**Passed** — in-app desktop checks covered a 1.0.0 Stormweaver link and
+copy warning, class and patch switching, search, tooltips, allocating
+Harmony of Elements, both weapon sets, cascade removal, undo/redo, a
+specialization rejection, share and draft reloads, and one-point allocation
+of Desensitisation from Zealot's Oath as Oracle. At 390 × 844 checked
+search, the keystone ring, pointer pan, wheel zoom and socketing Toxic
+Residue into Gas Arrow. No console errors or warnings observed.
+
+**Skipped** — native touch gestures and game-client testing, including
+measurement of the exact Oracle boundary.
+
 ## 1.0.0
 
 Imported on 2026-12-11 from [GGG's release and tag 1.0.0](https://github.com/grindinggear/poe2-skilltree-export/releases/tag/1.0.0),
