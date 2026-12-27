@@ -2,12 +2,14 @@ import type { Viewport } from 'pixi-viewport';
 import type { TreeData } from '../../data/types';
 import { unlocks } from '../../interaction/passiveVisibility';
 import type { MountContext } from './types';
+import type { ReframeCamera } from './viewport';
 
 /** Keep the four slots above the read-only details sheet. The modal prevents
  * edits and panning until the original camera and branch are restored. */
 export function createVariantPreviewCamera(viewport: Viewport, ctx: MountContext, data: TreeData) {
   let original: { x: number; y: number; scale: number } | null = null;
-  return (key: string | null) => {
+  return (key: string | null, reframe?: ReframeCamera) => {
+    if (original && reframe) original = reframe(original);
     if (!key) {
       if (original) {
         viewport.setZoom(original.scale);

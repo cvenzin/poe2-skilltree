@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Container, Graphics } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { SearchClamp } from '../src/render/tree/viewport';
+import { resizeCamera, SearchClamp, treeFrame } from '../src/render/tree/viewport';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { normalizeTreeData } from '../src/data/normalize';
 import type { RawTreeData } from '../src/data/types';
@@ -38,8 +38,43 @@ function tabletCamera() {
     vp.update(16);
   };
   useStore.setState({ searchPanelRight: 408 });
-  return { vp, act, fit, left, right };
+  return { vp, world, act, fit, left, right };
 }
+
+it('refits the visible tree as each axis becomes free of the world clamp', () => {
+  const { vp, world, fit } = tabletCamera();
+  const frame = treeFrame(world, { minX: 1300, minY: 1200, maxX: 9300, maxY: 9200 });
+  const ctx = { fitScale: fit, treeFitScale: vp.findFit(frame.width, frame.height) };
+  vp.setZoom(ctx.treeFitScale);
+  vp.moveCenter(frame);
+  resizeCamera(vp, 1280, 720, frame, ctx);
+  expect(vp.center.x).toBeCloseTo(world.width / 2);
+  expect(vp.center.y).toBeCloseTo(frame.y);
+  resizeCamera(vp, 390, 844, frame, ctx);
+  expect(vp.center.x).toBeCloseTo(frame.x);
+  expect(vp.center.y).toBeCloseTo(world.height / 2);
+  vp.moveCenter(4800, vp.center.y);
+  resizeCamera(vp, 430, 890, frame, ctx);
+  expect(vp.center.x).toBeCloseTo(4800);
+  vp.destroy({ children: true });
+});
+
+it('keeps a panned branch at the same zoom and screen centre when resizing', () => {
+  const { vp, world, fit } = tabletCamera();
+  const frame = treeFrame(world, { minX: 1000, minY: 1000, maxX: 9000, maxY: 9000 });
+  const ctx = { fitScale: fit, treeFitScale: vp.findFit(frame.width, frame.height) };
+  vp.setZoom(0.4);
+  vp.moveCenter(6100, 3300);
+  for (const [width, height] of [[390, 844], [1280, 720], [768, 870]] as const) {
+    resizeCamera(vp, width, height, frame, ctx);
+    vp.update(16);
+    expect(vp.scale.x).toBeCloseTo(0.4);
+    expect(vp.toScreen(6100, 3300).x).toBeCloseTo(width / 2);
+    expect(vp.toScreen(6100, 3300).y).toBeCloseTo(height / 2);
+    expect(vp.plugins.get('clamp-zoom')?.options.minScale).toBe(Math.min(width, height) / 10000);
+  }
+  vp.destroy({ children: true });
+});
 
 it('keeps a whole-tree overview beside Build through viewport clamping and restores the original camera', () => {
   const { vp, act, fit, left, right } = tabletCamera();

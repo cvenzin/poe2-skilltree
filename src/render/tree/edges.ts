@@ -98,7 +98,7 @@ function makeEdgeRedraw(
   group.onRender = () => {
     const zoom = ctx.viewport?.scale.x ?? 1;
     const mode = useStore.getState().allocationMode;
-    for (const state of EDGE_STATES) layers[state].setZoom(zoom, ctx.edgeReferenceScale, ctx.app?.renderer.resolution, mode);
+    for (const state of EDGE_STATES) layers[state].setZoom(zoom, ctx.treeFitScale, ctx.app?.renderer.resolution, mode);
   };
   return (allocation, previewPath) => {
     redrawEdgeLayers(layers, edges, allocation, previewPath, edgeCtxFrom(ctx));

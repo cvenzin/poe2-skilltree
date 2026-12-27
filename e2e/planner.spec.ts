@@ -17,6 +17,58 @@ test('the default tree renders and the lazy skills dialog loads', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Skills & supports' })).toBeVisible();
 });
 
+const portrait = { width: 390, height: 844 };
+const landscape = { width: 1280, height: 720 };
+
+async function expectOverview(page: Page, view: 'default' | 'zoomed-out') {
+  const { width, height } = page.viewportSize()!;
+  // Exclude controls and attribution, then trim the dark background.
+  // Check the tree's size too so a blank or cropped canvas cannot pass.
+  const clip = { x: 0, y: 80, width, height: height - 160 };
+  const size = Math.min(width, height);
+  await expect(async () => {
+    const screenshot = await page.screenshot({ clip });
+    const { info } = await sharp(screenshot).trim({ threshold: 25 }).toBuffer({ resolveWithObject: true });
+    const x = Math.abs(info.trimOffsetLeft!) + info.width / 2;
+    const y = Math.abs(info.trimOffsetTop!) + info.height / 2;
+    expect(info.width / size).toBeGreaterThan(view === 'default' ? 0.75 : 0.4);
+    expect(info.width / size).toBeLessThan(view === 'default' ? 0.98 : 0.7);
+    const tolerance = view === 'default' && width < height ? 0.02 : 0.05;
+    expect(Math.abs(x - width / 2)).toBeLessThan(size * tolerance);
+    expect(Math.abs(y - clip.height / 2)).toBeLessThan(size * 0.05);
+  }).toPass({ timeout: 5000 });
+}
+
+for (const view of ['default', 'zoomed-out'] as const) {
+  test(`the ${view} tree stays centred through portrait and landscape resizes`, async ({ page }) => {
+    await page.getByRole('button', { name: 'Collapse toolbar' }).click();
+    if (view === 'zoomed-out') {
+      await page.mouse.move(landscape.width / 2, landscape.height / 2);
+      await page.mouse.wheel(0, 1200);
+    }
+    await page.mouse.move(10, 10);
+    await expectOverview(page, view);
+    await page.setViewportSize(portrait);
+    await expectOverview(page, view);
+    await page.setViewportSize(landscape);
+    await expectOverview(page, view);
+  });
+}
+
+test('clearing a search after a resize restores the fitted overview', async ({ page }) => {
+  const search = page.getByRole('searchbox');
+  await search.fill(passive);
+  await search.press('Enter');
+  await page.getByRole('button', { name: 'Collapse toolbar' }).click();
+  await page.setViewportSize(portrait);
+  await expect(async () => {
+    await page.mouse.move(portrait.width / 2, portrait.height / 2);
+    await expect(page.getByRole('region', { name: 'Node inspection' })).toContainText(passive, { timeout: 500 });
+  }).toPass({ timeout: 5000 });
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expectOverview(page, 'default');
+});
+
 async function confirmPath(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'New attribute nodes' });
   const description = await dialog.getByText(/Path cost:/).innerText();

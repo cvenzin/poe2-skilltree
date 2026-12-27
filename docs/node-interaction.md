@@ -127,6 +127,10 @@ Filters follow visible tree nodes and selected ascendancy. Allocated includes
 shared nodes and all weapon sets. It updates on edits, undo and redo even with
 the toolbar closed. Only positioned nodes can receive a search ring.
 
+Resizing the window or rotating a phone refits the default overview and
+the fully zoomed-out view. When exploring a branch, the camera keeps the
+same zoom and the same point at the centre as far as the tree bounds allow.
+
 Search framing uses the space beside the expanded desktop Build panel.
 Collapsing the panel gives the camera the full width. Small overview searches
 keep bright rings. Above 16 results the rings fade progressively, reaching

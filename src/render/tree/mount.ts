@@ -1,7 +1,7 @@
 import type { TreeData } from '../../data/types';
 import type { AtlasBundle } from '../atlas';
 import type { MountContext } from './types';
-import { createPixiApp, createViewport, computeFitScale, configureViewport, setInitialCamera, attachResizeObserver } from './viewport';
+import { createPixiApp, createViewport, configureViewport, treeFrame, attachResizeObserver } from './viewport';
 import { computeWorldBounds, computeMainTreeBounds } from './geometry';
 import { Container, Graphics } from 'pixi.js';
 import { attachTouchTargets } from './touchTargets';
@@ -103,7 +103,7 @@ export async function mount(
   const removalLayer = new Graphics();
   removalLayer.eventMode = 'none';
   worldContainer.addChild(removalLayer);
-  ctx.fitScale = computeFitScale(app, world);
+  ctx.fitScale = viewport.findFit(world.width, world.height);
 
   let searchPulsing = false;
   let lastRingScale = viewport.scale.x;
@@ -235,16 +235,21 @@ export async function mount(
   });
   console.log(`[TreeCanvas] drew ${drawn} main-tree nodes, ${data.edges.length} edges; initial ascendancy=${propsRef.current.ascendancyId ?? '(none)'}`);
 
-  configureViewport(viewport, app, world, ctx.reduceMotion);
+  configureViewport(viewport, world, ctx.fitScale, ctx.reduceMotion);
   attachGestureSuppression(viewport, ctx);
   ctx.removeTouchTargets = attachTouchTargets(app.canvas, ctx);
-  const mainTree = computeMainTreeBounds(data);
-  setInitialCamera(viewport, app, world, mainTree, null);
-  ctx.edgeReferenceScale = viewport.scale.x;
-  if (savedCamera) setInitialCamera(viewport, app, world, mainTree, savedCamera);
-  ctx.observer = attachResizeObserver(host, app, viewport, world, ctx, () => {
+  const frame = treeFrame(world, computeMainTreeBounds(data));
+  ctx.treeFitScale = viewport.findFit(frame.width, frame.height);
+  viewport.setZoom(savedCamera?.scale ?? ctx.treeFitScale);
+  viewport.moveCenter(savedCamera ?? frame);
+  ctx.observer = attachResizeObserver(host, app, viewport, frame, ctx, reframe => {
     const state = useStore.getState();
-    if (!state.variantPreview) handleSearchCameraTransition(viewport, world, ctx.fitScale,
+    if (state.preSearchCamera) {
+      const preSearchCamera = reframe(state.preSearchCamera);
+      if (preSearchCamera !== state.preSearchCamera) useStore.setState({ preSearchCamera });
+    }
+    if (state.variantPreview) previewVariant(state.variantPreview, reframe);
+    else handleSearchCameraTransition(viewport, world, ctx.fitScale,
       ctx.nodeWraps, worldContainer, ctx.reduceMotion, state, state, true);
   });
   const loop = startRenderLoop(app, viewport, () => searchPulsing);

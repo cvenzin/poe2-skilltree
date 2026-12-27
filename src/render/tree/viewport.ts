@@ -71,7 +71,9 @@ export async function createPixiApp(host: HTMLDivElement): Promise<Application> 
   const app = new Application();
   await app.init({
     autoStart: false,            // scene render loop wakes only when needed
-    resizeTo: host,
+    // The host observer resizes the renderer and the camera together.
+    width: host.clientWidth,
+    height: host.clientHeight,
     antialias: true,
     backgroundAlpha: 0,           // page background bleeds through
     resolution: window.devicePixelRatio || 1,
@@ -100,8 +102,7 @@ export function createViewport(app: Application, world: WorldSize): Viewport {
   return vp;
 }
 
-export function configureViewport(vp: Viewport, app: Application, world: WorldSize, reduceMotion: boolean): void {
-  const fitScale = computeFitScale(app, world);
+export function configureViewport(vp: Viewport, world: WorldSize, fitScale: number, reduceMotion: boolean): void {
   vp.drag({ mouseButtons: 'left' })
     // Reduced motion: kill the wheel smoothing so each tick zooms instantly.
     .wheel({ smooth: reduceMotion ? 0 : 10, percent: 0.1, interrupt: true })
@@ -116,71 +117,82 @@ export function configureViewport(vp: Viewport, app: Application, world: WorldSi
 /** Breathing room around the main tree on initial fit (fraction of its bbox). */
 const INITIAL_FIT_PADDING = 0.06;
 
-/**
- * Initial camera state on (re)load. If a `saved` camera is supplied (the user
- * just switched class/ascendancy without unmounting the canvas) restore that
- * — clamps already configured on the viewport keep it in range. Otherwise
- * frame the *visible main tree* (not the full padded world, which includes
- * room for ascendancy backdrops). Falls back to `vp.fit(true)` if no main-tree
- * bbox is available.
- */
-export function setInitialCamera(
-  vp: Viewport,
-  app: Application,
-  world: WorldSize,
-  mainTree: NodeBounds | null,
-  saved: { x: number; y: number; scale: number } | null,
-): void {
-  if (saved) {
-    vp.scale.set(saved.scale);
-    vp.moveCenter(saved.x, saved.y);
-    return;
-  }
-  if (!mainTree) {
-    vp.fit(true);
-    return;
-  }
-  const w = mainTree.maxX - mainTree.minX;
-  const h = mainTree.maxY - mainTree.minY;
-  const fitW = w * (1 + 2 * INITIAL_FIT_PADDING);
-  const fitH = h * (1 + 2 * INITIAL_FIT_PADDING);
-  const scale = Math.min(app.renderer.width / fitW, app.renderer.height / fitH);
-  vp.scale.set(scale);
-  // worldContainer is offset by (-world.minX, -world.minY), so a world-space
-  // centre (mx, my) lives at viewport coord (mx - world.minX, my - world.minY).
-  const cx = (mainTree.minX + mainTree.maxX) / 2 - world.minX;
-  const cy = (mainTree.minY + mainTree.maxY) / 2 - world.minY;
-  vp.moveCenter(cx, cy);
+interface TreeFrame { x: number; y: number; width: number; height: number }
+interface Camera { x: number; y: number; scale: number }
+export type ReframeCamera = (camera: Camera) => Camera;
+
+/** Centre and padded size of the visible tree in viewport coordinates. */
+export function treeFrame(world: WorldSize, bounds: NodeBounds | null): TreeFrame {
+  if (!bounds) return { x: world.width / 2, y: world.height / 2, width: world.width, height: world.height };
+  const padding = 1 + 2 * INITIAL_FIT_PADDING;
+  return {
+    x: (bounds.minX + bounds.maxX) / 2 - world.minX,
+    y: (bounds.minY + bounds.maxY) / 2 - world.minY,
+    width: (bounds.maxX - bounds.minX) * padding,
+    height: (bounds.maxY - bounds.minY) * padding,
+  };
 }
 
-export function computeFitScale(app: Application, world: WorldSize): number {
-  return Math.min(app.renderer.width / world.width, app.renderer.height / world.height);
+// The world clamp can push an untouched overview away from the main tree's
+// centre. Undo that offset on resize, while keeping any deliberate pan.
+function overviewCenter(current: number, target: number, visible: number, world: number): number {
+  const half = Math.min(visible, world) / 2;
+  const clamped = Math.max(half, Math.min(target, world - half));
+  return Math.abs(current - clamped) < 1e-6 ? target : current;
+}
+
+export function resizeCamera(
+  vp: Viewport,
+  width: number,
+  height: number,
+  frame: TreeFrame,
+  ctx: Pick<MountContext, 'fitScale' | 'treeFitScale'>,
+): ReframeCamera {
+  // resize() keeps the old top-left transform and runs the zoom clamp.
+  // Capture the focal point and fit dimensions before changing either.
+  const { x, y } = vp.center;
+  const scale = vp.scale.x;
+  const { screenWidth, screenHeight, worldWidth, worldHeight } = vp;
+  const { fitScale, treeFitScale } = ctx;
+  const minimum = Math.min(width / worldWidth, height / worldHeight);
+  vp.plugins.get('clamp-zoom')!.options.minScale = minimum;
+  vp.resize(width, height);
+  const overview = vp.findFit(frame.width, frame.height);
+  ctx.fitScale = minimum;
+  ctx.treeFitScale = overview;
+
+  // Search and variant previews can hide a fitted camera during rotation.
+  // Apply the same rules to their return positions as to the visible view.
+  const reframe: ReframeCamera = camera => {
+    if (camera.scale === fitScale) return { ...camera, scale: minimum };
+    if (camera.scale !== treeFitScale) return camera;
+    return {
+      x: overviewCenter(camera.x, frame.x, screenWidth / treeFitScale, worldWidth),
+      y: overviewCenter(camera.y, frame.y, screenHeight / treeFitScale, worldHeight),
+      scale: overview,
+    };
+  };
+  const next = reframe({ x, y, scale });
+  vp.setZoom(next.scale);
+  vp.moveCenter(next);
+  return reframe;
 }
 
 export function attachResizeObserver(
   host: HTMLDivElement,
   app: Application,
   vp: Viewport,
-  world: WorldSize,
+  frame: TreeFrame,
   ctx: MountContext,
-  onResize: () => void,
+  onResize: (reframe: ReframeCamera) => void,
 ): ResizeObserver {
   const ro = new ResizeObserver(() => {
-    const changed = vp.screenWidth !== app.renderer.width || vp.screenHeight !== app.renderer.height;
-    vp.resize(app.renderer.width, app.renderer.height, world.width, world.height);
-    const fitScale = computeFitScale(app, world);
-    ctx.fitScale = fitScale;
-    vp.clampZoom({ minScale: fitScale, maxScale: MAX_ZOOM });
-    // If the window shrank past the current camera state, the tree no longer
-    // fits — animate back to fit-to-screen so it stays in view.
-    if (vp.scale.x < fitScale) {
-      vp.animate({
-        scale: fitScale,
-        time: ctx.reduceMotion ? 0 : 200,
-        ease: 'easeInOutCubic',
-      });
-    }
-    if (changed) onResize();
+    const { clientWidth: width, clientHeight: height } = host;
+    if (!width || !height || (vp.screenWidth === width && vp.screenHeight === height)) return;
+
+    app.renderer.resize(width, height);
+    const reframe = resizeCamera(vp, width, height, frame, ctx);
+    onResize(reframe);
     ctx.requestRender?.();
   });
   ro.observe(host);
