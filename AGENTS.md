@@ -24,26 +24,34 @@ changing behavior and update them when supported behavior changes.
 
 - [Weapon-set support](docs/weapon-set-support.md) covers allocation, pathing,
   budgets, weapon-set visuals, and build serialization.
+- [Attribute selection](docs/attribute-selection.md) covers travel-node choices and defaults.
+- [Skills and supports](docs/gems.md) covers gem plans and catalogue updates.
 - [Build library](docs/build-library.md) covers storage, restore, and sharing.
 - [Node interaction](docs/node-interaction.md) covers pointer, touch, and
   keyboard behavior.
 - [Passive tree effects](docs/passive-tree-effects.md) covers special passive
   mechanics.
+- [Tree imports](docs/tree-imports.md) records provenance, audits, and known limitations.
 
 ## Commands and verification
 
-- Install dependencies with `npm ci` using the committed lockfile.
-- `npm run dev` starts Vite; `npm run preview` serves the production build.
-- Run relevant targeted tests during development. Before completing
-  application-code changes, run `npm test`, `npm run build`, and `npm run lint`.
-- Vitest regression tests live in `tests/` and cover allocation, pathing, budgets,
-  history, persistence, sharing, and every bundled export's data/atlas compatibility.
-- Add or update regression coverage when the existing suite would miss a
-  meaningful behavior or compatibility change.
+- Use Node.js 26 and `npm ci` with the committed lockfile. `npm run dev`
+  starts Vite and `npm run preview` serves the production build.
+- Run targeted tests during development. For routine application changes, run
+  `npm run lint`, `npm test`, and `npm run build`.
+- For tree imports and release verification, use the [full CI workflow](.github/workflows/deploy.yml) instead.
+  Run `npm run lint`, `npm run test:coverage` (includes `npm test`),
+  `npm run build`, `npm run check:bundles`, then `npm run test:e2e`.
+  See [README](README.md#continuous-integration) for Chromium setup and thresholds.
+  Playwright serves the fresh production build on port 4173.
+- Vitest tests in `tests/` cover planner rules and every registered export's
+  data and atlases. Playwright tests in `e2e/` exercise browser workflows.
+  Add regression coverage for meaningful gaps.
 - Perform manual browser checks for affected runtime behavior when the
   environment permits.
-  - For allocation, check path preview and commit, cascade removal, both weapon
-    sets, budget rejection, and undo/redo.
+  - For allocation, check path preview and commit, cascade removal, budget
+    rejection, undo/redo, and all available weapon sets. Where supported,
+    unlock and refund Manifold Master and check Set 3 and mastery assignments.
   - For persistence, check share round-trips, reload, and legacy builds.
   - For rendering, check asset loading, missing frames, version/class switching,
     and resource cleanup.
@@ -82,18 +90,22 @@ npm run dev -- --host 0.0.0.0 --port 5188 --strictPort
 
 ## Behavior to preserve
 
-- Each allocated node belongs to exactly one of `shared`, `set1`, or `set2`.
-  Shared paths connect using shared nodes only. Each weapon-set branch connects
-  through `shared` plus its own set. Removing shared nodes must prune dependent
-  branches.
+- Each allocated node belongs to exactly one of `shared`, `set1`, `set2`, or
+  `set3`. Shared paths use shared nodes only. Each weapon-set branch can use
+  shared nodes and its own nodes. Removing a shared node prunes dependent branches.
+- Manifold Master unlocks Set 3. Weapon Masteries stay shared with separate
+  assignments per set. Refunding the unlock clears Set 3 and assignments together.
 - Allocation sets and undo/redo snapshots are immutable. Return fresh objects
   for changes so Zustand and history retain correct identity and contents.
 - Validate passive totals per weapon set and specialization limits independently.
   Keep ascendancy accounting separate. Verify mechanics and patch applicability
   before changing these rules or constants.
-- Preserve legacy localStorage builds (`allocated` becomes `shared`) and share
-  links with only `n=`. Keep class names, ascendancy IDs, node keys, and version
-  handling stable. Boot precedence is URL hash, saved build, then defaults.
+- Preserve legacy localStorage builds (`allocated` becomes `shared`) and
+  links with `v=` and `c=` that encode all allocations in `n=`. Keep class names,
+  ascendancy IDs, node keys, and version handling stable.
+- Boot prefers a valid share link, then the active saved snapshot, then defaults.
+  Only unnamed drafts with no allocations or gems auto-upgrade to the default.
+  Explicit version changes create a copy and preserve the source build.
 - Handle upstream export quirks in normalization or rendering adapters. Respect
   playable class/ascendancy filtering and unlock constraints across pathing
   and search.
@@ -103,48 +115,34 @@ npm run dev -- --host 0.0.0.0 --port 5188 --strictPort
 
 ## File size and cohesion
 
-Prefer cohesive modules with clear responsibilities. Use the whole file's line
-count as a cue to review whether it has independent responsibilities.
+Review the whole file for independent responsibilities around 200–300 lines
+for components, hooks, services, and utilities, 300–400 for pages and containers,
+and 400–500 for tests. Generated files and upstream exports are exempt.
 
-- Consider refactoring React components, hooks, services, and utilities around
-  200–300 lines.
-- Consider refactoring page and container components around 300–400 lines.
-- Consider splitting test files around 400–500 lines.
-- Group types, interfaces, and configuration by concept.
+Group types, interfaces, and configuration by concept. Extract cohesive pieces
+when it improves readability, testing, or maintenance during related work.
+Keep unrelated refactors out of focused changes.
 
-During related work, extract cohesive pieces when doing so improves readability,
-testing, or maintainability. Keep unrelated refactors out of focused changes.
-Generated files and upstream exports are exempt.
+## PoE 2 sources
 
-## PoE 2 sources and tree updates
+Check publication dates and the relevant patch. Distinguish released content
+from previews, unused records, and historical behavior.
 
-Check publication dates, patch applicability, and whether content is released,
-previewed, unused, or historical.
+- Use GGG's [news](https://pathofexile2.com/en/news) and [community forum](https://pathofexile2.com/en/community)
+  for announcements, game status, patch notes, hotfixes, and developer
+  clarifications from 1.0 onward. Use the [Early Access patch archive](https://www.pathofexile.com/forum/view-forum/2212)
+  for older patches. Prefer GGG staff posts when resolving conflicts.
+  Community discussion and bug reports alone cannot confirm behavior.
+- Use the [PoE 2 Wiki](https://www.poe2wiki.net/wiki/Path_of_Exile_2_Wiki)
+  for mechanics and terminology and [PoE2DB](https://poe2db.tw/) for stat
+  wording and cross-checking passives, skills, and items.
+- The selected [GGG export](https://github.com/grindinggear/poe2-skilltree-export)
+  is authoritative for bundled tree data. Preserve original files, provenance,
+  and attribution. Verify executable rules and game compatibility separately.
 
-- **Official announcements and clarifications.** Use [GGG's official PoE 2 forums](https://www.pathofexile.com/forum/view-category/poe2)
-  for announcements, game status, and developer clarifications. Prefer GGG-authored
-  posts. Distinguish community discussion and bug reports from confirmed GGG information.
-- **Tree data and assets.** Use GGG's official [export releases](https://github.com/grindinggear/poe2-skilltree-export/releases)
-  and [version-labelled commits on the default branch](https://github.com/grindinggear/poe2-skilltree-export/commits/main/).
-  Preserve versioned exports, exact upstream provenance, and attribution. Keep
-  exports intact and make application-specific adaptations in code.
-- **Patch-specific behavior.** Check [GGG's Early Access patch notes](https://www.pathofexile.com/forum/view-forum/2212)
-  for version-specific changes. Use official GGG material to resolve conflicts.
-- **Mechanics and terminology.** Use the [Path of Exile 2 Wiki](https://www.poe2wiki.net/wiki/Path_of_Exile_2_Wiki)
-  for mechanics and game context. Use PoE 2 mechanics that apply to the tree's patch.
-- **Game-data cross-checks.** Use [PoE2DB](https://poe2db.tw/) for stat wording
-  and cross-checking passives, skills, and items.
+## Repository skills
 
-The selected, versioned GGG export is authoritative for bundled tree data.
-Verify executable allocation rules and gameplay compatibility separately from
-stat wording and data import checks.
-
-For requests to check for new tree exports, import one, or update bundled exports,
-follow the [tree-import skill](.agents/skills/update-poe2-tree/SKILL.md). Audit new
-and changed tree-modifying passives against supported metadata and special-case
-logic. Follow the skill's mechanics checklist, preserve older-version behavior,
-and document unsupported or unverified effects.
-
-You can select a candidate export as the default locally for verification. Ship
-it as the default only after critical schema, atlas, allocation, and serialization
-checks pass. Report remaining limitations.
+- Use [update-poe2-tree](.agents/skills/update-poe2-tree/SKILL.md) to check
+  for new GGG tree exports, import a version, or update bundled trees.
+- Use [poe2-build-analysis](.agents/skills/poe2-build-analysis/SKILL.md) for
+  build advice, damage calculations, and skill or support comparisons.
