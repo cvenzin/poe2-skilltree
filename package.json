@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
-    "pixi-viewport": "^6.0.3",
+    "pixi-viewport": "^7.1.0",
     "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
