@@ -81,7 +81,8 @@
   .tree-search__count { order: 1; flex: 1 0 100%; max-width: none; padding: 0 0 6px 24px; box-sizing: border-box; }
 }
 @media (min-width: 1025px) and (pointer: fine) {
-  .tree-search:has(input:focus) .tree-search__shortcuts {
+  .tree-search:has(input:focus) .tree-search__shortcuts,
+  .tree-toolbar[data-search-press]:active .tree-search__shortcuts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

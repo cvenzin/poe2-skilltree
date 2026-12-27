@@ -127,7 +127,12 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
   }
 
   return (
-    <div ref={panel} className="tree-toolbar" role="region" aria-label="Build planner">
+    <div ref={panel} className="tree-toolbar" role="region" aria-label="Build planner"
+      onPointerDownCapture={(event) => {
+        // Blur hides the shortcut row before mouseup, moving buttons out from under the pointer.
+        // Sample focus before each press. CSS limits the hold to the active press.
+        event.currentTarget.toggleAttribute('data-search-press', document.activeElement === searchRef.current);
+      }}>
       <header className="toolbar-header">
         <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="32" height="32" alt="" />
         <span className="toolbar-title">Build planner</span>

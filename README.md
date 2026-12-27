@@ -110,9 +110,9 @@ Use Node.js 26 (also used by CI).
 ```bash
 npm ci
 npm run dev      # vite dev server with HMR
-npm run build    # tsc -b && vite build, output to dist/
+npm run build    # type-check and build dist/ with a Vite manifest
 npm run preview  # serve dist/ locally
-npm run lint     # Oxlint (configuration in .oxlintrc.json)
+npm run lint     # Oxlint, warnings fail the check
 npm test         # Vitest regression suite, including all bundled tree exports
 ```
 
@@ -122,9 +122,38 @@ through `oxlint-tsgolint`. The ESLint migration maps 94 rules; unsupported rules
 and experimental nursery rules are omitted. TypeScript's strict compiler checks
 remain enabled for the app and tests.
 
-Tests, lint, and the production build run on pull requests targeting `main` and
-pushes to `main`. The workflow publishes `dist/` to GitHub Pages after successful
-checks on `main`. See [.github/workflows/deploy.yml].
+### Continuous integration
+
+After `npm ci`, run the same checks as [.github/workflows/deploy.yml] locally.
+
+```bash
+npm run lint
+npm run test:coverage
+npm run build
+npm run check:bundles
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
+
+- `test:coverage` runs `npm test` with V8 coverage. Open `coverage/index.html`
+  for details. Lines and branches must each reach 70% across `src/`. Pathing,
+  allocation, persistence and share hash handling each require 95% of lines
+  and 90% of branches. Raise the thresholds in `vite.config.ts` as coverage grows.
+- [Bundle checks](scripts/check-bundles.ts) follow static JavaScript imports in
+  the production manifest. The planner has a 340 kB gzip budget. Opening
+  Skills & supports can add 170 kB, excluding already loaded chunks.
+- [Playwright](e2e/) starts a production preview on `127.0.0.1:4173` and stops
+  it after testing. Rebuild after changing app code. The tests use Chromium
+  to exercise the canvas, editing both trees, attribute choices, ascendancy
+  variants, undo/redo, sharing and the mobile toolbar. When changing the
+  default tree, review the named routes and point costs in the browser tests.
+  Failures leave screenshots and traces in `test-results/`.
+
+Pull requests targeting `main` and pushes to `main` run these checks. GitHub
+Actions keeps coverage reports and browser failure artifacts for seven days.
+Only successful builds on `main` publish `dist/` to GitHub Pages.
+[Dependabot](.github/dependabot.yml) checks npm and GitHub Actions weekly,
+grouping minor and patch updates by ecosystem and leaving major upgrades separate.
 
 [.github/workflows/deploy.yml]: .github/workflows/deploy.yml
 

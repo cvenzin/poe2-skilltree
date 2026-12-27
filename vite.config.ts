@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +16,21 @@ export default defineConfig({
     'import.meta.env.TREE_PATCH': JSON.stringify(DEFAULT_VERSION),
   },
   plugins: [react(), sitemapDates()],
+  test: {
+    include: ['tests/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      thresholds: {
+        lines: 70,
+        branches: 70,
+        'src/{interaction/pathing,state/allocation,state/persistence,state/shareHash}.ts': {
+          perFile: true, lines: 95, branches: 90,
+        },
+      },
+    },
+  },
   build: {
     chunkSizeWarningLimit: 750,
     rolldownOptions: {

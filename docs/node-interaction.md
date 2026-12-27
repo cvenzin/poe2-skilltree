@@ -161,7 +161,9 @@ keeps the current view. Normal limits return as you pan or zoom back in.
 
 Search highlights matching nodes on the tree and shows the count or “No matches” for a nonblank query. Stepping
 through results shows the current position and total. On desktop, focused search
-shows keyboard hints. An empty result suggests a shorter search and shows how
+shows keyboard hints. When pressing another toolbar control, the hints stay
+in place until release so the control still receives the click.
+An empty result suggests a shorter search and shows how
 to clear it with Escape. Unlocking or refunding a skill refreshes
 those highlights even with the toolbar collapsed. Enter and Shift+Enter move
 through matches; Alt+Enter opens a separate accessible inspector for the
