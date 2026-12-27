@@ -215,10 +215,12 @@ The highlighted path runs from the Witch start and enters the wide preview
 at the lower left. The generator checks connectivity before cropping.
 As in the planner, a cluster uses its brighter artwork when a connected notable
 is allocated and its darker artwork otherwise.
-The planner and export guide use `passive-tree-square.jpg` (1200 × 1200) for
-`primaryImageOfPage` and Open Graph. The planner also uses it for the
-`WebApplication` image. The interactive tree renders on a canvas, so
-`public/sitemap.xml` lists the square preview explicitly for both pages.
+The planner uses `passive-tree-square.jpg` for its `WebApplication` image.
+The guide displays `guides/export-passive-tree.jpg` beside its introduction.
+This separate illustration was generated from the square tree preview with a
+download symbol in place of the keystone. The icon scripts leave it untouched.
+Each page uses its own 1200 × 1200 image for `primaryImageOfPage`, Open Graph
+and its entry in `public/sitemap.xml`.
 `max-image-preview:large` permits larger search previews. Google decides
 whether to show a thumbnail for each query.
 Both pages keep `passive-tree.jpg` (1200 × 630)

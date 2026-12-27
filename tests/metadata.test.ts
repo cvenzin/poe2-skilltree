@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { addSitemapDates } from '../scripts/sitemap';
 import { DEFAULT_VERSION } from '../src/data/versions';
-import { PLANNER_DESCRIPTION, plannerTitle } from '../src/siteMetadata';
+import { EXPORT_GUIDE_DESCRIPTION, PLANNER_DESCRIPTION, plannerTitle } from '../src/siteMetadata';
 import Attribution from '../src/ui/Attribution';
 import config from '../vite.config';
 
@@ -48,12 +48,22 @@ describe('public page metadata', () => {
     expect(documents.find(doc => doc['@type'] === 'WebApplication')?.description).toContain(DEFAULT_VERSION);
   });
 
-  it('uses square images for search and Open Graph and wide cards for X on both pages', async () => {
+  it('shares the export description across search, social cards and structured data', () => {
+    expect(config.define?.['import.meta.env.EXPORT_GUIDE_DESCRIPTION']).toBe(JSON.stringify(EXPORT_GUIDE_DESCRIPTION));
+    for (const key of ['description', 'og:description', 'twitter:description']) {
+      expect(guide).toContain(`"${key}" content="%EXPORT_GUIDE_DESCRIPTION%"`);
+    }
+    expect(guide).toContain('"description": "%EXPORT_GUIDE_DESCRIPTION%"');
+  });
+
+  it('uses page-specific square images for search and Open Graph and wide cards for X', async () => {
     const wide = 'https://poe2planner.app/passive-tree.jpg';
-    const square = 'https://poe2planner.app/passive-tree-square.jpg';
+    const plannerImage = 'https://poe2planner.app/passive-tree-square.jpg';
+    const guideImage = 'https://poe2planner.app/guides/export-passive-tree.jpg';
+    expect(guide).toContain(`<img src="%BASE_URL%${new URL(guideImage).pathname.slice(1)}"`);
     expect(sitemap).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
     const entries = addSitemapDates(sitemap, () => '2026-12-22').split('<url>');
-    for (const html of [planner, guide]) {
+    for (const [html, square] of [[planner, plannerImage], [guide, guideImage]] as const) {
       const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
       const entry = entries.find(item => item.includes(`<loc>${canonical}</loc>`));
       expect(entry).toContain(`<image:loc>${square}</image:loc>`);
@@ -71,7 +81,7 @@ describe('public page metadata', () => {
       expect(html).toContain(`name="twitter:image" content="${wide}"`);
       expect(html).toContain('name="twitter:card" content="summary_large_image"');
     }
-    for (const [url, height] of [[wide, 630], [square, 1200]] as const) {
+    for (const [url, height] of [[wide, 630], [plannerImage, 1200], [guideImage, 1200]] as const) {
       const metadata = await sharp(`public${new URL(url).pathname}`).metadata();
       expect(metadata).toMatchObject({ format: 'jpeg', width: 1200, height });
     }

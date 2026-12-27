@@ -9,7 +9,9 @@ const sources = {
     'index.html', 'src/App.tsx', 'src/ui', 'src/data/versions.ts', 'src/siteMetadata.ts',
     `public/trees/${DEFAULT_VERSION}/data.json`,
   ],
-  'https://poe2planner.app/guides/export-to-poe2/': ['guides/export-to-poe2/index.html', 'public/guides'],
+  'https://poe2planner.app/guides/export-to-poe2/': [
+    'guides/export-to-poe2/index.html', 'public/guides', 'src/siteMetadata.ts',
+  ],
 };
 
 function git(...args: string[]) {
