@@ -75,6 +75,7 @@
 }
 .tree-search__shortcuts { display: none; }
 @media (max-width: 1024px), (pointer: coarse) {
+  .tree-search input[type=search] { min-height: var(--toolbar-control-height); }
   .tree-search > button { width: 44px; height: 44px; }
 }
 @media (max-width: 359px) {

@@ -66,6 +66,7 @@ describe('latest tree-version selection', () => {
     vi.mocked(loadTreeData).mockResolvedValue(tree('1.0.1'));
     const reviewLosses = vi.fn<(change: BuildVersionChange) => void>();
     await changeBuildVersion('1.0.1', { reviewLosses });
+    expect(reviewLosses).toHaveBeenCalledOnce();
     const change = reviewLosses.mock.calls[0]![0];
     expect(change.droppedKeys).toEqual(['18849']);
     expect(commitBuildVersionChange(change)).toBe('saved');

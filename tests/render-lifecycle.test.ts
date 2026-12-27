@@ -55,7 +55,10 @@ describe('context rendering', () => {
     applyConstraintVisibility(ctx, data);
     expect(wrap.alpha).toBeLessThan(1);
     useStore.setState(useStore.getInitialState(), true);
+    ctx.hoverScaledWrap = applyHoverScale(ctx.nodeWraps, null, '11');
+    expect(ctx.hoverScaledWrap).toBe(wrap);
     swapContext(ctx, data, atlases, 'Witch', null);
+    expect(ctx.hoverScaledWrap).toBeNull();
     expect(ctx.constrainedWraps.has('11')).toBe(false);
     expect(ctx.nodeWraps.has('11')).toBe(false);
     overlay.destroy({ children: true });

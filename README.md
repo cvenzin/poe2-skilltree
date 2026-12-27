@@ -117,12 +117,15 @@ npm test         # Vitest regression suite, including all bundled tree exports
 ```
 
 Lint rules live in `.oxlintrc.json` and use Oxlint's native TypeScript and React
-plugins, including Hooks and Fast Refresh checks. Type-aware promise checks run
-through `oxlint-tsgolint`. The ESLint migration maps 94 rules; unsupported rules
-and experimental nursery rules are omitted. TypeScript's strict compiler checks
-remain enabled for the app and tests.
+plugins, including Hooks and Fast Refresh checks. Type-aware rules check
+promises, exhaustive switches and unsafe use of untyped values in the app.
+Vitest lint rules reject focused or disabled tests and incomplete assertions.
+The app, tests and build tooling use strict TypeScript checks.
 
 ### Continuous integration
+
+The [regression audit](docs/ci-regressions.md) maps past failures to CI checks
+and records the results and limits of reintroducing those faults locally.
 
 After `npm ci`, run the same checks as [.github/workflows/deploy.yml] locally.
 

@@ -101,9 +101,9 @@ export interface AppState extends AttributeState, NodeActionState {
 
   // --- 10a: budgets + undo/redo ---
   /** Immutable allocation + attribute edits, oldest first, capped in buildHistory. */
-  past: BuildEdit[];
+  past: readonly BuildEdit[];
   /** Redo stack, top = most recently undone. */
-  future: BuildEdit[];
+  future: readonly BuildEdit[];
   /** Per-budget rejection counters. Increment when an allocation is rejected
    *  against that budget; the matching chip uses the value as a React `key`
    *  to retrigger its CSS shake animation. Per-budget so a rejection on one

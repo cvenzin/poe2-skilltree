@@ -12,8 +12,22 @@ import config from '../vite.config';
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const planner = readFileSync('index.html', 'utf8');
 const guide = readFileSync('guides/export-to-poe2/index.html', 'utf8');
+const about = renderToStaticMarkup(createElement(Attribution));
 
 describe('public page metadata', () => {
+  it('keeps the project disclaimer on both public pages and in the license', () => {
+    const disclaimer = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
+    for (const text of [readFileSync('LICENSE', 'utf8'), about, guide]) {
+      expect(text.replace(/&(?:#x27|#39|apos);/gi, "'").replace(/\s+/g, ' ')).toContain(disclaimer);
+    }
+  });
+
+  it('directs crawlers to the sitemap on the planner canonical origin', () => {
+    const canonical = planner.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    expect(canonical).toBe('https://poe2planner.app/');
+    expect(readFileSync('public/robots.txt', 'utf8').split(/\r?\n/)).toContain(`Sitemap: ${canonical}sitemap.xml`);
+  });
+
   it.each(['1.0.0', '1.0.1', '1.1.3', '2.10.0'])(
     'keeps the full patch in the title for tree %s', version => {
       expect(plannerTitle(version)).toBe(`PoE2 Passive Skill Tree Planner – Path of Exile 2 (${version})`);
@@ -31,7 +45,6 @@ describe('public page metadata', () => {
     expect(config.define?.['import.meta.env.PLANNER_DESCRIPTION']).toBe(JSON.stringify(PLANNER_DESCRIPTION));
     expect(planner).toContain('name="description" content="%PLANNER_DESCRIPTION%"');
     expect(planner).toContain('<p>%PLANNER_DESCRIPTION%</p>');
-    const about = renderToStaticMarkup(createElement(Attribution));
     expect(about).toMatch(/<div [^>]*data-nosnippet[^>]*><button [^>]*aria-label="About this site"/);
     expect(about).toContain(`<p>${PLANNER_DESCRIPTION}</p>`);
   });

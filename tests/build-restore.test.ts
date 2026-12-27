@@ -96,6 +96,14 @@ describe('returning visitors', () => {
     expect(resolveBootVersion('')).toBe(empty.version);
   });
 
+  it('keeps a gem-only draft on its original version through reload', () => {
+    const draft: BuildSnapshot = { ...empty, gems: { tier: 3, rows: [['Flame_Wall', 'Efficiency_I']] } };
+    setDraft(draft);
+    reload();
+    expect(useStore.getState().activeVersion).toBe(draft.version);
+    expect(readSnapshot(draft.version)).toEqual(draft);
+  });
+
   it('keeps an empty named build on its original version', () => {
     const library = parseLibrary(storage.get(LIBRARY_KEY)!);
     library.builds[0]!.snapshot = empty;

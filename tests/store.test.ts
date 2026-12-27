@@ -42,10 +42,11 @@ describe('budgets and history', () => {
     ...passives.map((key) => [key, {}]),
     ...asc.map((key) => [key, { ascendancyId: 'Witch1' }]),
     ['2000', { isMultipleChoice: true, ascendancyId: 'Witch1' }],
+    ['2001', { isFree: true, ascendancyId: 'Witch1' }],
   ]));
 
   it('counts each active tree separately, with free ascendancy starts and hubs', () => {
-    expect(countBudgets(buildAllocation(['2', '10', '11', '2000'], ['3'], ['4', '5']), 'Witch1', data))
+    expect(countBudgets(buildAllocation(['2', '10', '11', '2000', '2001'], ['3'], ['4', '5']), 'Witch1', data))
       .toEqual({ shared: 1, set1: 1, set2: 2, set3: 0, activeIn1: 2, activeIn2: 3, activeIn3: 1, ascendancy: 1 });
   });
 

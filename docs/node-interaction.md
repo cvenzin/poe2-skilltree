@@ -96,6 +96,10 @@ group. Switching away from Oracle removes those passives and their hit targets.
 
 ## Search filters and camera
 
+On desktop, the shortcut row stays visible through a toolbar press that
+moves focus away from Search. Releasing or cancelling the press ends that
+hold, so the next click also lands on the intended control.
+
 Search matches all terms in any order across a passive's name, stats and
 variant text. Exact node and option names come first. Case and accents are
 ignored. Unquoted `es` expands to Energy Shield and `crit` to Critical.

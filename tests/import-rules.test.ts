@@ -69,6 +69,14 @@ describe('import budgets and shared-only skills', () => {
   data.nodes['1']!.out.push(...passives);
   data.nodes['10']!.out.push(...asc);
 
+  it('ignores legacy cap overrides even when they would make an oversized build legal', () => {
+    const snap = { ...snapshot, shared: passives, passiveCap: 999, ascendancyCap: 999 };
+    storage.set('poe2-tree:last', JSON.stringify(snap));
+    expect(reconcileSnapshot(loadPersistedSnapshot()!, data)).toBeNull();
+    const hash = hashOf({ ...snapshot, ascendancyId: 'Witch1', shared: asc });
+    expect(reconcileShareHash(decodeShareHash(hash + '&p=999&ap=999')!, data)).toBeNull();
+  });
+
   it.each([
     { shared: passives.slice(0, 124) },
     { set1: passives.slice(0, 25) },

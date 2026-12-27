@@ -11,13 +11,9 @@ export type WeaponMasteries = Readonly<Partial<Record<WeaponMode, string>>>;
 /** A passive has one owner. Each branch can connect through Main and its
  * own nodes only. Manifold Master unlocks the third branch. Its free skills
  * stay in Main with a separate record of which set uses each mastery. */
-export interface Allocation {
-  shared: ReadonlySet<string>;
-  set1: ReadonlySet<string>;
-  set2: ReadonlySet<string>;
-  set3: ReadonlySet<string>;
+export type Allocation = Readonly<Record<AllocationMode, ReadonlySet<string>> & {
   masteries?: WeaponMasteries;
-}
+}>;
 
 export const EMPTY_ALLOCATION: Allocation = buildAllocation([], [], []);
 

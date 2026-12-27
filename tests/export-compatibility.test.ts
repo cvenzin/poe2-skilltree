@@ -3,10 +3,11 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RawTreeData } from '../src/data/types';
 import { normalizeTreeData, startNodeKeyForClass } from '../src/data/normalize';
-import { VERSIONS } from '../src/data/versions';
+import { DEFAULT_VERSION, VERSIONS } from '../src/data/versions';
 import { classOverrides } from '../src/data/passiveDisplay';
 import { applyPathAllocation, bfsShortestPath, buildBlockedKeys, resolveCascade } from '../src/interaction/pathing';
 import { spritesForNode } from '../src/render/frameForNode';
+import { resolveDrawableEdge } from '../src/render/tree/edgeGeometry';
 import { EMPTY_ALLOCATION, buildAllocation, pruneAllocation, removeKey } from '../src/state/allocation';
 import { decodeShareHash, encodeShareHash, reconcileShareHash } from '../src/state/shareHash';
 
@@ -14,6 +15,14 @@ interface Atlas {
   frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
   meta: { image: string; scale: string; size: { w: number; h: number } };
 }
+
+it('exercises every shipped tree in newest-first order with the latest as default', () => {
+  const installed = readdirSync('public/trees')
+    .filter(version => existsSync(resolve('public/trees', version, 'data.json')))
+    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+  expect(VERSIONS).toEqual(installed);
+  expect(DEFAULT_VERSION).toBe(installed[0]);
+});
 
 describe.each(VERSIONS)('bundled export %s', (version) => {
   const folder = resolve('public', 'trees', version);
@@ -26,6 +35,23 @@ describe.each(VERSIONS)('bundled export %s', (version) => {
     }
     const missing = data.edges.filter((edge) => !data.nodes[edge.from] || !data.nodes[edge.to]);
     expect(missing).toEqual([]);
+  });
+
+  it('excludes inactive Voices sockets', () => {
+    expect(Object.values(data.nodes).filter(node => node.id?.startsWith('voices_jewel_slot'))).toEqual([]);
+  });
+
+  it('draws connections only between visible endpoints', () => {
+    const visible = new Set<string>();
+    for (const [key, node] of Object.entries(data.nodes)) {
+      const { icon, frame } = spritesForNode(node);
+      if ((icon || frame) && node.x !== undefined && node.y !== undefined && !node.hideConnection) visible.add(key);
+    }
+    const mismatches = data.edges.filter(({ from, to }) => {
+      const drawable = resolveDrawableEdge(data.nodes[from], data.nodes[to]);
+      return Boolean(drawable) !== (visible.has(from) && visible.has(to));
+    });
+    expect(mismatches).toEqual([]);
   });
 
   it('provides images and in-bounds atlas frames for all rendered node states', () => {

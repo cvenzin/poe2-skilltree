@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { assert, beforeEach, describe, expect, it } from 'vitest';
 import type { RawTreeData, TreeData } from '../src/data/types';
 import { frontierKeysFor, normalizeTreeData, startNodeKeyForClass } from '../src/data/normalize';
 import { VERSIONS } from '../src/data/versions';
@@ -116,7 +116,8 @@ describe.each(VERSIONS)('real allocation regressions in %s', (version) => {
     state.requestNodeAllocation('44871', data);
     const mainTree = readSnapshot(version)!;
     const oldSave = { ...mainTree, ascendancyId: 'Ranger3', shared: [...mainTree.shared, '12795'] };
-    const restored = reconcileSnapshot(oldSave, data)!;
+    const restored = reconcileSnapshot(oldSave, data);
+    assert.isNotNull(restored);
     expect(new Set(restored.shared)).toEqual(new Set(mainTree.shared));
     state.loadSnapshot(restored);
     state.requestNodeAllocation('12795', data);

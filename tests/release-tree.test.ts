@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { assert, beforeEach, expect, it, vi } from 'vitest';
 import { loadTreeData } from '../src/data/loader';
 import { ascendancyStartKey, normalizeTreeData } from '../src/data/normalize';
 import { classOverrides } from '../src/data/passiveDisplay';
 import type { RawTreeData } from '../src/data/types';
-import { DEFAULT_CLASS, DEFAULT_VERSION, getPatchUpdateVersion } from '../src/data/versions';
+import { DEFAULT_CLASS, DEFAULT_VERSION, getPatchUpdateVersion, VERSIONS } from '../src/data/versions';
 import { visibleSearchMatches } from '../src/interaction/search';
 import { passiveTooltipNode } from '../src/interaction/passiveEffects';
 import { computeEntwinedAllocatableKeys, entwinedRadius, passiveRadii } from '../src/interaction/pathing';
@@ -58,12 +58,12 @@ it('selects only named, populated ascendancies', () => {
   }
 });
 
-it('offers 1.0.1 directly on every installed older tree', () => {
-  expect(DEFAULT_VERSION).toBe('1.0.1');
-  for (const older of ['0.5.0', '0.5.1', '0.5.2', '0.5.5', '1.0.0']) {
+it('keeps historical builds available and offers the default patch on every older tree', () => {
+  expect(VERSIONS).toEqual(expect.arrayContaining(['0.5.0', '0.5.1', '0.5.2', '0.5.5', '1.0.0', '1.0.1']));
+  for (const older of VERSIONS.slice(1)) {
     expect(getPatchUpdateVersion(older)).toBe(DEFAULT_VERSION);
   }
-  for (const current of [null, DEFAULT_VERSION, 'unknown', '1.1.0']) {
+  for (const current of [null, DEFAULT_VERSION, 'unknown']) {
     expect(getPatchUpdateVersion(current)).toBeNull();
   }
 });
@@ -108,7 +108,8 @@ it.each([
   let total = 0;
   for (const [key, node] of Object.entries(data.nodes)) {
     if (!node.variantEffects) continue;
-    const cls = data.classes.find((c) => c.ascendancies.some((asc) => asc.id === node.ascendancyId))!;
+    const cls = data.classes.find((c) => c.ascendancies.some((asc) => asc.id === node.ascendancyId));
+    assert.isDefined(cls, `Playable class for variant ${key}`);
     for (const { effect } of node.variantEffects) {
       state().setClass(cls.name);
       state().setAscendancy(node.ascendancyId!);

@@ -41,6 +41,7 @@ function recommendation(
   const slot = Object.entries(allocation.masteries ?? {}).find(([, skill]) => skill === key)?.[0];
   if (slot) return `Weapon Mastery for Set ${slot.slice(-1)}`;
   if (choice) return `${attributeRecommendation(attributeNode(node, choice, data))} is recommended`;
+  return undefined;
 }
 
 export function createGggBuild(

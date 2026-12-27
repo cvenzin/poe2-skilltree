@@ -59,6 +59,17 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
     return () => window.removeEventListener('resize', measure);
   }, [expanded, isMobile]);
   const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // :active can match before the next pointerdown reaches React. Clear
+    // the previous press even if it ended outside the panel.
+    const release = () => panel.current?.removeAttribute('data-search-press');
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.addEventListener('pointerup', release, { capture: true, signal });
+    window.addEventListener('pointercancel', release, { capture: true, signal });
+    window.addEventListener('blur', release, { signal });
+    return () => controller.abort();
+  }, []);
   const focusSearchOnExpand = useRef(false);
   const restoreFocus = useRef(!!justUpdated);
   useEffect(() => {

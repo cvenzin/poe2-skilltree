@@ -284,31 +284,61 @@ it('keeps a cascade review stable while the mouse crosses other nodes', () => {
   expect([...useStore.getState().allocation.shared]).toEqual(['2']);
 });
 
-it('long inspection arms a persistent preview; a later quick tap commits and gestures cancel', () => {
-  const { a, ctx, event, tap } = setup();
+function setupTouch() {
+  const { a, event, tap, ctx } = setup();
   let now = 1000;
   vi.spyOn(performance, 'now').mockImplementation(() => now);
-  event.pointerType = 'touch';
-  a.emit('pointerdown', event);
-  now += 400;
-  a.emit('pointertap', event);
+  const hold = () => {
+    event.pointerType = 'touch';
+    a.emit('pointerdown', event);
+    now += 400;
+    a.emit('pointertap', event);
+  };
+  return { a, ctx, event, hold, tap: () => tap(a, 'touch'), advance: (ms: number) => { now += ms; } };
+}
+
+it('holding an allocated leaf never refunds it', () => {
+  const source = buildAllocation(['2', '3'], [], []);
+  useStore.setState({ allocation: source });
+  const { hold } = setupTouch();
+  hold();
+  expect(useStore.getState().allocation).toBe(source);
+  expect(useStore.getState().past).toHaveLength(0);
+});
+
+it('holding an armed preview does not commit it', () => {
+  const { hold, tap } = setupTouch();
+  tap();
+  hold();
+  expect(useStore.getState().past).toHaveLength(0);
+  expect(useStore.getState().previewPath).toEqual(['2', '3']);
+  tap();
+  expect(useStore.getState().allocation.shared.size).toBe(2);
+});
+
+it('holding a node arms a persistent preview for a later quick tap', () => {
+  const { a, event, hold, tap } = setupTouch();
+  hold();
   a.emit('pointerout', event);
   expect(useStore.getState().hovered?.nodeKey).toBe('3');
   expect(useStore.getState().previewPath).toEqual(['2', '3']);
   expect(useStore.getState().allocation.shared.size).toBe(0);
-  tap(a, 'touch');
+  tap();
   expect(useStore.getState().allocation.shared.size).toBe(2);
-  useStore.getState().undo();
+});
+
+it('suppresses taps during and immediately after a drag', () => {
+  const { ctx, event, tap, advance } = setupTouch();
   const vp = new Container();
   attachGestureSuppression(vp as unknown as Viewport, ctx);
   const gesture = { event, screen: event.client, world: event.global, viewport: vp as unknown as Viewport };
   vp.emit('drag-start', gesture);
-  tap(a, 'touch');
+  tap();
   vp.emit('drag-end', gesture);
-  tap(a, 'touch');
-  now += 200;
-  tap(a, 'touch');
+  tap();
+  advance(200);
+  tap();
   expect(useStore.getState().allocation.shared.size).toBe(0);
-  tap(a, 'touch');
+  tap();
   expect(useStore.getState().allocation.shared.size).toBe(2);
 });
