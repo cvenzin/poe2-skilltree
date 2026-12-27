@@ -16,23 +16,23 @@
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
     "pixi-viewport": "^6.0.3",
-    "pixi.js": "^8.22.0",
+    "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zustand": "^5.0.16"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "@vitest/coverage-v8": "^5.0.5",
-    "oxlint": "^1.89.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.0.2003",
-    "sharp": "^0.35.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.5",
+    "sharp": "^0.35.6",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.0.5"
   }
 }
