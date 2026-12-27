@@ -79,6 +79,8 @@
                 <p>For separate paths, enable <strong>Weapon Sets</strong> and choose <strong>Main</strong>,
                   <strong>Set 1</strong> or <strong>Set 2</strong>. Manifold Master also unlocks <strong>Set 3</strong>
                   and a Weapon Mastery for each set.</p>
+                <p>To plan gems, open <strong>Skills &amp; supports</strong> below <strong>My builds</strong>.
+                  Choose your skills and supports, then select <strong>Save skills</strong> before exporting.</p>
               </li>
               <li>
                 <h3>Choose “Export to PoE 2”</h3>
@@ -89,8 +91,8 @@
             <figure>
                 <a class="screenshot-link" href="%BASE_URL%guides/export-toolbar.webp" target="_blank" rel="noopener"
                   aria-label="View toolbar screenshot at full size (opens in a new tab)">
-                <img src="%BASE_URL%guides/export-toolbar.webp" width="424" height="536"
-                  alt="Planner toolbar with the Export to PoE 2 button beside Share." loading="lazy" decoding="async" />
+                <img src="%BASE_URL%guides/export-toolbar.webp" width="424" height="560"
+                  alt="Build planner with Skills &amp; supports below My builds and Export to PoE 2 beside Share." loading="lazy" decoding="async" />
                 </a>
                 <figcaption>The export button sits beside Share. Select the image to enlarge it.</figcaption>
               </figure>
@@ -118,8 +120,8 @@
             <figure class="dialog-figure">
                 <a class="screenshot-link" href="%BASE_URL%guides/export-dialog.webp" target="_blank" rel="noopener"
                   aria-label="View export dialog screenshot at full size (opens in a new tab)">
-                <img src="%BASE_URL%guides/export-dialog.webp" width="492" height="638"
-                  alt="Export dialog with a Build name field, Download build button, and Open GGG upload page link." loading="lazy" decoding="async" />
+                <img src="%BASE_URL%guides/export-dialog.webp" width="492" height="694"
+                  alt="Export dialog with a note about the planner link above Download build and an Open GGG upload page link below." loading="lazy" decoding="async" />
                 </a>
                 <figcaption>Download first, then open GGG’s upload page. Select the image to enlarge it.</figcaption>
               </figure>
@@ -139,7 +141,10 @@
           <p><strong>Using Set 3?</strong> Open the link inside the file to see that branch.
             <a href="https://www.pathofexile.com/developer/docs/game#buildplanner">GGG’s documented format</a>
             supports shared passives and the first two weapon sets. The link preserves all three sets and your exact choices.</p>
-          <p>Gear, skill gems, support gems, and leveling stages are not included.
+          <p><strong>Where are my gems?</strong> The planner link inside the <code>.build</code> file preserves your gem plan.
+            Open that link and choose <strong>Skills &amp; supports</strong> to see which supports you paired with each skill.
+            Importing the file into PoE 2 won’t add gem recommendations to your in-game guide.</p>
+          <p>The export also leaves out gear and leveling stages.
             Download a new file and upload it again when you want to take later edits into the game.</p>
         </section>
 
