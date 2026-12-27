@@ -12,12 +12,15 @@ import config from '../vite.config';
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const planner = readFileSync('index.html', 'utf8');
 const guide = readFileSync('guides/export-to-poe2/index.html', 'utf8');
+const overview = readFileSync('guides/index.html', 'utf8');
+const passive = readFileSync('guides/passive-skill-tree/index.html', 'utf8');
+const weapons = readFileSync('guides/weapon-set-points/index.html', 'utf8');
 const about = renderToStaticMarkup(createElement(Attribution));
 
 describe('public page metadata', () => {
-  it('keeps the project disclaimer on both public pages and in the license', () => {
+  it('keeps the project disclaimer on all public pages and in the license', () => {
     const disclaimer = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
-    for (const text of [readFileSync('LICENSE', 'utf8'), about, guide]) {
+    for (const text of [readFileSync('LICENSE', 'utf8'), about, guide, overview, passive, weapons]) {
       expect(text.replace(/&(?:#x27|#39|apos);/gi, "'").replace(/\s+/g, ' ')).toContain(disclaimer);
     }
   });
@@ -76,14 +79,21 @@ describe('public page metadata', () => {
     expect(guide).toContain(`<img src="%BASE_URL%${new URL(guideImage).pathname.slice(1)}"`);
     expect(sitemap).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
     const entries = addSitemapDates(sitemap, () => '2026-12-22').split('<url>');
-    for (const [html, square] of [[planner, plannerImage], [guide, guideImage]] as const) {
+    const pages = [
+      [planner, plannerImage], [guide, guideImage], [overview, plannerImage],
+      [passive, 'https://poe2planner.app/guides/ranger.jpg'],
+      [weapons, 'https://poe2planner.app/guides/sets-hero.jpg'],
+    ] as const;
+    expect(entries).toHaveLength(pages.length + 1);
+    for (const [html, square] of pages) {
       const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
       const entry = entries.find(item => item.includes(`<loc>${canonical}</loc>`));
       expect(entry).toContain(`<image:loc>${square}</image:loc>`);
       expect(html).toContain('name="robots" content="index, follow, max-image-preview:large"');
       const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
         .map(match => JSON.parse(match[1]!) as { '@type': string, primaryImageOfPage?: string, image?: string });
-      expect(documents.find(doc => doc['@type'] === 'WebPage')?.primaryImageOfPage).toBe(square);
+      const pageType = html === overview ? 'CollectionPage' : 'WebPage';
+      expect(documents.find(doc => doc['@type'] === pageType)?.primaryImageOfPage).toBe(square);
       if (html === planner) {
         expect(documents.find(doc => doc['@type'] === 'WebApplication')?.image).toBe(square);
       }
@@ -94,19 +104,25 @@ describe('public page metadata', () => {
       expect(html).toContain(`name="twitter:image" content="${wide}"`);
       expect(html).toContain('name="twitter:card" content="summary_large_image"');
     }
-    for (const [url, height] of [[wide, 630], [plannerImage, 1200], [guideImage, 1200]] as const) {
+    for (const url of new Set([wide, ...pages.map(([, image]) => image)])) {
       const metadata = await sharp(`public${new URL(url).pathname}`).metadata();
-      expect(metadata).toMatchObject({ format: 'jpeg', width: 1200, height });
+      expect(metadata).toMatchObject({ format: 'jpeg', width: 1200, height: url === wide ? 630 : 1200 });
     }
   });
 
   it('dates each canonical URL independently and leaves missing history undated', () => {
     const xml = addSitemapDates(sitemap, paths => {
+      if (paths.includes('guides/index.html')) return '2026-12-25';
+      if (paths.includes('guides/passive-skill-tree/index.html')) return '2026-12-26';
+      if (paths.includes('guides/weapon-set-points/index.html')) return '2026-12-27';
       if (paths.includes('guides/export-to-poe2/index.html')) return '2026-11-05';
       if (paths.includes(`public/trees/${DEFAULT_VERSION}/data.json`)) return '2026-12-11';
       return '';
     });
-    for (const [page, date] of [[planner, '2026-12-11'], [guide, '2026-11-05']] as const) {
+    for (const [page, date] of [
+      [planner, '2026-12-11'], [guide, '2026-11-05'], [overview, '2026-12-25'],
+      [passive, '2026-12-26'], [weapons, '2026-12-27'],
+    ] as const) {
       const url = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
       expect(xml).toContain(`<loc>${url}</loc>\n    <lastmod>${date}</lastmod>`);
     }

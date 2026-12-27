@@ -110,15 +110,52 @@ figure { margin: 0; max-width: 432px; }
 .screenshot-link { display: block; cursor: zoom-in; }
 figure img { display: block; width: 100%; height: auto; box-shadow: var(--ui-panel-shadow); }
 figcaption { margin-top: 12px; font-size: .875rem; color: var(--ui-text-muted); }
-#included, #help, .callout, .end-cta { max-width: 76ch; margin-inline: auto; }
-#included, #help { border-top: 1px solid var(--ui-divider); padding-top: 32px; }
+#included, #help, .reading, .callout, .end-cta, .related { max-width: 76ch; margin-inline: auto; }
+#included, #help, .reading { border-top: 1px solid var(--ui-divider); padding-top: 32px; }
 ul { padding-left: 20px; margin: 0 0 20px; }
 ul li { padding-left: 6px; margin-bottom: 8px; }
 ul li::marker { color: var(--edge-highlight); }
 .callout { padding: 24px; background: var(--ui-panel-bg-solid); border: 1px solid var(--ui-border); box-shadow: var(--ui-panel-shadow); }
+summary { cursor: pointer; color: var(--ui-rune); padding-block: 10px; border-top: 1px solid var(--ui-divider); }
 .eyebrow { color: var(--ui-rune); font-size: .875rem; margin-bottom: 8px; }
 pre { padding: 12px; background: var(--ui-field-bg); border: 1px solid var(--ui-divider); white-space: pre-wrap; user-select: all; }
 .site-footer { margin-top: 32px; padding-block: 24px; border-top: 1px solid var(--ui-divider); color: var(--ui-text-muted); font-size: .875rem; }
+.related { margin-bottom: 14px; }
+.references, .example-link small { color: var(--ui-text-muted); font-size: .875rem; }
+.example-link { margin: 24px 0 0; padding: 14px 0; border-block: 1px solid var(--ui-divider); text-align: center; }
+.example-link small { display: block; margin-top: 4px; }
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 24px 0; }
+.comparison figure { margin: 0; }
+.comparison .screenshot-link { position: relative; }
+/* Keep the destination rings aligned with the two 1000 × 880 captures. */
+.comparison .screenshot-link::after {
+  content: '';
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--ui-rune);
+  box-shadow: 0 0 6px #000, inset 0 0 6px #000;
+}
+.comparison .eagle-eye::after { left: 67%; top: 17.6%; }
+.comparison .heavy-ammunition::after { left: 45.6%; top: 86.2%; }
+.guide-list { list-style: none; padding: 0; }
+.guide-list li + li { border-top: 1px solid var(--ui-divider); }
+.guide-list a {
+  display: grid;
+  grid-template-columns: 15% 1fr auto;
+  gap: 3%;
+  padding: 18px 12px 18px 0;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.guide-list img { width: 100%; height: auto; mask-image: radial-gradient(closest-side, black 65%, transparent); }
+.guide-list h3 { font-size: clamp(1.25rem, 3vw, 1.5rem); margin: 4px 0; }
+.guide-list p { margin: 0; max-width: 72ch; }
+.guide-list span { font-size: 1.5rem; color: var(--ui-rune); }
+.guide-list a:is(:hover, :focus-visible) h3 { color: var(--ui-rune); text-decoration: underline; }
 
 @media (max-width: 800px) {
   .hero { grid-template-columns: minmax(0, 1fr) min(30%, 130px); row-gap: 12px; }
@@ -127,8 +164,9 @@ pre { padding: 12px; background: var(--ui-field-bg); border: 1px solid var(--ui-
   .hero p { grid-column: 1 / -1; }
   .walkthrough { display: block; }
   figure { margin: 24px auto 0; }
-  .contents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; gap: 0; }
-  .contents a:nth-child(odd) { border-left: none; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: .875rem; gap: 0; }
+  .contents:has(> a:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contents a:nth-child(3):not(:last-child) { border-left: none; }
   .contents a { text-align: center; }
 }
 @media (max-width: 560px) {
@@ -141,4 +179,9 @@ pre { padding: 12px; background: var(--ui-field-bg); border: 1px solid var(--ui-
   .steps li { padding-left: 0; }
   .steps h3 { padding-left: 46px; min-height: 36px; }
   .callout { padding: 16px; }
+  .guide-list a { grid-template-columns: 1fr 72px; padding: 20px 0; }
+  .guide-list img { grid-area: 1 / 2; }
+  .guide-list span { display: none; }
+  .guide-list h3 { color: var(--ui-rune); }
+  .comparison { gap: 12px; }
 }

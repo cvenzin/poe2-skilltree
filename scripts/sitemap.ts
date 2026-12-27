@@ -9,8 +9,19 @@ const sources = {
     'index.html', 'src/App.tsx', 'src/ui', 'src/data/versions.ts', 'src/siteMetadata.ts',
     `public/trees/${DEFAULT_VERSION}/data.json`,
   ],
+  'https://poe2planner.app/guides/': [
+    'guides/index.html', 'public/passive-tree-square.jpg', 'public/guides/*.jpg',
+  ],
+  'https://poe2planner.app/guides/passive-skill-tree/': [
+    'guides/passive-skill-tree/index.html', 'public/guides/ranger.jpg',
+    'public/guides/savagery.webp', 'public/guides/attribute.webp',
+  ],
+  'https://poe2planner.app/guides/weapon-set-points/': [
+    'guides/weapon-set-points/index.html', 'public/guides/sets-hero.jpg',
+    'public/guides/budget.webp', 'public/guides/set-*.webp',
+  ],
   'https://poe2planner.app/guides/export-to-poe2/': [
-    'guides/export-to-poe2/index.html', 'public/guides', 'src/siteMetadata.ts',
+    'guides/export-to-poe2/index.html', 'public/guides/export-*', 'src/siteMetadata.ts',
   ],
 };
 

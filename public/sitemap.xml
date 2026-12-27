@@ -8,6 +8,24 @@
     </image:image>
   </url>
   <url>
+    <loc>https://poe2planner.app/guides/</loc>
+    <image:image>
+      <image:loc>https://poe2planner.app/passive-tree-square.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://poe2planner.app/guides/passive-skill-tree/</loc>
+    <image:image>
+      <image:loc>https://poe2planner.app/guides/ranger.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://poe2planner.app/guides/weapon-set-points/</loc>
+    <image:image>
+      <image:loc>https://poe2planner.app/guides/sets-hero.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://poe2planner.app/guides/export-to-poe2/</loc>
     <image:image>
       <image:loc>https://poe2planner.app/guides/export-passive-tree.jpg</image:loc>

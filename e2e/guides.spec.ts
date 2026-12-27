@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+
+const passive = '/guides/passive-skill-tree/';
+const weapons = '/guides/weapon-set-points/';
+const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/'];
+
+test('guides work on narrow screens without the planner or JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of pages) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://poe2planner.app' + path);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^[^%]{40,}$/);
+    await expect(page.locator('script[src]')).toHaveCount(0);
+    await expect(page.locator('.site-header .ui-primary')).toHaveAttribute('href', '/');
+    for (const other of pages.filter(url => url !== path)) {
+      await expect(page.locator(`a[href="${other}"]`).first()).toBeVisible();
+    }
+    for (const picture of await page.locator('img').all()) {
+      await expect.poll(() => picture.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+  await page.getByRole('link', { name: 'All guides' }).click();
+  await page.getByRole('link', { name: 'Weapon sets', exact: true }).click();
+  await page.locator('summary').click();
+  await expect(page.locator('details li')).toHaveCount(6);
+  await expect(page.locator('details li').last()).toBeVisible();
+  await context.close();
+});
+
+test('Ranger examples restore the routes and budgets shown in the guides', async ({ page }) => {
+  for (const path of [passive, weapons]) {
+    await page.goto(path);
+    const popup = page.waitForEvent('popup');
+    await page.locator('.example-link a').click();
+    const planner = await popup;
+    await expect(planner.getByLabel('Game patch')).toHaveValue('1.0.1');
+    await expect(planner.getByRole('combobox', { name: 'Class' })).toHaveValue('Ranger');
+    await expect(planner.getByRole('button', { name: 'Default for new attribute nodes: Dexterity' })).toBeVisible();
+    if (path === passive) {
+      await expect(planner.locator('[data-kind="passive"] meter')).toHaveAttribute('value', '8');
+    } else {
+      const budgets = planner.getByRole('table', { name: 'Active passive totals by weapon set' });
+      await expect(budgets.locator('[data-kind="passive"] .budget-chip__value')).toHaveText(['11 / 123', '12 / 123']);
+      await expect(budgets.locator('[data-kind="weaponSet1"] .budget-chip__value')).toHaveText('3 / 24');
+      await expect(budgets.locator('[data-kind="weaponSet2"] .budget-chip__value')).toHaveText('4 / 24');
+    }
+    await planner.close();
+  }
+});

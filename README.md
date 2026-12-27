@@ -216,19 +216,23 @@ Attribute travel-node choices are included as recommendations on the relevant
 nodes; you still choose the bonus in-game. See [attribute selection](docs/attribute-selection.md)
 for mobile editing, defaults, legacy builds and Pathfinder alternatives.
 
-### Searchable export guide
+### Static guides
 
-The public [export guide](https://poe2planner.app/guides/export-to-poe2/)
-is a standalone HTML page at `guides/export-to-poe2/index.html`, with styles in
-`guides/guide.css` and screenshots in `public/guides/`. Vite builds both the
-planner and guide; GitHub Pages serves the guide directly at its directory URL,
-without client-side routing or JavaScript. Links in the About popover and export dialog
-open the guide in a new tab so readers keep their current tree open.
+The [guides overview](https://poe2planner.app/guides/) links to the
+[passive tree](https://poe2planner.app/guides/passive-skill-tree/),
+[weapon sets](https://poe2planner.app/guides/weapon-set-points/) and
+[export](https://poe2planner.app/guides/export-to-poe2/) walkthroughs.
+Vite builds each `guides/**/index.html` entry in `vite.config.ts` as standalone
+HTML using `guides/guide.css` and assets from `public/guides/`. GitHub Pages
+serves the directory URLs without JavaScript. The planner's About popover
+and export dialog link to the export guide, which links to the others.
 
-When the export flow changes, update the guide and its screenshots alongside the
-dialog. Keep the guide's canonical URL and `public/sitemap.xml` in sync. Verify
-the guide from `npm run preview`, including a direct load, narrow-screen layout,
-and its links back to the planner.
+The Ranger examples use versioned share links. Keep the tree labels, point
+totals and screenshots tied to the demonstrated patch until the examples
+are checked again. Update the export screenshots when that flow changes.
+Keep canonical URLs in sync with `public/sitemap.xml` and `scripts/sitemap.ts`.
+Verify direct loads, narrow screens and example links against the production
+build with `npm run test:e2e -- guides.spec.ts`.
 
 ### Regenerating icons and social artwork
 
@@ -248,14 +252,16 @@ at the lower left. The generator checks connectivity before cropping.
 As in the planner, a cluster uses its brighter artwork when a connected notable
 is allocated and its darker artwork otherwise.
 The planner uses `passive-tree-square.jpg` for its `WebApplication` image.
-The guide displays `guides/export-passive-tree.jpg` beside its introduction.
+The export guide displays `guides/export-passive-tree.jpg` beside its introduction.
 This separate illustration was generated from the square tree preview with a
 download symbol in place of the keystone. The icon scripts leave it untouched.
-Each page uses its own 1200 × 1200 image for `primaryImageOfPage`, Open Graph
+The overview uses the planner's square preview. The other two guide images
+show the Ranger portrait and the weapon branches from the planner canvas.
+Each page uses the same 1200 × 1200 image for `primaryImageOfPage`, Open Graph
 and its entry in `public/sitemap.xml`.
 `max-image-preview:large` permits larger search previews. Google decides
 whether to show a thumbnail for each query.
-Both pages keep `passive-tree.jpg` (1200 × 630)
+All pages keep `passive-tree.jpg` (1200 × 630)
 for X cards through `twitter:image`. The generator also writes the
 wide image to `social-preview.png` and `og-image.png` for older embeds.
 

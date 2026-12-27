@@ -13,6 +13,9 @@ export default defineConfig({
     'import.meta.env.PLANNER_TITLE': JSON.stringify(plannerTitle(DEFAULT_VERSION)),
     'import.meta.env.PLANNER_DESCRIPTION': JSON.stringify(PLANNER_DESCRIPTION),
     'import.meta.env.EXPORT_GUIDE_DESCRIPTION': JSON.stringify(EXPORT_GUIDE_DESCRIPTION),
+    'import.meta.env.GUIDES_DESCRIPTION': JSON.stringify('Learn how to plan a Path of Exile 2 passive skill tree, split points between weapon sets and export your build to the game.'),
+    'import.meta.env.PASSIVE_GUIDE_DESCRIPTION': JSON.stringify('Follow an eight-point Ranger path in PoE 2. Learn how passives, attributes and keystones work, count your points and respec a route.'),
+    'import.meta.env.WEAPON_GUIDE_DESCRIPTION': JSON.stringify('See how PoE 2 weapon set passive points work. Unlock specialization points, compare two Ranger branches and check how many points each set uses.'),
     'import.meta.env.TREE_PATCH': JSON.stringify(DEFAULT_VERSION),
   },
   plugins: [react(), sitemapDates()],
@@ -36,6 +39,9 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         planner: fileURLToPath(new URL('./index.html', import.meta.url)),
+        guides: fileURLToPath(new URL('./guides/index.html', import.meta.url)),
+        passiveGuide: fileURLToPath(new URL('./guides/passive-skill-tree/index.html', import.meta.url)),
+        weaponGuide: fileURLToPath(new URL('./guides/weapon-set-points/index.html', import.meta.url)),
         exportGuide: fileURLToPath(new URL('./guides/export-to-poe2/index.html', import.meta.url)),
       },
     },
