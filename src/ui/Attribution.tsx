@@ -52,8 +52,8 @@ export default function Attribution() {
           <CloseButton closeLabel="Close site information" onClose={dismiss} />
         </header>
         <p>{PLANNER_DESCRIPTION}</p>
-        <a href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`} target="_blank"
-          rel="noopener noreferrer" className="ui-link">Step-by-step export guide <ControlIcon name="external" size={16} /></a>
+        <a href={`${import.meta.env.BASE_URL}guides/`} target="_blank"
+          rel="noopener noreferrer" className="ui-link">Guides &amp; tutorials <ControlIcon name="external" size={16} /></a>
         <footer>
           {activeVersion && <div>Tree data v{activeVersion}</div>}
           <div>Created by cvenzin · MIT licensed</div>

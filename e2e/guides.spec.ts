@@ -4,9 +4,22 @@ const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
 const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/'];
 
+test('About links to all guides and the export dialog links directly to export instructions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'About this site' }).click();
+  await expect(page.getByRole('link', { name: 'Guides & tutorials' })).toHaveAttribute('href', '/guides/');
+  await page.getByRole('button', { name: 'Close site information' }).click();
+  await page.getByRole('button', { name: 'Export to PoE 2' }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Step-by-step export guide' }))
+    .toHaveAttribute('href', '/guides/export-to-poe2/');
+});
+
 test('guides work on narrow screens without the planner or JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 }, javaScriptEnabled: false });
   const page = await context.newPage();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'PoE 2 Planner guides' }).click();
+  await expect(page).toHaveURL('/guides/');
   for (const path of pages) {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);

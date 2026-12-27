@@ -225,7 +225,8 @@ The [guides overview](https://poe2planner.app/guides/) links to the
 Vite builds each `guides/**/index.html` entry in `vite.config.ts` as standalone
 HTML using `guides/guide.css` and assets from `public/guides/`. GitHub Pages
 serves the directory URLs without JavaScript. The planner's About popover
-and export dialog link to the export guide, which links to the others.
+and no-JavaScript fallback link to the overview. The export dialog links
+directly to the export guide.
 
 The Ranger examples use versioned share links. Keep the tree labels, point
 totals and screenshots tied to the demonstrated patch until the examples
