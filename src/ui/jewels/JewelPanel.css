@@ -173,24 +173,62 @@
   .tj-panel .tj-icon { width: 25px; height: 25px; }
   .tj-panel .tj-guide { box-sizing: border-box; min-height: 44px; padding-block: 12px; }
   .tj-panel .tj-note { font-size: .8125rem; }
-  .tj-panel .tj-options { overscroll-behavior-y: auto; }
   .tj-panel .tj-changes summary { grid-template-columns: auto 1fr 1.2fr; gap: 5px; }
   .tj-panel .tj-changes summary strong { font-size: .875rem; }
-  .tj-panel .tj-empty { padding-block: 8px; }
-  .tj-panel .tj-empty svg { display: none; }
-  .tj-panel .tj-empty strong { font: 600 var(--font-ui) var(--ui-body-font); }
-  .tj-panel .tj-empty span { font-size: var(--font-hint); }
-  .tj-panel .tj-empty { gap: 6px; }
-  .tj-panel .tj-options { max-height: 175px; }
+  .tj-panel[data-short] { height: auto; }
+  .tj-panel[data-short] .toolbar-content { flex: 0 1 auto; }
+  .tj-panel .tj-overview .tj-sample { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+  .tj-panel .tj-overview { gap: 0 6px; margin-block: -4px; }
+  .tj-panel .tj-empty { padding: 0; }
+  .tj-panel .tj-empty .ui-button { background: none; border: none; box-shadow: none; color: var(--ui-rune); }
+  .tj-extra { display: grid; gap: 8px; }
+  .tj-extra:empty { display: none; }
+  .tj-extra .tj-trade { margin: 0; }
+  .tj-extra .tj-trade summary { justify-content: start; }
+  .tj-panel .tj-add { color: var(--ui-rune); }
+  .tj-panel .tj-filters { border-block: 1px solid var(--ui-divider); }
+  .tj-panel .tj-filters summary { color: var(--ui-text-title); }
+  .tj-filters summary small { text-align: right; margin-left: auto; }
+  .tj-panel .tj-filters summary::before { order: 1; }
+  .tj-panel .tj-section > .tj-sample { align-self: center; }
+  .tj-panel .tj-section > [aria-live]:empty { margin-top: -6px; }
+  .tj-panel .tj-rule { padding: 5px 0 5px 9px; flex-wrap: nowrap; border-left: 2px solid var(--ui-rune); }
+  .tj-panel .tj-rule .ui-field { width: 72px; }
+  .tj-panel .tj-rule .tj-edit { min-width: 0; overflow-wrap: anywhere; }
+  .tj-panel[data-picker] { height: 85dvh; max-height: 85dvh; }
+  .tj-panel[data-picker] .toolbar-content { padding-top: 0; scroll-padding-top: 64px; }
+  .tj-panel .tj-query {
+    position: sticky; top: 0; z-index: 1; background: var(--ui-panel-bg-solid);
+    margin: 0 -10px -6px; padding: 10px; border-bottom: 1px solid var(--ui-divider);
+  }
+  .tj-query svg { position: absolute; top: 23px; left: 21px; color: var(--ui-rune); pointer-events: none; }
+  .tj-panel .tj-query input { padding-left: 36px; font-size: 1rem; }
+  .tj-panel .tj-choices .tj-option { background: none; padding: 0; }
+  .tj-panel .tj-choices button.tj-pick {
+    padding: 12px 4px; min-height: 48px; color: var(--ui-text-title);
+    background: transparent; box-sizing: border-box;
+  }
+  .tj-panel .tj-option button.tj-pick { border-bottom: none; }
+  .tj-panel .tj-pick[aria-expanded=false] .tj-stats {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .tj-panel .tj-pick[aria-expanded=true] { background: var(--ui-rune-dark); }
+  .tj-panel .tj-pick > svg { color: var(--ui-rune); margin-left: auto; }
+  .tj-panel .tj-pick small + svg { margin-left: 0; }
+  .tj-panel .tj-choices .tj-actions { margin: 6px 0 10px; }
+  .tj-choices .tj-actions select { flex: 0 0 72px; }
 }
 @media (max-width: 365px) {
   .tj-panel .toolbar-title img { width: 34px; height: 34px; }
   .tj-panel .tj-family { max-width: calc(100% - 40px); font-size: .875rem; padding-inline: 0; }
   .tj-intro .toolbar-title .tj-family { max-width: 100%; font-size: 1rem; }
-  .tj-panel .tj-inputs .ui-field { padding-inline: 3px; }
+  .tj-panel .tj-inputs .ui-field { padding-left: 3px; }
+  .tj-panel .tj-inputs input { padding-right: 3px; }
   .tj-panel .tj-changes summary strong { font-size: .8125rem; }
 }
 @media (max-height: 560px) {
   .tree-toolbar.tj-panel { overflow-y: auto; }
   .tj-panel.tree-toolbar .toolbar-content { flex: none; overflow: visible; }
+  .tree-toolbar.tj-panel[data-picker] { overflow: hidden; }
+  .tj-panel.tree-toolbar[data-picker] .toolbar-content { flex: 1; overflow-y: auto; }
 }

@@ -142,7 +142,6 @@ test.describe('mobile jewel sheet', () => {
   test('keeps the tree accessible and cancels previews', async ({ page }) => {
     await page.getByRole('button', { name: 'Open build controls' }).tap();
     await page.getByRole('button', { name: 'Timeless jewels' }).tap();
-    await page.getByRole('button', { name: 'I have a jewel' }).tap();
     await expectAlignedJewelFields(page);
     await page.getByRole('button', { name: 'Try seed 955' }).tap();
     await expect(page.getByLabel('Jewel seed')).toHaveValue('955');

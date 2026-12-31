@@ -2,17 +2,18 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import SeedGrid from './SeedGrid';
 import { useSeedSearch } from './useSeedSearch';
 import { createPortal } from 'react-dom';
-import { buildOptions } from '../../jewels/bonusSearch';
-import { findMatches } from '../../interaction/search';
 import type { Site } from '../../jewels/calculator';
 import type { Query, ResultGroup, Rule } from '../../jewels/finder';
 import { families, type Family } from '../../jewels/plan';
 import ControlIcon from '../ControlIcon';
-import BonusIcon from './BonusIcon';
+import EffectOptions from './EffectOptions';
 import type { TreeData } from '../../data/types';
 
 interface Props {
   active?: boolean;
+  mobile: boolean;
+  picking: boolean;
+  onPick: (open: boolean) => void;
   trial?: number;
   onTrial?: (seed?: number, only?: boolean) => void;
   actions?: HTMLDivElement | null;
@@ -29,24 +30,16 @@ interface Props {
   onResult: (group: ResultGroup, only: boolean, seed?: number) => void;
 }
 
-export default function Finder({ active = false, trial, onTrial, actions, data, target, onTarget, family, sites, site, allocated, mode, rules, onRules, onResult }: Readonly<Props>) {
-  const { index, ordered, notables, total } = useMemo(() => buildOptions(family), [family]);
-  const sample = families[family].sample;
-  const [text, setText] = useState('');
+export default function Finder({ mobile, picking, onPick, active = false, trial, onTrial, actions, data, target, onTarget, family, sites, site, allocated, mode, rules, onRules, onResult }: Readonly<Props>) {
+  const { sample, notables } = families[family];
   const [area, setScope] = useState('here');
   const pinned = rules.some(r => r.node);
   const scope = pinned ? 'here' : area;
   const candidates = site.nodes.filter(n => !n.keystone);
-  const [previousTarget, setPreviousTarget] = useState(target);
-  if (target !== previousTarget) {
-    setPreviousTarget(target);
-    setText('');
-  }
   const [only, setOnly] = useState(false);
   const [limit, setLimit] = useState(8);
   const instant = useRef<HTMLDivElement>(null);
   const output = useRef<HTMLDivElement>(null);
-  const ids = text.trim() ? findMatches(text, index).map(Number) : ordered;
   const selected = scope === 'here' ? site : undefined;
   const targets = useMemo(() => selected ? [selected] : scope === 'owned' ? sites.filter(s => allocated.has(s.key)) : sites,
     [selected, scope, sites, allocated]);
@@ -72,9 +65,9 @@ export default function Finder({ active = false, trial, onTrial, actions, data, 
       return;
     }
     const old = rules.find(r => !r.node && r.ids.join() === selection.join());
-    const next = { ids: selection, label, count: count && old ? old.count + 1 : count };
+    const next = { ids: selection, label, count: count && old ? old.count + count : count };
     onRules([...rules.filter(r => r !== old), next]);
-    setText('');
+    if (mobile) onPick(false);
   }
   const count = results?.reduce((n, r) => n + r.seeds.length, 0) ?? 0;
   const description = targets.length === 1
@@ -91,11 +84,15 @@ export default function Finder({ active = false, trial, onTrial, actions, data, 
   const submit = top && current ? <button type="button" className="ui-button ui-primary"
     onClick={() => onResult(top, only, current)}>View seed {current}</button> : <button type="button" className="ui-button ui-primary" disabled={!possible || !rules.some(r => r.count)}
     onClick={toggle}>{busy ? 'Cancel search' : 'Find matching seeds'}</button>;
-  return <>
-    {target ? <div className="tj-target">
-      <div><small>Choose a replacement for</small><strong>{data.nodes[target]?.name}</strong></div>
-      <button type="button" className="ui-button" autoFocus onClick={() => onTarget()}>Cancel</button>
-    </div> : <>
+  const example = <button type="button" className="tj-sample"
+      onClick={() => {
+        clear();
+        onRules([{ ids: [sample], label: notables[sample]!.name, count: 2 }]);
+      }}>Try 2 × {notables[sample]!.name} →</button>;
+  const options = <EffectOptions key={target} family={family} mobile={mobile} exact={!!target}
+    hasRules={!!rules.length} example={mobile ? undefined : example} add={add} />;
+  if (picking) return options;
+  const filters = <>
       <div className="tj-fields">
         <label className="toolbar-field"><span>Search in</span>
           <select className="ui-field" value={scope} disabled={pinned} onChange={e => { clear(); setScope(e.target.value); }}>
@@ -112,6 +109,17 @@ export default function Finder({ active = false, trial, onTrial, actions, data, 
       </div>
       <label className="tj-check"><input type="checkbox" checked={only} onChange={e => { clear(); setOnly(e.target.checked); }}/>
         Only allocated nodes · {mode}</label>
+  </>;
+  const filterSummary = [
+    scope === 'all' ? 'All sockets' : scope === 'owned' ? 'Allocated sockets' : '',
+    only ? 'Allocated nodes · ' + mode : '',
+  ].filter(Boolean).join(' · ');
+  return <>
+    {target ? <div className="tj-target">
+      <div><small>Choose a replacement for</small><strong>{data.nodes[target]?.name}</strong></div>
+      <button type="button" className="ui-button" autoFocus onClick={() => onTarget()}>Cancel</button>
+    </div> : <>
+      {!mobile && filters}
       {rules.map(rule => <div className="tj-rule" key={rule.node ? 'node-' + rule.node : rule.ids.join()}>
         {rule.node ? <button type="button" className="tj-edit" onClick={() => onTarget(rule.node)}>
           <small>{data.nodes[rule.node]?.name}</small><strong>→ {rule.label}</strong>
@@ -124,6 +132,14 @@ export default function Finder({ active = false, trial, onTrial, actions, data, 
           clear(); onRules(rules.filter(r => r !== rule));
         }}><ControlIcon name="close" /></button>
       </div>)}
+      {mobile && <>
+        <button type="button" className="ui-button tj-add" onClick={() => onPick(true)}>+ Add effect</button>
+        <details className="tj-filters">
+          <summary><ControlIcon name="filters" size={16} />Filters<small>{filterSummary}</small></summary>
+          {filters}
+        </details>
+        {!rules.length && example}
+      </>}
       {pinned && <small>Changing sockets clears exact positions.</small>}
       {top && current && <div className="tj-instant" ref={instant}>
         <strong role="status">{count.toLocaleString()} {description}</strong>
@@ -131,41 +147,7 @@ export default function Finder({ active = false, trial, onTrial, actions, data, 
         <SeedGrid key={site.key} seeds={top.seeds} value={current} expanded choose={n => onTrial?.(n, only)} />
       </div>}
     </>}
-    <label className="toolbar-field"><span>Notable or stat</span>
-      <input className="ui-field tj-search" value={text} placeholder={family === 'uh' ? 'Try attack damage or Unfiltered Brutality' : 'Try fire damage or Scorched Earth'}
-        onChange={e => setText(e.target.value)} />
-    </label>
-    {!ids.length && <div className="tj-note">No matching {families[family].name} notables.</div>}
-    {!target && !text && !rules.length && <button type="button" className="tj-sample"
-      onClick={() => {
-        clear();
-        onRules([{ ids: [sample], label: notables[sample]!.name, count: 2 }]);
-      }}>Try 2 × {notables[sample]!.name} →</button>}
-    {!!ids.length && (target || text || !rules.length) && <div key={target} className={target ? 'tj-choices' : 'tj-options'}>
-      <small className="tj-odds">Approximate chance per notable</small>
-      {!target && text.trim() && ids.length > 1 && <div className="tj-rule">
-        <span>Any of {ids.length} matches</span>
-        <button type="button" className="ui-button" onClick={() => add(ids, text.trim(), 1)}>Require</button>
-        <button type="button" className="ui-button" onClick={() => add(ids, text.trim(), 0)}>Exclude</button>
-      </div>}
-      {ids.map(id => {
-        const n = notables[id]!;
-        const content = <>
-          <BonusIcon bonus={n} />
-          <span><strong>{n.name}</strong><span className="tj-stats">{n.stats.join(' · ')}</span></span>
-          <small>{(100 * n.weight / total).toFixed(1)}%</small>
-        </>;
-        if (target) return <button key={id} type="button" className="tj-option tj-pick" aria-label={'Choose ' + n.name}
-          onClick={() => add([id], n.name, 1)}>{content}</button>;
-        return <div key={id} className="tj-option">
-          <div className="tj-pick">{content}</div>
-          <div className="tj-actions">
-            <button type="button" className="ui-button" aria-label={'Require ' + n.name} onClick={() => add([id], n.name, 1)}>Require</button>
-            <button type="button" className="ui-button" aria-label={'Exclude ' + n.name} onClick={() => add([id], n.name, 0)}>Exclude</button>
-          </div>
-        </div>;
-      })}
-    </div>}
+    {!mobile && options}
     {!target && <>
     {blocked ? <div className="ui-warning">A targeted notable is unallocated. Turn off “Only allocated nodes” or remove it.</div>
       : !possible && <div className="tj-note">No eligible notables. Expand the search area or include unallocated nodes.</div>}

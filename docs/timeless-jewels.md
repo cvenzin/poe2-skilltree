@@ -8,7 +8,12 @@ fixtures before changing `JEWEL_VERSION` in `src/jewels/plan.ts`.
 
 ## Preview and save
 
-Open **Timeless jewels** beside Skills. On first use, choose **I have a jewel**
+Open **Timeless jewels** beside Skills. On phones (up to 640px wide), the
+sheet opens directly in **Preview**. Paste the item, enter its seed or try
+the example. **More** (•••) contains the guide, **Trade**, **Share jewel**
+and removal of a saved plan when available. The arrow returns to Preview.
+
+On desktop, the first visit offers **I have a jewel**
 or **Find a jewel with specific effects**. A local preference remembers only
 that the introduction was seen. Revisit with **Choose a goal** when the seed
 is blank. Saved plans and shared previews bypass the introduction.
@@ -79,6 +84,14 @@ labels. Rank by notable coverage only. Evaluate keystones, Tribute, and bonuses
 lost on replaced passives in the resulting preview before saving.
 
 ## Finder
+
+On phones choose **Find seeds → Add effect**. The taller sheet keeps
+search visible while the list scrolls. Tap an effect or a group of search
+matches, then choose the quantity and **Require**, or **Exclude**.
+The sheet returns to the rules and leaves room to inspect the tree.
+Open **Filters** for socket scope, **Exact position** and the allocated
+nodes filter. An exact position needs only a tap on the desired replacement.
+Back or Escape cancels the picker without adding a rule.
 
 A Web Worker checks 100 through 8,000 for Heroic Tragedy and 79 through
 30,977 for Undying Hate, inclusive. Search a single

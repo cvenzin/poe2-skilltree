@@ -76,7 +76,6 @@ test.describe('socket map on a phone', () => {
   test('a folded preview stays folded until inspection explicitly opens the replacement picker', async ({ page }) => {
     await page.getByRole('button', { name: 'Open build controls' }).tap();
     await page.getByRole('button', { name: 'Timeless jewels' }).tap();
-    await page.getByRole('button', { name: 'I have a jewel' }).tap();
     await page.getByRole('button', { name: 'Try seed 955' }).tap();
     await page.getByRole('button', { name: 'Collapse jewel panel' }).tap();
     await expect(page.getByRole('button', { name: 'Expand jewel panel' })).toBeVisible();

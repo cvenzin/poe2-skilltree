@@ -123,41 +123,101 @@ test('exact search displays a bounded keyboard grid, restores input, and drops s
 
 test.describe('compact jewel workflows', () => {
   test.use({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true });
-  test('narrow goal cards describe the selected family and keep touch targets on screen', async ({ page }) => {
+  test('phones open directly in preview with accessible fields and family-specific examples', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, true);
     const panel = page.getByRole('region', { name: 'Timeless jewels' });
-    const owned = panel.getByRole('button', { name: 'I have a jewel' });
-    const find = panel.getByRole('button', { name: 'Find a jewel with specific effects' });
+    await expect(panel.getByRole('button', { name: 'I have a jewel' })).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Try seed 955' })).toBeVisible();
     const family = panel.getByLabel('Timeless jewel type');
-    await expect(owned).toHaveAccessibleDescription(/Paste an item or enter a seed/);
-    await expect(find).toHaveAccessibleDescription('Try 2 × Scorched Earth');
-    await expect(owned.locator('img')).toHaveAttribute('src', /heroic-tragedy\.svg$/);
-    const flame = await find.locator('img').first().getAttribute('src');
     await family.selectOption('uh');
-    await expect(owned.locator('img')).toHaveAttribute('src', /undying-hate\.svg$/);
-    await expect(find).toHaveAccessibleDescription('Try 2 × Unfiltered Brutality');
-    await panel.locator('img').evaluateAll(images => Promise.all(images.map(i => (i as HTMLImageElement).decode())));
-    await expect(find.locator('img').first()).not.toHaveAttribute('src', flame!);
-    await expect(panel.getByRole('img')).toHaveCount(0);
-    for (const control of [owned, find, family]) {
+    await expect(panel.locator('.toolbar-title img')).toHaveAttribute('src', /undying-hate\.svg$/);
+    for (const control of [family, panel.getByLabel('Jewel seed'), panel.getByLabel('Leader'),
+      panel.getByRole('button', { name: 'Try seed 79' })]) {
       await expect(control).toBeInViewport({ ratio: 1 });
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    expect((await panel.boundingBox())!.y).toBeGreaterThan(320);
     await fits(page);
-    await owned.press('Tab');
-    await expect(find).toBeFocused();
-    await find.press('Enter');
-    await expect(page.getByLabel('Notable or stat')).toBeFocused();
+    await panel.getByRole('button', { name: 'Find seeds' }).tap();
     await expect(panel.getByRole('button', { name: /Try 2 × Unfiltered Brutality/ })).toBeVisible();
   });
 
-  test('the sheet keeps the tree available through onboarding, matching, paging and folding', async ({ page }) => {
+  test('one scrolling picker supports counts, exclusions and cancelling without losing results', async ({ page }) => {
+    await open(page, true);
+    const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
+    await tap('Find seeds');
+    const panel = page.getByRole('region', { name: 'Timeless jewels' });
+    const height = (await panel.boundingBox())!.height;
+    await expect(page.getByLabel('Target notable')).toBeHidden();
+    await tap('+ Add effect');
+    expect((await panel.boundingBox())!.height).toBeGreaterThan(height);
+    const search = panel.getByLabel('Notable or stat');
+    const top = (await search.boundingBox())!.y;
+    await panel.locator('.tj-pick').last().scrollIntoViewIfNeeded();
+    expect((await search.boundingBox())!.y).toBeCloseTo(top, 0);
+    expect(await panel.locator('*').evaluateAll(list => list.filter(el =>
+      /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight
+    ).map(el => el.className))).toEqual(['toolbar-content']);
+    await search.fill('fire damage');
+    await expect(panel.getByRole('button', { name: 'Require Scorched Earth' })).toHaveCount(0);
+    await panel.getByText('Scorched Earth', { exact: true }).tap();
+    await page.getByLabel('Copies to add').selectOption('2');
+    await tap('Require Scorched Earth');
+    await expect(search).toBeHidden();
+    expect((await panel.boundingBox())!.height).toBeLessThan(760 * .63);
+    await expect(panel.getByLabel('Minimum copies of Scorched Earth')).toHaveValue('2');
+    await tap('Find matching seeds');
+    await expect(page.getByText('984 matching seeds')).toBeVisible();
+    await tap('+ Add effect');
+    await search.fill('cold');
+    await search.press('Escape');
+    await expect(page.getByText('984 matching seeds')).toBeVisible();
+    await tap('+ Add effect');
+    await expect(search).toHaveValue('');
+    await search.fill('cold');
+    await panel.getByText(/Any of \d+ matches/).tap();
+    await tap('Exclude');
+    await expect(panel.getByText('Exclude · cold')).toBeVisible();
+    await expect(page.getByText('984 matching seeds')).toHaveCount(0);
+    await panel.locator('.tj-filters summary').tap();
+    await page.getByLabel('Search in').selectOption('all');
+    await panel.getByLabel(/Only allocated nodes/).check();
+    await panel.locator('.tj-filters summary').tap();
+    await expect(panel.locator('.tj-filters summary')).toContainText('All sockets · Allocated nodes');
+    await fits(page);
+    await tap('+ Add effect');
+    await page.setViewportSize({ width: 900, height: 760 });
+    await expect(page.getByRole('button', { name: 'Preview jewel' })).toBeVisible();
+    await expect(page.getByLabel('Search in')).toHaveValue('all');
+    await expect(page.getByLabel('Minimum copies of Scorched Earth')).toHaveValue('2');
+    await page.setViewportSize({ width: 360, height: 760 });
+    await expect(panel.getByText('Exclude · cold')).toBeVisible();
+    await expect(search).toBeHidden();
+  });
+
+  test('More keeps sharing, trade, guide and removal separate from saving', async ({ page }) => {
+    await page.goto('/#heroic-tragedy-955');
+    const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
+    await expect(page.getByLabel('Jewel seed')).toHaveValue('955');
+    await expect(page.getByLabel('Copy jewel preview link')).toBeHidden();
+    await tap('More jewel actions');
+    await expect(page.getByLabel('Copy jewel preview link')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Timeless jewel guide/ })).toBeVisible();
+    await page.getByText('Trade', { exact: true }).tap();
+    await expect(page.getByRole('link', { name: /Seed 955/ })).toBeVisible();
+    await fits(page);
+    await tap('Back to preview');
+    await tap('Save to build');
+    await tap('Open build controls');
+    await page.getByRole('button', { name: /Heroic Tragedy 955/ }).tap();
+    await tap('More jewel actions');
+    await tap('Remove 955');
+    await expect(page.getByRole('button', { name: 'Timeless jewels', exact: true })).toBeVisible();
+  });
+
+  test('the sheet keeps the tree available through matching, paging and folding', async ({ page }) => {
     await open(page, true);
     await fits(page);
-    const goal = page.getByRole('button', { name: 'I have a jewel' });
-    await goal.tap();
     await page.getByLabel('Timeless jewel type').selectOption('uh');
     await page.getByRole('button', { name: 'Try seed 79' }).tap();
     await page.getByRole('button', { name: 'Find best socket' }).tap();
@@ -166,6 +226,7 @@ test.describe('compact jewel workflows', () => {
     await fits(page);
     await page.getByRole('button', { name: 'Back to preview' }).tap();
     await page.getByRole('button', { name: 'Find seeds', exact: true }).tap();
+    await page.getByText('Filters', { exact: true }).tap();
     await page.getByLabel('Target notable').selectOption('26479');
     await page.getByRole('button', { name: 'Choose Unfiltered Brutality' }).tap();
     const grid = page.locator('.tj-instant .tj-grid button');
@@ -188,10 +249,9 @@ test.describe('compact jewel workflows', () => {
     await fits(page);
     await page.getByRole('button', { name: 'Back to build' }).tap();
     await page.getByRole('button', { name: 'Timeless jewels' }).tap();
-    await expect(goal).toHaveCount(0);
     await expect(page.getByLabel('Jewel seed')).toBeVisible();
-    await page.getByRole('button', { name: 'Choose a goal' }).tap();
-    await page.getByRole('button', { name: 'Find a jewel with specific effects' }).tap();
+    await page.getByRole('button', { name: 'Find seeds' }).tap();
+    await page.getByRole('button', { name: '+ Add effect' }).tap();
     await expect(page.getByLabel('Notable or stat')).toBeVisible();
     await fits(page);
   });

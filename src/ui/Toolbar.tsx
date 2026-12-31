@@ -161,7 +161,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
   const activeClass = playableClasses.find((c) => c.name === className);
 
   if (preview && activeVersion === JEWEL_VERSION) return <Suspense fallback={<div className="tree-toolbar" role="status">Loading jewels…</div>}>
-    <JewelPanel key={preview.session} data={data} preview={preview} />
+    <JewelPanel mobile={isMobile} key={preview.session} data={data} preview={preview} />
   </Suspense>;
 
   if (!expanded) {

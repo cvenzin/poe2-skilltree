@@ -50,15 +50,29 @@ it('keeps the toolbar entry specific to supported versions and shows the saved n
 
 it('remembers the goal choice locally and bypasses it for a shared preview', () => {
   const blank = { ...preview, seed: undefined };
-  expect(render(<JewelPanel data={data} preview={blank} />)).toContain('Find a jewel with specific effects');
-  expect(render(<JewelPanel data={data} preview={preview} />)).not.toContain('I have a jewel');
+  expect(render(<JewelPanel mobile={false} data={data} preview={blank} />)).toContain('Find a jewel with specific effects');
+  expect(render(<JewelPanel mobile={false} data={data} preview={preview} />)).not.toContain('I have a jewel');
   expect(() => rememberVisit()).not.toThrow();
   const store = new Map<string, string>();
   vi.stubGlobal('window', { localStorage: { setItem: store.set.bind(store), getItem: store.get.bind(store) } });
   expect(firstVisit()).toBe(true);
   rememberVisit();
   expect(firstVisit()).toBe(false);
-  expect(render(<JewelPanel data={data} preview={blank} />)).not.toContain('I have a jewel');
+  expect(render(<JewelPanel mobile={false} data={data} preview={blank} />)).not.toContain('I have a jewel');
+});
+
+it('opens mobile preview without consuming the desktop introduction or listing secondary actions', () => {
+  const setItem = vi.fn();
+  vi.stubGlobal('window', { localStorage: { getItem: () => null, setItem } });
+  const blank = render(<JewelPanel mobile data={data} preview={{ ...preview, seed: undefined }} />);
+  expect(blank).not.toContain('I have a jewel');
+  expect(blank).toContain('Try seed 955');
+  expect(setItem).not.toHaveBeenCalled();
+  const html = render(<JewelPanel mobile data={data} preview={preview} />);
+  expect(html).toContain('More jewel actions');
+  expect(html).not.toContain('Share jewel');
+  expect(html).not.toContain('Search PoE 2 trade');
+  expect(html).not.toContain('tj-options');
 });
 
 it('bounds large seed lists to the selected page and hides them on demand', () => {
@@ -118,11 +132,11 @@ it('opens the socket filter with fixed jewel details and a loading status', () =
 });
 
 it('offers a sample before entering a seed and distinguishes replacement from removal', () => {
-  const html = render(<JewelPanel data={data} preview={{ ...preview, seed: undefined }} />);
+  const html = render(<JewelPanel mobile={false} data={data} preview={{ ...preview, seed: undefined }} />);
   expect(html).toContain('Try seed 955');
   expect(html).not.toContain('tj-changes');
   useStore.setState({ jewel: { ...jewel, seed: 377 } });
-  const plan = render(<JewelPanel data={data} preview={preview} />);
+  const plan = render(<JewelPanel mobile={false} data={data} preview={preview} />);
   expect(plan).toContain('Remove 377');
   expect(plan).toContain('Replace jewel');
   expect(plan).toContain('Planned until you allocate');
@@ -131,7 +145,7 @@ it('offers a sample before entering a seed and distinguishes replacement from re
 
 it('marks the inspected match and counts shared and set allocations in the active mode', () => {
   useStore.setState({ jewel, allocation, allocationMode: 'set1', jewelPreview: preview });
-  const html = render(<JewelPanel data={data} preview={preview} />);
+  const html = render(<JewelPanel mobile={false} data={data} preview={preview} />);
   expect(html).toContain('13 changes · 2 in Set 1');
   expect(html).toContain('Steadfast Resolve · Main');
   expect(html).toContain('★ Scorched Earth');
@@ -142,7 +156,7 @@ it('marks the inspected match and counts shared and set allocations in the activ
 
 it('distinguishes minimums from exclusions and explains an empty target', () => {
   const sites = jewelSites(data, { allocated: new Set(), ascendancyId: null });
-  const props = { data, onTarget: vi.fn(), family: 'ht' as const, sites, site: sites[0]!, allocated: new Set<string>(), mode: 'Main', onRules: vi.fn(), onResult: vi.fn() };
+  const props = { mobile: false, picking: false, onPick: vi.fn(), data, onTarget: vi.fn(), family: 'ht' as const, sites, site: sites[0]!, allocated: new Set<string>(), mode: 'Main', onRules: vi.fn(), onResult: vi.fn() };
   const rules = [{ ids: [0], label: 'Scorched Earth', count: 2 }, { ids: [15], label: "Mercenary's Lot", count: 0 }];
   const html = render(<Finder {...props} rules={rules} />);
   expect(html).toContain('Minimum copies of Scorched Earth');
@@ -155,7 +169,7 @@ it('distinguishes minimums from exclusions and explains an empty target', () => 
 
 it('shows an exact replacement picker with weighted choices for either family', () => {
   for (const [leader, name, percent] of [['Medved', 'Scorched Earth', '4.7%'], ['Amanamu', 'Unfiltered Brutality', '3.4%']] as const) {
-    const html = render(<JewelPanel data={data} preview={{ ...preview, target: '26479', leader }} />);
+    const html = render(<JewelPanel mobile={false} data={data} preview={{ ...preview, target: '26479', leader }} />);
     expect(html).toContain('Choose a replacement for');
     expect(html).toContain('Steadfast Resolve');
     expect(html).toContain('Choose ' + name);

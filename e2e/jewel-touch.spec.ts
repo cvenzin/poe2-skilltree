@@ -15,7 +15,6 @@ for (const { seed, name, stat, folded } of [
     const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
     await tap('Open build controls');
     await tap('Timeless jewels');
-    await tap('I have a jewel');
     if (seed === '79') await page.getByLabel('Timeless jewel type').selectOption('uh');
     await page.getByLabel('Jewel seed').fill(seed);
     await expect(page.locator('.tj-changes summary').filter({ hasText: 'Steadfast Resolve' })).toContainText(name);
@@ -55,7 +54,7 @@ for (const { seed, name, stat, folded } of [
 }
 
 test('touching the preview tree ends numeric seed entry until the field is tapped again', async ({ page }) => {
-  for (const name of ['Open build controls', 'Timeless jewels', 'I have a jewel']) {
+  for (const name of ['Open build controls', 'Timeless jewels']) {
     await page.getByRole('button', { name, exact: true }).tap();
   }
   const seed = page.getByLabel('Jewel seed');
@@ -79,7 +78,7 @@ test('touch can target before entering a seed and inspect the resulting trial wi
   const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
   await tap('Open build controls');
   await tap('Timeless jewels');
-  await tap('Find a jewel with specific effects');
+  await tap('Find seeds');
   await tapSteadfast(page);
   await expect(page.locator('.tj-target')).toContainText('Steadfast Resolve');
   await tap('Choose Scorched Earth');
