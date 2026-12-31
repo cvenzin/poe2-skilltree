@@ -90,7 +90,7 @@ export const STATIC_ATLAS_NAMES = [
   'skills',
 ] as const;
 // Deliberately omitted (shipped by the export but never sampled here, ~440 KB):
-//   'jewel', 'jewel-radius' — this planner doesn't model jewels (see normalize.ts).
+//   'jewel', 'jewel-radius' — jewel markers and radii use Pixi Graphics.
 //   'line'                  — edges are drawn procedurally with Pixi Graphics, not sprites.
 // Add back here if jewel/line-sprite rendering is implemented.
 

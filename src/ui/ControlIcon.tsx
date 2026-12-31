@@ -1,5 +1,9 @@
 // Decorative only. The enclosing control supplies its accessible name.
 const paths = {
+  link: 'M8 6 11 3a4.25 4.25 0 016 6l-3 3M12 14l-3 3a4.25 4.25 0 01-6-6l3-3M7 13l6-6',
+  map: 'M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14M13 4v14',
+  target: 'M10 1v4m0 10v4M1 10h4m10 0h4M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM9.5 10h1',
+  jewel: 'M10 1 18 6v8l-8 5-8-5V6zM10 5l4 5-4 5-4-5z',
   gem: 'M6 2h8l4 6-8 10L2 8zM2 8h16M6 2l1 6 3 10 3-10 1-6M7 8l3-6 3 6',
   close: 'M4 4l12 12M16 4 4 16',
   info: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 9v5M10 6v.5',

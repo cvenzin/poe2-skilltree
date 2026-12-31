@@ -17,8 +17,8 @@ export function normalizeTreeData(raw: RawTreeData, version?: string): TreeData 
   // Drop the "Voices" Sinister Jewel Sockets (ids `voices_jewel_slot1..5`).
   // They're placed on the tree but graph-disconnected (no in/out/edges): in
   // game they only activate when the Voices unique jewel is socketed (it
-  // "Allocates 2-4 Sinister Jewel sockets"). This planner doesn't model
-  // jewels/items, so they can never be pathed to or filled — leaving them in
+  // "Allocates 2-4 Sinister Jewel sockets"). The planner does not support
+  // Voices, so they can never be pathed to or filled — leaving them in
   // would render five unreachable sockets, pollute search ("Sinister Jewel
   // Socket"), and show empty radius rings on hover. Removing them here keeps
   // render / search / pathing / hover consistent from one place. Safe because

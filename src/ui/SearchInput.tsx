@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
 import { classOverrides } from '../data/passiveDisplay';
+import { jewelChanges } from '../jewels/view';
 import { searchFilter, searchFilters } from '../interaction/search';
 import { ORACLE } from '../interaction/passiveVisibility';
 import { commitSearch, inspectMobileMatch } from './searchNavigation';
@@ -75,8 +76,9 @@ export default function SearchInput({ data, inputRef, onMobileSubmit }: Readonly
 
   const noResults = Boolean(feedback) && matches.length === 0;
   const selected = cursor >= 0 ? matches[cursor] : undefined;
+  const bonus = useStore(s => selected && jewelChanges(s, data).get(selected));
   const announcement = feedback && selected
-    ? `Result ${cursor + 1} of ${matches.length}: ${overrides[selected]?.name ?? data.nodes[selected]?.name ?? 'Node'}`
+    ? `Result ${cursor + 1} of ${matches.length}: ${(bonus && bonus.name) ?? overrides[selected]?.name ?? data.nodes[selected]?.name ?? 'Node'}`
     : feedback;
 
   return (

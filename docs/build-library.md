@@ -10,6 +10,14 @@ allocations, mastery assignments, attribute choices, and default attribute.
 [Skill plans](gems.md) are optional. An existing plan travels with the build
 when it is duplicated, shared or copied between patches. A draft with gems
 counts as populated for patch upgrades, even when no points are allocated.
+A saved [Timeless Jewel](timeless-jewels.md) on 1.0.1 also counts as populated.
+The optional `jewel` field and `ht=socket,seed,leader` (Heroic Tragedy)
+or `uh=socket,seed,leader` (Undying Hate) share parameter survive
+duplication, undo and reload, including while the socket is unallocated.
+A patch copy reports if the target tree cannot keep the plan.
+**Share jewel** creates a separate `#jewel=1.0.1,socket,seed,leader` preview.
+It carries no build or filter data. The planner consumes the fragment once,
+validates the version and plan, and leaves the current build intact until save.
 The optional `set3` and `masteries` fields are omitted for older builds.
 Restoring a build without Manifold Master clears both fields.
 
@@ -36,7 +44,7 @@ The original `allocated` array is still accepted as shared-only allocation.
 
 Boot precedence remains URL hash, active library snapshot, defaults. When an
 older, installed tree has an active unnamed draft with no shared or set-specific
-allocations, opening the base URL upgrades that draft in place to the default
+allocations, gems or jewel, opening the base URL upgrades that draft in place to the default
 tree. The class, ascendancy and default attribute carry over when compatible.
 Autosave persists the upgrade after loading. No named copy is created. Named
 builds (including empty ones) and populated drafts keep their saved versions.

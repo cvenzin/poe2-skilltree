@@ -1,0 +1,39 @@
+.tj-map {
+  width: min(650px, calc(100vw - 16px), max(310px, 100dvh - 190px));
+  padding: 0;
+  background: var(--ui-panel-bg-solid);
+  color: var(--ui-text-title);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  box-shadow: var(--ui-panel-shadow);
+  max-height: calc(100dvh - 16px);
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tj-map::backdrop { background: #040710b8; }
+.tj-map-area { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; background: radial-gradient(ellipse, #19232c, #080a10); }
+.tj-map-tree { position: relative; aspect-ratio: 1; }
+.tj-map-tree[data-zoom=true] { width: 200%; }
+.tj-map-tree svg { display: block; width: 100%; }
+.tj-map-point {
+  position: absolute; width: 5.6%; height: 5.6%; min-width: 24px; min-height: 24px;
+  transform: translate(-50%, -50%); background: none; border: 0; padding: 0;
+  cursor: pointer; display: grid; place-items: center; border-radius: 50%;
+}
+.tj-map-point::after {
+  content: ''; width: 44%; aspect-ratio: 1; background: #100f11; transform: rotate(45deg);
+  border: 2px solid #dbbc83; box-shadow: 0 0 0 2px #130d07; box-sizing: border-box;
+}
+.tj-map-point[data-owned=true]::after { background: #ffc45d; box-shadow: 0 0 10px #ffb244; }
+.tj-map-point:is(:hover, :focus-visible) { z-index: 1; outline: 2px solid #fff4d3; }
+.tj-map-point[aria-pressed=true]::after {
+  background: #51d7e4; width: 56%; border-color: #ecffff;
+  box-shadow: 0 0 0 3px #195a62, 0 0 16px 4px #49edff;
+}
+.tj-map-legend { display: flex; gap: 12px; justify-content: center; padding: 5px; font-size: .8125rem; color: var(--ui-text-metal); }
+.tj-map-legend span:first-child { color: var(--ui-rune); }
+.tj-map-legend span:nth-child(2) { color: #ffc45d; }
+.tj-map footer { padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--ui-divider); }
+.tj-map footer strong, .tj-map footer small { display: block; font-size: var(--font-label); }
+.tj-map footer button { flex: none; min-height: 44px; }

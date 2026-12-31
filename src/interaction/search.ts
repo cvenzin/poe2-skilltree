@@ -1,4 +1,5 @@
 import type { TreeData } from '../data/types';
+import type { Bonus } from '../jewels/kalguur';
 import { stripStatsMarkup } from './statsMarkup';
 import { isOraclePassive, isOrdinaryGate, oracleFilter, passiveVisibility } from './passiveVisibility';
 import { classOverrides } from '../data/passiveDisplay';
@@ -68,7 +69,8 @@ export function buildSearchIndex(data: TreeData, className: string | null = null
 
 const indices = new WeakMap<TreeData, { className: string | null; index: SearchEntry[] }>();
 
-export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>, className: string | null = null, hideOracle = false) {
+export function visibleSearchMatches(query: string, data: TreeData, ascendancyId: string | null, allocated: ReadonlySet<string>,
+  className: string | null = null, hideOracle = false, replacements?: ReadonlyMap<string, Bonus>) {
   let cached = indices.get(data);
   if (cached?.className !== className) {
     cached = { className, index: buildSearchIndex(data, className) };
@@ -76,13 +78,23 @@ export function visibleSearchMatches(query: string, data: TreeData, ascendancyId
   }
   const filter = searchFilter(query);
   const oracle = oracleFilter(query);
-  const matches = filter || oracle ? cached.index.filter(({ key }) => {
+  // Reuse the index for unchanged nodes. Equipped jewels replace both the name and stats.
+  const index = !replacements?.size || filter || oracle ? cached.index : cached.index.map(entry => {
+    const bonus = replacements.get(entry.key);
+    if (!bonus) return entry;
+    const stats = normalizeForSearch([bonus.name, ...bonus.stats].join('\n'));
+    if (bonus.additive) return { key: entry.key, choices: entry.choices.map(choice => ({
+      ...choice, haystack: choice.haystack + '\n' + stats,
+    })) };
+    return { key: entry.key, choices: [{ names: [normalizeForSearch(bonus.name)], haystack: stats }] };
+  });
+  const matches = filter || oracle ? index.filter(({ key }) => {
     const node = data.nodes[key]!;
     if (oracle) return isOraclePassive(node) && (oracle === 'all' || node.isNotable);
     if (filter?.flag === 'hidden') return isOrdinaryGate(node);
     if (filter?.flag === 'allocated') return allocated.has(key);
     return filter && node[filter.flag];
-  }).map(({ key }) => key) : findMatches(query, cached.index);
+  }).map(({ key }) => key) : findMatches(query, index);
   return filterConstraintHidden(matches, data, ascendancyId, allocated, query, hideOracle);
 }
 

@@ -1,0 +1,258 @@
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { TreeData } from '../../data/types';
+import { allAllocated, frontierForMode } from '../../state/allocation';
+import { useStore } from '../../state/store';
+import { matchesRule } from '../../jewels/finder';
+import BestSocket from './BestSocket';
+import JewelGoals, { JewelArt } from './JewelGoals';
+import { firstVisit } from './introduction';
+import JewelChanges from './JewelChanges';
+import JewelInputs from './JewelInputs';
+import SocketMap from './SocketMap';
+import PreviewLink from './PreviewLink';
+import { calculate, jewelSites } from '../../jewels/calculator';
+import { families, familyFor, parseItem, validSeed, type Family, type Leader } from '../../jewels/plan';
+import type { Bonus } from '../../jewels/kalguur';
+import Tribute from './Tribute';
+import type { JewelPreview } from '../../jewels/view';
+import type { ResultGroup, Rule } from '../../jewels/finder';
+import ControlIcon from '../ControlIcon';
+import Finder from './Finder';
+import Trade from './Trade';
+import './JewelPanel.css';
+
+function update(patch: Partial<JewelPreview>) {
+  const current = useStore.getState().jewelPreview;
+  if (current) useStore.setState({ jewelPreview: { ...current, ...patch } });
+}
+
+function close() {
+  useStore.getState().dismissInspection();
+  useStore.setState({ jewelPreview: null });
+}
+
+export default function JewelPanel({ data, preview }: Readonly<{ data: TreeData; preview: JewelPreview }>) {
+  const saved = useStore(s => s.jewel);
+  const allocation = useStore(s => s.allocation);
+  const mode = useStore(s => s.allocationMode);
+  const ascendancyId = useStore(s => s.ascendancyId);
+  const allocated = useMemo(() => frontierForMode(allocation, mode), [allocation, mode]);
+  const sites = useMemo(() => jewelSites(data, { allocated: allAllocated(allocation), ascendancyId }), [data, allocation, ascendancyId]);
+  const site = sites.find(s => s.key === preview.socket)!;
+  const [page, setPage] = useState<'goals' | 'best' | undefined>(() =>
+    !preview.seed && !preview.target && firstVisit() ? 'goals' : undefined);
+  const [filter, setFilter] = useState('');
+  const [search, setFinder] = useState(false);
+  const [actions, setActions] = useState<HTMLDivElement | null>(null);
+  const [map, setMap] = useState(false);
+  const finder = search || !!preview.target;
+  const [rules, setRules] = useState<Rule[]>([]);
+  const [group, setGroup] = useState<{ result: ResultGroup; only: boolean }>();
+  const [compact, setCompact] = useState(false);
+  const [input, setInput] = useState(String(preview.seed ?? ''));
+  const [error, setError] = useState('');
+  const panel = useRef<HTMLElement>(null);
+  const compare = useRef<HTMLButtonElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const { socket, seed, leader } = preview;
+  const family = familyFor(leader);
+  const { notables, min, max, example, name } = families[family];
+  if (preview.target && page) setPage(undefined);
+  if (preview.target && compact) setCompact(false);
+  if (rules.some(r => r.node) && !preview.pins?.length) setRules(rules.filter(r => !r.node));
+  const range = min + '–' + max.toLocaleString('en-US');
+  // A different socket rolls different passives even for the same number.
+  if (group && group.result.socket !== socket) setGroup(undefined);
+  const seeds = group?.result.seeds;
+  const changes = useMemo(() => seed ? calculate(site, { socket, seed, leader }) : new Map<string, Bonus>(),
+    [site, socket, seed, leader]);
+  const keys = site.nodes.map(n => n.key).filter(k => changes.has(k)).sort((a,b) =>
+    Number(allocated.has(b)) - Number(allocated.has(a)) ||
+    Number(preview.highlights.includes(b)) - Number(preview.highlights.includes(a)));
+  const equipped = allocated.has(socket);
+  const same = saved && saved.socket === socket && saved.seed === seed && saved.leader === leader;
+  const modeLabel = mode === 'shared' ? 'Main' : 'Set ' + mode.slice(-1);
+  useLayoutEffect(() => {
+    const el = panel.current!;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const mobile = window.innerWidth <= 640;
+      update({ left: mobile ? 0 : rect.right, bottom: mobile ? window.innerHeight - rect.top : 0 });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+  useLayoutEffect(() => { if (body.current) body.current.scrollTop = 0; }, [finder, socket, family, preview.target, page]);
+
+  function trial(value?: number, only = false) {
+    if (!value) { update({ trial: undefined }); return; }
+    const highlights = matchKeys(site, value, only);
+    update({ trial: { seed: value, highlights }, inspected: undefined });
+  }
+  function matchKeys(next: typeof site, value: number, only: boolean) {
+    return [...calculate(next, { socket: next.key, seed: value, leader })].filter(([key, n]) =>
+      matchesRule(rules, key, notables.findIndex(row => row === n)) && (!only || allocated.has(key))).map(([key]) => key);
+  }
+  function chooseSeed(value: number, result = group) {
+    const next = sites.find(s => s.key === result?.result.socket) ?? site;
+    const plan = { socket: next.key, seed: value, leader };
+    const highlights = matchKeys(next, value, !!result?.only);
+    setInput(String(value));
+    setError('');
+    update({ ...plan, highlights, trial: undefined, inspected: undefined });
+  }
+  function changeFamily(next: Family, value?: number, nextLeader: Leader = families[next].leader) {
+    setGroup(undefined);
+    setRules([]);
+    setFilter('');
+    if (page === 'best') setPage(undefined);
+    setInput(String(value ?? ''));
+    setError('');
+    update({ trial: undefined, seed: value, leader: nextLeader, highlights: [], inspected: undefined, pins: [], target: undefined });
+  }
+
+  function enter(value: string) {
+    const item = parseItem(value);
+    if (item && familyFor(item.leader) !== family) return changeFamily(familyFor(item.leader), item.seed, item.leader);
+    const number = item?.seed ?? (/^\d{1,5}$/.test(value.trim()) ? Number(value) : 0);
+    const valid = validSeed(number, family);
+    setInput(item ? String(number) : value.length < 12 ? value.trim() : '');
+    setError(valid || !value ? '' : /\D/.test(value.trim()) ? 'Paste the English item text or enter its number.' : 'Seed range ' + range + '.');
+    setGroup(undefined);
+    update({ seed: valid ? number : undefined, leader: item?.leader ?? leader, highlights: [], inspected: undefined });
+  }
+  function exitRanking() {
+    setPage(undefined);
+    requestAnimationFrame(() => compare.current?.focus({ preventScroll: true }));
+  }
+
+  function selectSocket(key: string, matches?: string[]) {
+    if (key !== socket || matches) {
+      update({ socket: key, highlights: matches ?? [], pins: key === socket ? preview.pins : [],
+        trial: undefined, inspected: undefined, target: undefined, focus: preview.focus + 1 });
+    } else update({ focus: preview.focus + 1 });
+    if (page === 'best') exitRanking();
+    setMap(false);
+  }
+
+  function showTab(next: boolean) {
+    setFinder(next);
+    setPage(undefined);
+    update({ trial: next ? preview.trial : undefined, target: undefined, inspected: undefined });
+  }
+
+  function save() {
+    if (!seed) return;
+    useStore.getState().setJewel({ socket, seed, leader });
+    close();
+  }
+
+  const visibleSeed = preview.trial?.seed ?? seed;
+  return <section ref={panel} className={'tree-toolbar tj-panel' + (compact ? ' tj-compact' : page === 'goals' ? ' tj-intro' : '')}
+    onKeyDown={e => {
+      if (e.key === 'Escape' && page === 'best') { e.preventDefault(); exitRanking(); }
+    }}
+    aria-label="Timeless jewels" onPointerDownCapture={() => {
+      if (useStore.getState().hovered) useStore.getState().dismissInspection();
+    }}>
+    <header className="toolbar-header">
+      <button className="ui-close" type="button" onClick={close} aria-label="Back to build" autoFocus><ControlIcon name="previous" /></button>
+      <span className="toolbar-title">
+        {compact ? name + (visibleSeed ? ' · ' + visibleSeed : '') :
+          <>{page !== 'goals' && <JewelArt family={family} />}
+          <select className="tj-family" aria-label="Timeless jewel type" value={family}
+            onChange={e => changeFamily(e.target.value as Family)}>
+            {Object.entries(families).map(([key, f]) => <option key={key} value={key}>{f.name}</option>)}
+          </select></>}
+      </span>
+      <button className="ui-close" type="button" aria-label={compact ? 'Expand jewel panel' : 'Collapse jewel panel'}
+        aria-expanded={!compact} onClick={() => { update({ target: undefined }); setCompact(!compact); }}><ControlIcon name={compact ? 'update' : 'down'} /></button>
+    </header>
+    {!page && <div className="tj-tabs">
+      <button type="button" aria-pressed={!finder} onClick={() => showTab(false)}>Preview jewel</button>
+      <button type="button" aria-pressed={finder} onClick={() => showTab(true)}>Find seeds</button>
+    </div>}
+    <div className="toolbar-content" ref={body}>
+      {page === 'goals' && <JewelGoals family={family} choose={next => {
+        showTab(next);
+        requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>(next ? '.tj-search' : '#tj-seed')?.focus());
+      }} />}
+      {page === 'best' && seed && <BestSocket data={data} sites={sites} plan={{ socket, seed, leader }}
+        filter={filter} onFilter={setFilter} onChoose={selectSocket} />}
+      {!page && !preview.target && <div className="tj-socket">
+        <label className="toolbar-field"><span>Socket · {equipped ? 'Allocated' : 'Unallocated'}</span>
+          <select className="ui-field" aria-label="Jewel socket" value={socket}
+            onChange={e => selectSocket(e.target.value)}>
+            {sites.map(s => <option key={s.key} value={s.key}>{allocated.has(s.key) ? '✓ ' : ''}Near {s.label} · {s.key}</option>)}
+          </select>
+        </label>
+        <button className="ui-button" type="button" aria-label="Open socket map" title="Open socket map"
+          onClick={() => setMap(true)}><ControlIcon name="map" /></button>
+        <button className="ui-button" type="button" aria-label="Centre socket" title="Centre socket"
+          onClick={() => update({ focus: preview.focus + 1 })}><ControlIcon name="target" /></button>
+      </div>}
+      {map && <SocketMap data={data} sites={sites} allocated={allocated} selected={socket}
+        onChoose={selectSocket} onClose={() => setMap(false)} />}
+      <div className="tj-section" hidden={!finder || !!page}>
+        <Finder active={finder && !page} trial={preview.trial?.seed} onTrial={trial} actions={finder ? actions : null} key={family} data={data} family={family} target={preview.target}
+          onTarget={target => update({ target, inspected: target })} sites={sites} site={site} allocated={allocated} mode={modeLabel} rules={rules}
+          onRules={next => {
+            setRules(next);
+            if (!next.some(r => r.node)) setGroup(undefined);
+            setFinder(true);
+            update({ trial: undefined, highlights: next.some(r => r.node) ? preview.highlights : [],
+              pins: next.flatMap(r => r.node ?? []) });
+          }}
+          onResult={(result, only, selected) => {
+            setGroup({ result, only });
+            chooseSeed(selected ?? result.seeds[0]!, { result, only });
+            setFinder(false);
+          }} />
+      </div>
+      <div className="tj-section" hidden={finder || !!page}>
+        <JewelInputs leader={leader} seed={seed} seeds={seeds} value={input} error={error}
+          enter={enter} choose={chooseSeed} onLeader={l => update({ leader: l })} />
+        {!seed && !error && <div className="tj-empty">
+          <strong>Already have a jewel?</strong>
+          <span>Paste its English item text or enter the number of {family === 'uh' ? 'souls' : 'songworthy deeds'} above.</span>
+          <button className="ui-button" type="button" onClick={() => enter(String(example))}>Try seed {example}</button>
+          <span>Looking for a specific bonus? Tap a notable in the circle or choose <b>Find seeds</b>.</span>
+        </div>}
+        {seed && <>
+          <div className="tj-overview">
+            <div className="tj-note" role="status">{keys.length} changes · {keys.filter(k => allocated.has(k)).length} in {modeLabel}
+              {preview.highlights.length > 0 && <strong> · {preview.highlights.length} {preview.highlights.length === 1 ? 'match' : 'matches'}</strong>}
+            </div>
+          </div>
+          <div className="tj-tools">
+            <button ref={compare} className="tj-sample" type="button" onClick={e => {
+              setPage('best');
+              if (!e.detail) requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>('.tj-best input')?.focus());
+            }}>
+              <ControlIcon name="target" size={16} /> Find best socket
+            </button>
+            <Trade key={family} seed={seed} seeds={seeds} leader={leader} />
+          </div>
+          {family === 'uh' && <Tribute changes={changes} allocated={allocated} mode={modeLabel} />}
+          <JewelChanges keys={keys} changes={changes} allocation={allocation} data={data} preview={preview} update={update} />
+        </>}
+      </div>
+      {!page && !seed && !preview.target && <button className="tj-sample tj-start" type="button" onClick={() => setPage('goals')}>Choose a goal</button>}
+      <a className="tj-guide" target="_blank" rel="noopener noreferrer" href={import.meta.env.BASE_URL + 'guides/timeless-jewels/'}>Timeless jewel guide ↗</a>
+    </div>
+    {!preview.target && page !== 'goals' && <footer className="toolbar-actions">
+      {page === 'best' ? <button type="button" className="ui-button" onClick={exitRanking}>Back to preview</button>
+        : finder ? <><button type="button" className="ui-button" onClick={() => {
+        showTab(false);
+      }}>{preview.trial && seed ? 'Back to ' + seed : 'Back to preview'}</button><div className="tj-submit" ref={setActions} /></> : <>
+        {seed && <small>{equipped ? 'Active in all sets when saved.' : 'Planned until you allocate this socket in Main.'}</small>}
+        {seed && <PreviewLink key={socket + leader + seed} plan={{ socket, seed, leader }} />}
+        {saved && <button type="button" className="ui-button" onClick={() => { useStore.getState().setJewel(); close(); }}>Remove {saved.seed}</button>}
+        <button type="button" className="ui-button ui-primary" disabled={!seed} onClick={same ? close : save}>
+          {same ? 'Done' : saved ? 'Replace jewel' : 'Save to build'}</button>
+      </>}
+    </footer>}
+  </section>;
+}

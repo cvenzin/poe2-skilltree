@@ -3,6 +3,12 @@
 The bundled GGG exports remain unchanged. Allocation rules and derived tooltip
 values use these adapters for the bundled 0.5.x and 1.0.x trees.
 
+[Timeless jewels](timeless-jewels.md) adds a derived layer for 1.0.1 only.
+Undying Hate adds Tribute to attribute nodes and replaces small passives.
+The tooltip compares replacements to the original effects. Search uses the
+replacement name and stats when the socket is allocated in Main. Graph edges
+and passive point costs stay unchanged.
+
 ## Variant skills and starting regions in 1.0.x
 
 For each `isMultipleChoiceVariant` skill, the normalizer resolves

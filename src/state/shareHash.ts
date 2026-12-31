@@ -1,4 +1,5 @@
 import { decodeGemPlan, encodeGemPlan, type GemPlan } from './gemPlan';
+import { familyFor, JEWEL_VERSION, parseJewel, type JewelPlan } from '../jewels/plan';
 import { WEAPON_MODES, type WeaponMasteries } from './allocation';
 import { parseMasteries } from './weaponMasteries';
 import type { TreeData } from '../data/types';
@@ -25,6 +26,7 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
  *   w3  optional third branch for Manifold Master
  *   wm  comma-separated mastery keys in set order, with empty slots preserved
  *   at_<choice>  node keys for each chosen attribute bonus (same encoding)
+ *   ht / uh  Heroic Tragedy or Undying Hate (socket, seed, leader)
  *   g   optional support tier and ordered skill rows
  *   ad  default bonus for future attribute allocations, omitted when unspecified
  *
@@ -50,6 +52,7 @@ export interface ShareHashRaw {
   masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
   gems?: GemPlan;
+  jewel?: JewelPlan;
   defaultAttribute?: AttributeChoice;
 }
 
@@ -69,6 +72,7 @@ export function encodeShareHash(s: Readonly<ShareHashRaw>): string {
     if (keys.length) parts.push(`at_${choice}=${encodeNodeKeys(keys)}`);
   }
   if (s.gems) parts.push(`g=${encodeGemPlan(s.gems)}`);
+  if (s.jewel && s.version === JEWEL_VERSION) parts.push(`${familyFor(s.jewel.leader)}=${s.jewel.socket},${s.jewel.seed},${s.jewel.leader}`);
   if (s.defaultAttribute) parts.push(`ad=${s.defaultAttribute}`);
   return `#${parts.join('&')}`;
 }
@@ -86,6 +90,12 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
   const choices = Object.fromEntries(ATTRIBUTE_CHOICES.flatMap((choice) =>
     decodeNodeKeys(params.get(`at_${choice}`) ?? '').map((key) => [key, choice])));
   const gems = decodeGemPlan(params.get('g'));
+  const family = params.has('uh') ? 'uh' : 'ht';
+  const fields = params.get(family)?.split(',');
+  const candidate = version === JEWEL_VERSION && !(params.has('uh') && params.has('ht')) &&
+    fields?.length === 3 && /^\d{2,5}$/.test(fields[1]!)
+    ? parseJewel({ socket: fields[0], seed: Number(fields[1]), leader: fields[2] }) : undefined;
+  const jewel = candidate && familyFor(candidate.leader) === family ? candidate : undefined;
   const defaultAttribute = params.get('ad');
   const slots = params.get('wm')?.split(',');
   const masteries = slots && parseMasteries(Object.fromEntries(WEAPON_MODES.map((mode, i) => [mode, slots[i]])));
@@ -100,6 +110,7 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
     ...(masteries && { masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
     ...(gems && { gems }),
+    ...(jewel && { jewel }),
     ...(isAttributeChoice(defaultAttribute) ? { defaultAttribute } : {}),
   };
 }
@@ -116,7 +127,7 @@ export function reconcileShareHash(
   return reconcileSnapshot({
     version: raw.version, className: raw.className, ascendancyId: raw.ascendancyId,
     shared: raw.sharedKeys, set1: raw.set1Keys, set2: raw.set2Keys, set3: raw.set3Keys, masteries: raw.masteries,
-    gems: raw.gems,
+    gems: raw.gems, jewel: raw.jewel,
     attributeChoices: raw.attributeChoices, defaultAttribute: raw.defaultAttribute,
   }, data);
 }

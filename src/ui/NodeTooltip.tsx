@@ -1,4 +1,6 @@
 import ControlIcon from './ControlIcon';
+import { families, familyFor } from '../jewels/plan';
+import { visiblePreview, jewelChanges } from '../jewels/view';
 import { hasThirdSet, isWeaponMastery } from '../state/weaponMasteries';
 import { useStore } from '../state/store';
 import { allAllocated, bucketOf, type AllocationMode } from '../state/allocation';
@@ -26,6 +28,8 @@ import './NodeTooltip.css';
  */
 export default function NodeTooltip() {
   const hovered = useStore((s) => s.hovered);
+  const preview = useStore(s => s.jewelPreview);
+  const jewel = useStore(s => s.jewel);
   const pending = useStore((s) => s.pendingRemoval);
   const allocation = useStore((s) => s.allocation);
   const choices = useStore((s) => s.attributeChoices);
@@ -44,9 +48,9 @@ export default function NodeTooltip() {
   const constraint = nodeKey && data?.nodes[nodeKey]?.unlockConstraint;
   const locked = !!constraint && !!data && !isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data);
   const pointerRemoval = hovered?.inputType === 'mouse' || hovered?.inputType === 'pen';
-  const proposal = useMemo(() => nodeKey && data && !locked && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
+  const proposal = useMemo(() => !preview && nodeKey && data && !locked && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
     ? proposeNodeEdit(nodeKey, data, { allocation, ascendancyId, className, allocationMode }) : null,
-    [nodeKey, data, locked, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
+    [preview, nodeKey, data, locked, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
   if (!hovered || !data || pending) return null;
   const original = classOverrides(data, className)[hovered.nodeKey] ?? data.nodes[hovered.nodeKey];
   if (!original?.name) return null;
@@ -64,8 +68,21 @@ export default function NodeTooltip() {
     ? pathCost(proposal.next, allocation, data, ascendancyId) : null;
 
   const error = typeof proposal === 'string' ? proposal : proposal?.error;
+  const plan = visiblePreview(preview) ?? jewel;
+  const bonus = plan && jewelChanges(useStore.getState(), data).get(hovered.nodeKey);
   const contents = <>
-    <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard'} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    {plan && plan.socket === hovered.nodeKey && <div className="node-tooltip-note">
+      {families[familyFor(plan.leader)].name} {plan.seed} · {plan.leader} · {preview ? 'Preview' : allocated.has(plan.socket) ? 'Active' : 'Planned'}
+    </div>}
+    {bonus && <>
+      <div className="node-tooltip-title" style={{ color: 'var(--ui-rune)' }}>
+        <span>{bonus.name}</span>
+        {isMobile && <DismissInspection />}
+      </div>
+      <PassiveStats stats={bonus.stats} />
+      <div className="node-tooltip-note">{preview ? 'Preview · ' : ''}{bonus.additive ? 'Added to' : 'Replaces'} {original.name}</div>
+    </>}
+    <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard' && !bonus} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
     {skill && <GrantedSkillInfo skill={skill} display={display} />}
     <PassiveRequirements data={data} nodeKey={hovered.nodeKey} allocated={allocated} display={display} />
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>
@@ -103,14 +120,18 @@ function NodeTooltipContents({ node, version, bucket, dismissible, third, showTi
     <>
       {showTitle && <div className="node-tooltip-title" style={{ fontFamily: fontDisplay, color: palette.textTitle }}>
         <span>{node.name}</span>
-        {dismissible && <button className="node-tooltip-close" type="button" aria-label="Dismiss node inspection"
-          onClick={closeInspection}><ControlIcon name="close" /></button>}
+        {dismissible && <DismissInspection />}
       </div>}
       {stats.length > 0 && <PassiveStats stats={stats} version={version} />}
       {bucket && <AllocationState bucket={bucket} third={third} />}
       {node.isBlighted && <InstillingInfo node={node} />}
     </>
   );
+}
+
+function DismissInspection() {
+  return <button className="node-tooltip-close" type="button" aria-label="Dismiss node inspection"
+    onClick={closeInspection}><ControlIcon name="close" /></button>;
 }
 
 /** Footer block showing the weapon-set allocation state of an allocated node:

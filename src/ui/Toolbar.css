@@ -310,3 +310,9 @@
 .skills-trigger span { margin-left: auto; font-size: var(--font-label); color: var(--ui-text-metal); }
 .skills-trigger svg:first-child { color: var(--ui-rune); }
 .skills-trigger svg:last-child { transform: rotate(-90deg); }
+.build-plans { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr)); gap: 6px; }
+.build-plans:has(> :nth-child(2).skills-trigger) .skills-trigger { gap: 5px; padding-inline: 6px; justify-content: center; }
+.build-plans:has(> :nth-child(2).skills-trigger) .skills-trigger :is(span,svg:last-child) { display: none; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .build-plans .skills-trigger { font-size: .875rem; }
+}

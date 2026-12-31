@@ -6,6 +6,17 @@ for the tree. Input behavior follows the pointer being used: a mouse on a
 phone-sized screen uses desktop interactions, and touch on a larger screen
 uses mobile interactions.
 
+While [Timeless jewels](timeless-jewels.md) is open on 1.0.1, a click or tap selects
+an ordinary socket or opens the replacement picker for an eligible notable
+in range. Long press still inspects. The socket map confirms a change with
+**Use socket**. The socket ranking opens a preview without allocating a route.
+Escape closes the map or replacement picker first. In the seed grid, left and
+right step by one, up and down by four, Page Up and Page Down by eight.
+Home and End jump to the first and last seed in the group.
+Node inspection, zoom and pan remain available. Editing
+passives and previewing paths resume when the panel closes. Otherwise Escape dismisses
+inspection first, then the panel. On phones the panel folds down to its header.
+
 ## Ascendancy variants in 1.0.x
 
 Click or tap a variant skill, or use Alt+Enter on its search result, to

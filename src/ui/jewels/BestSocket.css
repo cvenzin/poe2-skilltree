@@ -1,0 +1,18 @@
+.tj-best { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
+.tj-heading, .tj-card-count, .tj-rolls { display: flex; align-items: center; gap: 6px; }
+.tj-heading { justify-content: space-between; color: var(--ui-text-title); }
+.tj-heading > span, .tj-card-count, .tj-rolls { font-size: var(--font-label); }
+.tj-heading > span { color: var(--ui-text-metal); }
+.tj-heading > small { margin-left: auto; }
+.tj-heading > svg { flex: none; color: var(--ui-rune); }
+.tj-panel .tj-card {
+  display: grid; gap: 5px; padding: 10px; text-align: left; cursor: pointer; font: inherit;
+  color: var(--ui-text-metal); background: var(--ui-field-bg); border: 1px solid var(--ui-divider); border-radius: 4px;
+}
+.tj-panel .tj-card:hover, .tj-panel .tj-card[aria-current] { border-color: var(--ui-rune); background: var(--ui-rune-dark); }
+.tj-card-count { flex-wrap: wrap; gap: 4px; }
+.tj-card-count b { color: var(--ui-rune); }
+.tj-card-count > span { margin-left: auto; color: #ffcf79; }
+.tj-card-count .ui-warning { color: #ffaf8d; }
+.tj-rolls { color: var(--ui-text-stat); overflow-wrap: anywhere; }
+.tj-best input { width: 100%; }

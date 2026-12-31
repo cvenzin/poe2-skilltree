@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { classOverrides } from '../data/passiveDisplay';
+import { jewelChanges } from '../jewels/view';
 import type { TreeData } from '../data/types';
 import { useStore } from '../state/store';
 import ControlIcon from './ControlIcon';
@@ -19,7 +20,7 @@ export default function MobileSearchNav({ data, buildButton }: Readonly<Props>) 
   const total = matches.length;
   if (!total) return null;
   const selected = matches[cursor];
-  const name = selected && (classOverrides(data, className)[selected] ?? data.nodes[selected])?.name;
+  const name = selected && (jewelChanges(useStore.getState(), data).get(selected) ?? classOverrides(data, className)[selected] ?? data.nodes[selected])?.name;
   const label = selected ? `Result ${cursor + 1} of ${total}, ${name ?? 'Node'}` : `All ${total} results`;
   const overview = () => {
     const state = useStore.getState();

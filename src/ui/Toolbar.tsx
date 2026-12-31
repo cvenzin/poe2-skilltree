@@ -1,9 +1,10 @@
 import SkillsButton from './SkillsButton';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { VERSIONS } from '../data/versions';
+import { families, familyFor, JEWEL_VERSION, ordinarySocket } from '../jewels/plan';
 import ControlIcon from './ControlIcon';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
-import { VERSIONS } from '../data/versions';
 import WeaponSetControls from './WeaponSetControls';
 import UndoRedoButtons from './UndoRedoButtons';
 import ResetButton from './ResetButton';
@@ -20,7 +21,10 @@ import { changeBuildVersion, type BuildVersionChange } from '../state/buildVersi
 import { useBuildLibrary } from '../state/buildLibrary';
 import VersionDialog from './VersionDialog';
 import { useIsMobile } from './useIsMobile';
+import { isPreviewLink, readPreviewLink } from '../jewels/link';
 import './Toolbar.css';
+
+const JewelPanel = lazy(() => import('./jewels/JewelPanel'));
 
 interface Props {
   data: TreeData;
@@ -42,8 +46,51 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
         onUpdated={pending.update ? onUpdated : undefined} /> : null;
 
   const isMobile = useIsMobile();
+  const jewel = useStore(s => s.jewel);
+  const preview = useStore(s => s.jewelPreview);
+  const displayingJewel = !!preview;
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Preview links never load or save a build.
+  useEffect(() => {
+    const openLink = () => {
+      const hash = window.location.hash;
+      if (!isPreviewLink(hash)) return;
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      const plan = readPreviewLink(hash, data);
+      const s = useStore.getState();
+      if (!plan || activeVersion !== JEWEL_VERSION) {
+        s.setValidationMessage(activeVersion === JEWEL_VERSION ? 'Invalid jewel preview link.' :
+          'Update your tree to ' + JEWEL_VERSION + ' to preview Timeless Jewels.');
+        return;
+      }
+      s.dismissInspection();
+      s.clearSearch();
+      useStore.setState({ jewelPreview: { ...plan, session: (s.jewelPreview?.session ?? 0) + 1,
+        highlights: [], focus: 0, left: 0, bottom: 0 } });
+    };
+    openLink();
+    window.addEventListener('hashchange', openLink);
+    return () => window.removeEventListener('hashchange', openLink);
+  }, [activeVersion, data]);
+  const wasOpen = useRef(false);
+  useLayoutEffect(() => {
+    if (wasOpen.current && !preview) trigger.current?.focus();
+    wasOpen.current = !!preview;
+  }, [preview]);
+  const openJewels = () => {
+    const s = useStore.getState();
+    const socket = jewel?.socket ?? s.searchMatches[s.searchCursor];
+    const key = socket && ordinarySocket(data, socket) ? socket :
+      [...s.allocation.shared].find(k => ordinarySocket(data, k)) ?? '45196';
+    s.dismissInspection();
+    s.clearSearch();
+    useStore.setState({ jewelPreview: {
+      socket: key, seed: jewel?.seed, leader: jewel?.leader ?? families.ht.leader, highlights: [], focus: 0,
+      left: isMobile ? 0 : 408, bottom: isMobile ? window.innerHeight / 2 : 0,
+    } });
+  };
   // Use the initial viewport only: resizing must not discard an open panel.
-  const [expanded, setExpanded] = useState(() => !isMobile && !justUpdated);
+  const [expanded, setExpanded] = useState(() => (!isMobile && !justUpdated) || !!isPreviewLink(globalThis.location?.hash));
   const resetConfirmOpen = useStore((s) => s.resetConfirmOpen);
   if (resetConfirmOpen && !expanded) setExpanded(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +104,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [expanded, isMobile]);
+  }, [expanded, isMobile, displayingJewel]);
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     // :active can match before the next pointerdown reaches React. Clear
@@ -113,6 +160,10 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
     .filter((c): c is NonNullable<typeof c> => c !== undefined);
   const activeClass = playableClasses.find((c) => c.name === className);
 
+  if (preview && activeVersion === JEWEL_VERSION) return <Suspense fallback={<div className="tree-toolbar" role="status">Loading jewels…</div>}>
+    <JewelPanel key={preview.session} data={data} preview={preview} />
+  </Suspense>;
+
   if (!expanded) {
     return (
       <>
@@ -155,7 +206,15 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
 
       <div id="tree-toolbar-content" className="toolbar-content">
         <BuildLibraryControls data={data} />
-        <SkillsButton key={activeId ?? 'draft'} />
+        <div className="build-plans">
+          <SkillsButton key={activeId ?? 'draft'} />
+          {activeVersion === JEWEL_VERSION && <button type="button" ref={trigger} className="ui-button skills-trigger"
+            onClick={openJewels} aria-label={jewel ? 'Timeless jewels, ' + families[familyFor(jewel.leader)].name + ' ' + jewel.seed : 'Timeless jewels'}>
+            <ControlIcon name="jewel" size={20} />
+            {jewel ? 'Jewel · ' + jewel.seed : 'Timeless jewels'}
+            <ControlIcon name="next" size={15} />
+          </button>}
+        </div>
         <SearchInput data={data} inputRef={searchRef} onMobileSubmit={isMobile ? toggleExpanded : undefined} />
         <div className="toolbar-character">
           <ClassSelector className={className} playableClasses={playableClasses} />

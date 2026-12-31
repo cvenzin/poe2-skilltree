@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
-const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/'];
+const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/'];
 
 test('About links to all guides and the export dialog links directly to export instructions', async ({ page }) => {
   await page.goto('/');

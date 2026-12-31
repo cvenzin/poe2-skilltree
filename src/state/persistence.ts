@@ -1,4 +1,5 @@
 import { allocationBudgetError } from './budgets';
+import { reconcileJewel } from '../jewels/plan';
 import { useStore, type BuildSnapshot } from './store';
 import { exclusiveAllocationError, multipleChoiceAllocationError, revalidateAllocation, shareAscendancyAllocation } from './buildRules';
 import { useBuildLibrary, persistLibrarySnapshot } from './buildLibrary';
@@ -46,6 +47,7 @@ export function readSnapshot(version: string): BuildSnapshot | null {
     ...(s.allocation.masteries && { masteries: s.allocation.masteries }),
     ...(Object.keys(s.attributeChoices).length ? { attributeChoices: s.attributeChoices } : {}),
     ...(s.gems && { gems: s.gems }),
+    ...(s.jewel && { jewel: s.jewel }),
     ...(s.defaultAttribute ? { defaultAttribute: s.defaultAttribute } : {}),
   };
 }
@@ -57,6 +59,7 @@ export function readSnapshot(version: string): BuildSnapshot | null {
  *  Returns null for unusable classes, conflicting choices, exceeded budgets,
  *  or exclusive keystones/sockets. */
 export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<BuildSnapshot, 'version'> | null {
+  const jewel = reconcileJewel(snap.jewel, data);
   const cls = data.classes.find((c, index) => c.name === snap.className && data.playableClassIndices.includes(index));
   if (!cls) return null;
   const ascendancyId =
@@ -88,6 +91,7 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
     ...(alloc.masteries && { masteries: alloc.masteries }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
     ...(snap.gems && { gems: snap.gems }),
+    ...(jewel && { jewel }),
     ...(defaultAttribute ? { defaultAttribute } : {}),
   };
 }
@@ -168,7 +172,7 @@ export function startPersistence(version: string): () => void {
 
   const unsub = useStore.subscribe((s, prev) => {
     if (
-      s.gems !== prev.gems ||
+      s.gems !== prev.gems || s.jewel !== prev.jewel ||
       s.allocation !== prev.allocation ||
       s.attributeChoices !== prev.attributeChoices ||
       s.defaultAttribute !== prev.defaultAttribute ||

@@ -24,6 +24,7 @@ import { handleSearchCameraTransition, linkedTarget } from './searchCamera';
 import { attachGestureSuppression } from './nodeInteraction';
 import { subscribeSceneState } from './storeSubscription';
 import { startRenderLoop } from './renderLoop';
+import { frameJewel } from './timeless';
 
 export async function mount(
   host: HTMLDivElement,
@@ -215,20 +216,25 @@ export async function mount(
     // Redraw the radius overlay when either the hovered node OR the Entwined-
     // active flag flips. The pathing context is already refreshed by applyAll
     // above, so `ctx.pathing.entwinedActive` is current.
-    if (s.hovered?.nodeKey !== prev.hovered?.nodeKey || allocationChanged) {
+    const jewelChanged = s.jewelPreview !== prev.jewelPreview || s.jewel !== prev.jewel;
+    if (s.hovered?.nodeKey !== prev.hovered?.nodeKey || allocationChanged || jewelChanged) {
       applyJewelOverlay(s.hovered, data, ctx.nodeWraps, jewelOverlay, worldContainer, ctx.pathing);
     }
     if (s.hovered?.nodeKey !== prev.hovered?.nodeKey) {
       ctx.hoverScaledWrap = applyHoverScale(ctx.nodeWraps, ctx.hoverScaledWrap, s.hovered?.nodeKey ?? null);
     }
     if (previewChanged) previewVariant(s.variantPreview);
-    handleSearchCameraTransition(viewport, world, ctx.fitScale, ctx.nodeWraps, worldContainer, ctx.reduceMotion, prev, s);
+    const view = s.jewelPreview;
+    const old = prev.jewelPreview;
+    if (view && (view.socket !== old?.socket || view.focus !== old.focus || view.bottom !== old.bottom || view.left !== old.left)) {
+      frameJewel(viewport, world, data, view, ctx.reduceMotion);
+    } else if (!view) handleSearchCameraTransition(viewport, world, ctx.fitScale, ctx.nodeWraps, worldContainer, ctx.reduceMotion, prev, s);
     // Tooltip coordinates and unrelated toolbar state do not change the canvas.
     if (allocationChanged || visibilityChanged || modeChanged || s.previewPath !== prev.previewPath ||
       s.attributeChoices !== prev.attributeChoices || s.defaultAttribute !== prev.defaultAttribute ||
       s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
       s.hovered?.nodeKey !== prev.hovered?.nodeKey || s.hovered?.inputType !== prev.hovered?.inputType ||
-      s.searchCameraMode !== prev.searchCameraMode || s.searchStep !== prev.searchStep ||
+      jewelChanged || s.searchCameraMode !== prev.searchCameraMode || s.searchStep !== prev.searchStep ||
       s.searchQuery !== prev.searchQuery || searchChanged || s.searchPanelRight !== prev.searchPanelRight) {
       ctx.requestRender?.();
     }
@@ -242,13 +248,16 @@ export async function mount(
   ctx.treeFitScale = viewport.findFit(frame.width, frame.height);
   viewport.setZoom(savedCamera?.scale ?? ctx.treeFitScale);
   viewport.moveCenter(savedCamera ?? frame);
+  const preview = useStore.getState().jewelPreview;
+  if (preview) frameJewel(viewport, world, data, preview, ctx.reduceMotion);
   ctx.observer = attachResizeObserver(host, app, viewport, frame, ctx, reframe => {
     const state = useStore.getState();
     if (state.preSearchCamera) {
       const preSearchCamera = reframe(state.preSearchCamera);
       if (preSearchCamera !== state.preSearchCamera) useStore.setState({ preSearchCamera });
     }
-    if (state.variantPreview) previewVariant(state.variantPreview, reframe);
+    if (state.jewelPreview) frameJewel(viewport, world, data, state.jewelPreview, ctx.reduceMotion);
+    else if (state.variantPreview) previewVariant(state.variantPreview, reframe);
     else handleSearchCameraTransition(viewport, world, ctx.fitScale,
       ctx.nodeWraps, worldContainer, ctx.reduceMotion, state, state, true);
   });

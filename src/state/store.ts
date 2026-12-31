@@ -1,4 +1,6 @@
 import type { GemPlan } from './gemPlan';
+import { reconcileJewel, type JewelPlan } from '../jewels/plan';
+import { jewelChanges, type JewelPreview } from '../jewels/view';
 import { create } from 'zustand';
 import { visibleSearchMatches } from '../interaction/search';
 import { readSearchCameraMode, saveSearchCameraMode, type SearchCameraMode } from './searchCameraMode';
@@ -62,10 +64,14 @@ export interface BuildSnapshot {
   masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
   gems?: GemPlan;
+  jewel?: JewelPlan;
   defaultAttribute?: AttributeChoice;
 }
 
 export interface AppState extends AttributeState, NodeActionState {
+  jewel: JewelPlan | undefined;
+  jewelPreview: JewelPreview | null;
+  setJewel: (plan?: JewelPlan) => void;
   gems: GemPlan | undefined;
   setGems: (gems: GemPlan | undefined) => void;
   status: LoadStatus;
@@ -201,6 +207,14 @@ export interface AppState extends AttributeState, NodeActionState {
 export const useStore = create<AppState>()((set, get, api) => ({
   ...createAttributeState(set, get, api),
   ...createNodeActionState(set, get, api),
+  jewel: undefined,
+  jewelPreview: null,
+  setJewel: (plan) => set(s => {
+    if (s.status.kind !== 'ready') return s;
+    const jewel = reconcileJewel(plan, s.status.data);
+    if (plan && !jewel) return s;
+    return { jewel, past: pushHistory(s.past, s), future: [] };
+  }),
   gems: undefined,
   setGems: (gems) => set({ gems }),
   status: { kind: 'idle' },
@@ -237,13 +251,14 @@ export const useStore = create<AppState>()((set, get, api) => ({
 
   setStatus: (status) => set((s) => status.kind === 'ready' ? {
     status,
+    jewel: reconcileJewel(s.jewel, status.data),
     attributeChoices: reconcileAttributeChoices(s.attributeChoices, s.allocation, status.data, s.ascendancyId),
     defaultAttribute: attributeOptions(status.data, s.allocation, s.ascendancyId)
       .some((option) => option.choice === s.defaultAttribute) ? s.defaultAttribute : null,
     attributeEditor: null, past: [], future: [],
   } : { status, attributeEditor: null }),
   setActiveVersion: (v, migration) => set({
-    activeVersion: v,
+    activeVersion: v, jewelPreview: null,
     pendingVersionMigration: migration ? { version: v, snapshot: migration } : null,
     attributeEditor: null,
   }),
@@ -259,7 +274,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
       className: name,
       hovered: null,
       ascendancyId: null,
-      allocation: EMPTY_ALLOCATION,
+      allocation: EMPTY_ALLOCATION, jewelPreview: null,
       attributeChoices: {},
       attributeEditor: null,
       defaultAttribute: s.defaultAttribute && ['strength', 'dexterity', 'intelligence'].includes(s.defaultAttribute) ? s.defaultAttribute : null,
@@ -380,13 +395,13 @@ export const useStore = create<AppState>()((set, get, api) => ({
     const prev = s.past.at(-1);
     if (prev === undefined) return s;
     return {
-      allocation: prev.allocation,
+      allocation: prev.allocation, jewel: prev.jewel,
       attributeChoices: prev.attributeChoices,
       defaultAttribute: s.status.kind === 'ready' && !attributeOptions(s.status.data, prev.allocation, s.ascendancyId)
         .some((option) => option.choice === s.defaultAttribute) ? null : s.defaultAttribute,
       attributeEditor: null,
       past: s.past.slice(0, -1),
-      future: [...s.future, { allocation: s.allocation, attributeChoices: s.attributeChoices }],
+      future: [...s.future, { allocation: s.allocation, attributeChoices: s.attributeChoices, jewel: s.jewel }],
       previewPath: null,
     };
   }),
@@ -395,7 +410,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
     const next = s.future.at(-1);
     if (next === undefined) return s;
     return {
-      allocation: next.allocation,
+      allocation: next.allocation, jewel: next.jewel,
       attributeChoices: next.attributeChoices,
       defaultAttribute: s.status.kind === 'ready' && !attributeOptions(s.status.data, next.allocation, s.ascendancyId)
         .some((option) => option.choice === s.defaultAttribute) ? null : s.defaultAttribute,
@@ -467,6 +482,8 @@ export const useStore = create<AppState>()((set, get, api) => ({
       searchResetToken: s.searchResetToken + 1,
       searchQuery: '', searchMatches: [], searchCursor: -1, preSearchCamera: null, resetConfirmOpen: false,
       gems: snap.gems,
+      jewel: s.status.kind === 'ready' ? reconcileJewel(snap.jewel, s.status.data) : snap.jewel,
+      jewelPreview: null,
       className: snap.className,
       ascendancyId: snap.ascendancyId,
       attributeChoices: s.status.kind === 'ready'
@@ -490,13 +507,14 @@ useStore.subscribe((s, prev) => {
     s.setAllocationMode('shared');
   }
   if (s.variantPreview && s.hovered?.inputType !== 'keyboard') useStore.setState({ variantPreview: null });
-  if ((s.allocation !== prev.allocation || s.hideOracle !== prev.hideOracle) && s.searchQuery.trim() && s.status.kind === 'ready') {
-    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation), s.className, s.hideOracle);
+  if ((s.allocation !== prev.allocation || s.hideOracle !== prev.hideOracle || s.jewel !== prev.jewel) && s.searchQuery.trim() && s.status.kind === 'ready') {
+    const matches = visibleSearchMatches(s.searchQuery, s.status.data, s.ascendancyId, allAllocated(s.allocation), s.className,
+      s.hideOracle, jewelChanges(s, s.status.data));
     if (matches.length !== s.searchMatches.length || matches.some((key, i) => key !== s.searchMatches[i])) {
       s.setSearch(s.searchQuery, matches);
     }
   }
-  const buildChanged = s.allocation !== prev.allocation || s.allocationMode !== prev.allocationMode ||
+  const buildChanged = s.allocation !== prev.allocation || s.allocationMode !== prev.allocationMode || s.jewel !== prev.jewel ||
     s.className !== prev.className || s.ascendancyId !== prev.ascendancyId ||
     s.activeVersion !== prev.activeVersion || s.status !== prev.status ||
     s.weaponSetsEnabled !== prev.weaponSetsEnabled;

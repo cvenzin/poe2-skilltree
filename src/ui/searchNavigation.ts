@@ -1,5 +1,6 @@
 import type { TreeData } from '../data/types';
 import { visibleSearchMatches } from '../interaction/search';
+import { jewelChanges } from '../jewels/view';
 import { allAllocated } from '../state/allocation';
 import { useStore } from '../state/store';
 
@@ -27,7 +28,7 @@ export function commitSearch(query: string, data: TreeData) {
   const state = useStore.getState();
   if (query === state.searchQuery) return;
   state.setSearch(query, visibleSearchMatches(query, data, state.ascendancyId,
-    allAllocated(state.allocation), state.className, state.hideOracle));
+    allAllocated(state.allocation), state.className, state.hideOracle, jewelChanges(state, data)));
 }
 
 /** Reuse the search cursor, but never arm a canvas tap or propose a refund. */

@@ -1,4 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
+import { drawTimeless } from './timeless';
+import { useStore } from '../../state/store';
 import type { TreeData } from '../../data/types';
 import type { PathingContext } from '../../interaction/pathingContext';
 import type { MountContext } from './types';
@@ -59,7 +61,7 @@ export function applyJewelOverlay(
 ): void {
   for (const child of [...layer.children]) child.destroy({ children: true });
   layer.removeChildren();
-  if (!hovered) return;
+  if (drawTimeless(layer, data, wraps, useStore.getState()) || !hovered) return;
   const node = data.nodes[hovered.nodeKey];
   if (!node || node.isBlighted) return;
   const wrap = wraps.get(hovered.nodeKey);

@@ -1,4 +1,5 @@
 import { parseGemPlan } from './gemPlan';
+import { JEWEL_VERSION, parseJewel } from '../jewels/plan';
 import { parseMasteries } from './weaponMasteries';
 import type { BuildSnapshot } from './store';
 import { isAttributeChoice, parseAttributeChoices } from './attributes';
@@ -27,6 +28,7 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
   if (typeof parsed.version !== 'string' || typeof parsed.className !== 'string') return null;
   if (!Array.isArray(parsed.shared) && !Array.isArray(parsed.allocated)) return null;
   const gems = parseGemPlan(parsed.gems);
+  const jewel = parsed.version === JEWEL_VERSION ? parseJewel(parsed.jewel) : undefined;
   const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [];
   return {
     version: parsed.version, className: parsed.className,
@@ -37,6 +39,7 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
     ...(parsed.masteries ? { masteries: parseMasteries(parsed.masteries) } : {}),
     ...(parsed.attributeChoices ? { attributeChoices: parseAttributeChoices(parsed.attributeChoices) } : {}),
     ...(gems && { gems }),
+    ...(jewel && { jewel }),
     ...(isAttributeChoice(parsed.defaultAttribute) ? { defaultAttribute: parsed.defaultAttribute } : {}),
   };
 }

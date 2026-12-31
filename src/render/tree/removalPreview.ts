@@ -9,6 +9,7 @@ import { proposeNodeEdit } from '../../interaction/nodeActions';
 /** A mouse click removes immediately; preview the same validated cascade on hover.
  * Attribute nodes open their editor, so their hover must not imply removal. */
 export function removalPreviewKeys(state: AppState, data: TreeData): readonly string[] {
+  if (state.jewelPreview) return [];
   if (state.pendingRemoval) return state.pendingRemoval.proposal.removed;
   if (state.attributeRemovalPreview && state.attributeEditor?.kind === 'node' &&
     state.attributeEditor.nodeKey === state.attributeRemovalPreview) {

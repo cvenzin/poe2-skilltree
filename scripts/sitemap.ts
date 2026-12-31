@@ -20,6 +20,10 @@ const sources = {
     'guides/weapon-set-points/index.html', 'public/guides/sets-hero.jpg',
     'public/guides/budget.webp', 'public/guides/set-*.webp',
   ],
+  'https://poe2planner.app/guides/timeless-jewels/': [
+    'guides/timeless-jewels/index.html', 'public/guides/timeless.jpg', 'public/guides/undying-hate.jpg',
+    'public/guides/jewel-targets.jpg', 'src/jewels', 'src/ui/jewels',
+  ],
   'https://poe2planner.app/guides/export-to-poe2/': [
     'guides/export-to-poe2/index.html', 'public/guides/export-*', 'src/siteMetadata.ts',
   ],

@@ -8,6 +8,9 @@ import { allocationPath } from '../../interaction/allocationPath';
 import { bucketOf, type AllocationMode } from '../../state/allocation';
 import { proposeNodeEdit } from '../../interaction/nodeActions';
 import { Viewport } from 'pixi-viewport';
+import { jewelSites } from '../../jewels/calculator';
+import { allAllocated } from '../../state/allocation';
+import { ordinarySocket } from '../../jewels/plan';
 
 /** Input type, rather than viewport width, selects tap confirmation. */
 export function attachNodeInteraction(wrap: Container, nodeKey: string, data: TreeData, ctx: MountContext): void {
@@ -31,7 +34,7 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
       state.updateHoveredPosition(hovered); return;
     }
     ctx.hoverPreviewDependencies = deps;
-    state.setHoverState(hovered, computePreviewPathForNode(nodeKey, data, ctx.pathing, state.allocationMode));
+    state.setHoverState(hovered, state.jewelPreview ? null : computePreviewPathForNode(nodeKey, data, ctx.pathing, state.allocationMode));
   };
   wrap.on('pointerover', (e: FederatedPointerEvent) => { ctx.hoverPreviewDependencies = null; inspect(e); });
   wrap.on('pointermove', (e: FederatedPointerEvent) => {
@@ -67,6 +70,22 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
     if (data.nodes[nodeKey]?.isBlighted && !inspectDetails) return;
     const deps = previewDependencies(nodeKey, s, ctx.pathing);
     if (!samePreviewDependencies(downDeps, deps)) return;
+    if (s.jewelPreview) {
+      if (ordinarySocket(data, nodeKey)) {
+        s.dismissInspection();
+        const preview = s.jewelPreview;
+        useStore.setState({ jewelPreview: { ...preview, socket: nodeKey, focus: preview.focus + 1,
+          ...(nodeKey !== preview.socket && { trial: undefined, highlights: [], pins: [], inspected: undefined, target: undefined }) } });
+      } else if (data.nodes[nodeKey]?.isNotable && !(downType === 'touch' && performance.now() - downAt > 300)) {
+        const site = jewelSites(data, { allocated: allAllocated(s.allocation), ascendancyId: s.ascendancyId })
+          .find(n => n.key === s.jewelPreview?.socket);
+        if (site?.nodes.some(n => !n.keystone && n.key === nodeKey)) {
+          s.dismissInspection();
+          useStore.setState({ jewelPreview: { ...s.jewelPreview, target: nodeKey, inspected: nodeKey } });
+        }
+      }
+      return;
+    }
     const touch = downType === 'touch';
     if (ctx.pathing?.lockedKeys.has(nodeKey)) {
       ctx.activationPreview = null;

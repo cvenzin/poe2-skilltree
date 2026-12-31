@@ -1,0 +1,14 @@
+.tj-browser { font-variant-numeric: tabular-nums; }
+.tj-grid { margin-top: 6px; display: grid; gap: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tj-panel .tj-grid button { min-width: 0; padding: 3px; }
+.tj-panel .tj-grid button[aria-pressed=true] { color: #ffe199; border-color: #ffd77d; background: #41301b; font-weight: bold; }
+.tj-panel .tj-browser .tj-browse { gap: 8px; align-self: stretch; color: var(--ui-text-metal); }
+.tj-browse[aria-expanded=true] svg { transform: rotate(180deg); }
+.tj-browse strong { color: var(--ui-rune); }
+.tj-pages { display: flex; align-items: center; justify-content: space-between; color: var(--ui-text-metal); font-size: var(--font-label); }
+.tj-browser > div[hidden] { display: none; }
+.tj-panel .tj-pages button:disabled { opacity: .4; cursor: default; }
+@media (max-width:640px) {
+  .tj-browser button, .tj-panel .tj-pages button { min-height: 44px; }
+  .tj-panel .tj-browser .tj-browse { gap: 5px; font-size: .875rem; }
+}

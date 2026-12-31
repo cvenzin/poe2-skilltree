@@ -9,6 +9,7 @@ Live: <https://poe2planner.app/>
 ## Features
 
 - [Skills & supports](docs/gems.md) lets you search gems, filter supports by tier and include your selections in saved builds and shared links.
+- [Timeless jewels](docs/timeless-jewels.md) previews Heroic Tragedy and Undying Hate on tree 1.0.1. Compare sockets and path costs for a fixed seed, find seeds by position or stat, and share a preview or save it with your build.
 
 - The default 1.0.1 tree has 10 playable classes and 26 ascendancies, including
   Duelist (Master at Arms and Knight) and Shadow (Assassin and Infiltrator).
@@ -50,7 +51,7 @@ Live: <https://poe2planner.app/>
 - Select a default bonus for new attribute travel nodes, override individual
   nodes, or fill unspecified nodes from older builds. Choices support undo/redo,
   saving, sharing, and in-game export recommendations.
-- Shareable URL hash encodes class, ascendancy, allocations, and version.
+- Shareable links include class, ascendancy, allocations, tree version, skills and a planned jewel.
 - Returning visitors with an unnamed draft and no allocated nodes start on
   the latest default tree. Named builds, populated drafts and shared links
   keep their version. Tap **Update** beside **Build** to review lost allocations,

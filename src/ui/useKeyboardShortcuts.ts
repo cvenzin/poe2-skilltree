@@ -26,6 +26,15 @@ export function useKeyboardShortcuts() {
     const handler = (e: KeyboardEvent) => {
       const meta = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
+      if (useStore.getState().jewelPreview) {
+        if (k === 'escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
+          const preview = useStore.getState().jewelPreview;
+          if (preview?.target) useStore.setState({ jewelPreview: { ...preview, target: undefined, inspected: undefined } });
+          else if (useStore.getState().hovered) closeInspection();
+          else useStore.setState({ jewelPreview: null });
+        }
+        return;
+      }
 
       // Ctrl/Cmd+F works even when an input is focused.
       if (meta && k === 'f') { handleFocusSearch(e); return; }
