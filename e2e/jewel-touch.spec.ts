@@ -54,6 +54,27 @@ for (const { seed, name, stat, folded } of [
   });
 }
 
+test('touching the preview tree ends numeric seed entry until the field is tapped again', async ({ page }) => {
+  for (const name of ['Open build controls', 'Timeless jewels', 'I have a jewel']) {
+    await page.getByRole('button', { name, exact: true }).tap();
+  }
+  const seed = page.getByLabel('Jewel seed');
+  await seed.tap();
+  await seed.pressSequentially('955');
+  await expect(seed).toBeFocused();
+  await tapSteadfast(page);
+  const tip = page.getByRole('region', { name: 'Node inspection' });
+  await expect(tip).toContainText('Scorched Earth');
+  await expect(seed).not.toBeFocused({ timeout: 1000 });
+  await tapJewelNode(page, 'Colossal Shield');
+  await expect(tip).toContainText('Replaces Colossal Shield');
+  await expect(seed).not.toBeFocused();
+  await tip.getByRole('button', { name: 'Dismiss node inspection' }).tap();
+  await expect(seed).toHaveValue('955');
+  await seed.tap();
+  await expect(seed).toBeFocused();
+});
+
 test('touch can target before entering a seed and inspect the resulting trial without changing it', async ({ page }) => {
   const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
   await tap('Open build controls');

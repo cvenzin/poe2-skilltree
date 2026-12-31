@@ -9,6 +9,8 @@ uses mobile interactions.
 While [Timeless jewels](timeless-jewels.md) is open on 1.0.1, a click or tap selects
 an ordinary socket. With a seed or a finder preview, tapping a transformed
 notable keeps its tooltip open and the sheet in its current position.
+Touching the tree ends numeric seed entry without clearing the seed.
+Tap the seed field again to resume editing.
 The tree tooltip marks the original stats of a replaced passive with a muted
 strikethrough. Additive Tribute leaves the original attribute bonus active.
 **Find seeds for this position** opens the replacement picker from the tooltip.

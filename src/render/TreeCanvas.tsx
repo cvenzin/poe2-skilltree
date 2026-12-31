@@ -148,5 +148,11 @@ export default function TreeCanvas({
     ctxRef.current?.swapContext?.(className, ascendancyId);
   }, [className, ascendancyId]);
 
-  return <div ref={hostRef} style={{ position: 'absolute', inset: 0 }} />;
+  return <div ref={hostRef} style={{ position: 'absolute', inset: 0 }}
+    onPointerDownCapture={event => {
+      // Canvas touchend suppresses the native click that normally blurs the seed field.
+      if (event.pointerType !== 'touch' || !useStore.getState().jewelPreview) return;
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement && field.inputMode === 'numeric') field.blur();
+    }} />;
 }
