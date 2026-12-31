@@ -26,11 +26,11 @@ export function useKeyboardShortcuts() {
     const handler = (e: KeyboardEvent) => {
       const meta = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
-      if (useStore.getState().jewelPreview) {
+      const { jewelPreview: preview, hovered } = useStore.getState();
+      if (preview) {
         if (k === 'escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
-          const preview = useStore.getState().jewelPreview;
-          if (preview?.target) useStore.setState({ jewelPreview: { ...preview, target: undefined, inspected: undefined } });
-          else if (useStore.getState().hovered) closeInspection();
+          if (preview.target && hovered?.inputType !== 'touch') useStore.setState({ jewelPreview: { ...preview, target: undefined, inspected: undefined } });
+          else if (hovered) closeInspection();
           else useStore.setState({ jewelPreview: null });
         }
         return;

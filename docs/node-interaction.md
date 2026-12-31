@@ -7,10 +7,13 @@ phone-sized screen uses desktop interactions, and touch on a larger screen
 uses mobile interactions.
 
 While [Timeless jewels](timeless-jewels.md) is open on 1.0.1, a click or tap selects
-an ordinary socket or opens the replacement picker for an eligible notable
-in range. Long press still inspects. The socket map confirms a change with
+an ordinary socket. With a seed or a finder preview, tapping a transformed
+notable keeps its tooltip open and the sheet in its current position.
+**Find seeds for this position** opens the replacement picker from the tooltip.
+Mouse clicks and taps before a seed is entered open the picker directly for
+eligible notables. Long press still inspects. The socket map confirms a change with
 **Use socket**. The socket ranking opens a preview without allocating a route.
-Escape closes the map or replacement picker first. In the seed grid, left and
+Escape dismisses a touch inspection before the underlying picker. In the seed grid, left and
 right step by one, up and down by four, Page Up and Page Down by eight.
 Home and End jump to the first and last seed in the group.
 Node inspection, zoom and pan remain available. Editing

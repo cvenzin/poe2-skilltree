@@ -33,6 +33,12 @@
   padding-inline: 44px;
 }
 .node-tooltip-close { position: absolute; top: 0; right: 0; }
+.node-tooltip .node-tooltip-target {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto 10px;
+  color: var(--ui-rune);
+}
 .node-tooltip-cost {
   display: flex;
   align-items: baseline;
@@ -47,6 +53,10 @@
 }
 .node-tooltip-cost strong { color: var(--ui-text-title); font-weight: 600; }
 .node-tooltip-note { padding: 5px 15px 8px; font-size: var(--font-hint); }
+@media (max-height: 700px) {
+  .node-tooltip:has(.node-tooltip-target) .passive-stats { padding-block: 6px; line-height: 1.375; gap: 3px; }
+  .node-tooltip:has(.node-tooltip-target) .node-tooltip-note { padding-block: 2px; }
+}
 .passive-requirements {
   display: grid;
   gap: 3px;

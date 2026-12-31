@@ -83,6 +83,9 @@ export default function NodeTooltip() {
       <div className="node-tooltip-note">{preview ? 'Preview · ' : ''}{bonus.additive ? 'Added to' : 'Replaces'} {original.name}</div>
     </>}
     <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard' && !bonus} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    {preview && bonus && hovered.inputType === 'touch' && original.isNotable && !original.isKeystone &&
+      <button type="button" className="ui-button node-tooltip-target"
+        onClick={() => useStore.getState().targetJewelNotable(hovered.nodeKey)}>Find seeds for this position</button>}
     {skill && <GrantedSkillInfo skill={skill} display={display} />}
     <PassiveRequirements data={data} nodeKey={hovered.nodeKey} allocated={allocated} display={display} />
     {node.variantEffects && hovered.inputType !== 'keyboard' && <>

@@ -71,6 +71,7 @@ export interface BuildSnapshot {
 export interface AppState extends AttributeState, NodeActionState {
   jewel: JewelPlan | undefined;
   jewelPreview: JewelPreview | null;
+  targetJewelNotable: (key: string) => void;
   setJewel: (plan?: JewelPlan) => void;
   gems: GemPlan | undefined;
   setGems: (gems: GemPlan | undefined) => void;
@@ -209,6 +210,12 @@ export const useStore = create<AppState>()((set, get, api) => ({
   ...createNodeActionState(set, get, api),
   jewel: undefined,
   jewelPreview: null,
+  targetJewelNotable: (key) => {
+    const { jewelPreview, dismissInspection } = get();
+    if (!jewelPreview) return;
+    dismissInspection();
+    set({ jewelPreview: { ...jewelPreview, target: key, inspected: key } });
+  },
   setJewel: (plan) => set(s => {
     if (s.status.kind !== 'ready') return s;
     const jewel = reconcileJewel(plan, s.status.data);

@@ -76,12 +76,14 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
         const preview = s.jewelPreview;
         useStore.setState({ jewelPreview: { ...preview, socket: nodeKey, focus: preview.focus + 1,
           ...(nodeKey !== preview.socket && { trial: undefined, highlights: [], pins: [], inspected: undefined, target: undefined }) } });
-      } else if (data.nodes[nodeKey]?.isNotable && !(downType === 'touch' && performance.now() - downAt > 300)) {
+      } else if (data.nodes[nodeKey]?.isNotable) {
+        // Touch already opened inspection on pointerdown. With a roll to
+        // read, let the tooltip offer targeting instead of replacing it on up.
+        if (downType === 'touch' && (s.jewelPreview.seed || s.jewelPreview.trial || performance.now() - downAt > 300)) return;
         const site = jewelSites(data, { allocated: allAllocated(s.allocation), ascendancyId: s.ascendancyId })
           .find(n => n.key === s.jewelPreview?.socket);
         if (site?.nodes.some(n => !n.keystone && n.key === nodeKey)) {
-          s.dismissInspection();
-          useStore.setState({ jewelPreview: { ...s.jewelPreview, target: nodeKey, inspected: nodeKey } });
+          s.targetJewelNotable(nodeKey);
         }
       }
       return;

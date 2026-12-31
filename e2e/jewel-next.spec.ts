@@ -73,7 +73,7 @@ test('a standalone preview link excludes build data and restores the previous je
 
 test.describe('socket map on a phone', () => {
   test.use({ viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true });
-  test('tapping a notable expands the folded sheet and opens the replacement picker', async ({ page }) => {
+  test('a folded preview stays folded until inspection explicitly opens the replacement picker', async ({ page }) => {
     await page.getByRole('button', { name: 'Open build controls' }).tap();
     await page.getByRole('button', { name: 'Timeless jewels' }).tap();
     await page.getByRole('button', { name: 'I have a jewel' }).tap();
@@ -85,10 +85,13 @@ test.describe('socket map on a phone', () => {
     const { width } = (await canvas.boundingBox())!;
     const top = (await panel.boundingBox())!.y;
     const scale = Math.min(width, top) / (1260 * 2.35);
-    await expect(async () => {
-      await canvas.tap({ position: { x: width / 2, y: top / 2 + 493 * scale } });
-      await expect(page.locator('.tj-target')).toContainText('Colossal Shield', { timeout: 500 });
-    }).toPass({ timeout: 5000 });
+    await canvas.tap({ position: { x: width / 2, y: top / 2 + 493 * scale } });
+    const tip = page.getByRole('region', { name: 'Node inspection' });
+    await expect(tip).toContainText('Replaces Colossal Shield');
+    await expect(page.getByRole('button', { name: 'Expand jewel panel' })).toBeVisible();
+    await tip.getByRole('button', { name: 'Find seeds for this position' }).tap();
+    await expect(tip).toHaveCount(0);
+    await expect(page.locator('.tj-target')).toContainText('Colossal Shield');
     await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
     await expect(page.getByLabel('Jewel seed')).toHaveValue('955');
   });

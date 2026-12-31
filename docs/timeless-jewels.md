@@ -85,7 +85,9 @@ A Web Worker checks 100 through 8,000 for Heroic Tragedy and 79 through
 socket, all allocated sockets, or all 60 ordinary sockets. The separate
 allocated-nodes filter applies to both requirements and exclusions, counting
 shared passives plus the selected weapon set. Locked passives are omitted.
-Select an in-range notable on the tree, from an expanded row, or via
+On touch, tap a transformed notable to read its roll, then choose **Find
+seeds for this position** to search there. A mouse click opens the picker
+directly. You can also select an in-range notable from an expanded row or via
 **Exact position** to require a particular replacement there. The finder
 limits the search to that socket and clears positions on a socket change.
 The two Scorched Earth targets on Steadfast Resolve and Colossal Shield

@@ -28,6 +28,34 @@ function setup() {
   return { vp, ctx, node, send };
 }
 
+it('clears touch inspection on drag and pinch without changing the preview or build', () => {
+  const { vp, node, send } = setup();
+  const preview = { socket: '45196', seed: 955, leader: 'Medved', left: 0, bottom: 420, focus: 0, highlights: [] } as const;
+  useStore.setState({ jewelPreview: preview });
+  const { allocation, past } = useStore.getState();
+  node.emit('pointerdown', send('pointerdown', 1, 100));
+  node.emit('pointertap', send('pointerup', 1, 100));
+  expect(useStore.getState().hovered?.inputType).toBe('touch');
+  expect(useStore.getState().previewPath).toBeNull();
+  expect(useStore.getState().jewelPreview).toBe(preview);
+  send('pointerdown', 1, 100);
+  send('pointermove', 1, 140);
+  expect(useStore.getState().hovered).toBeNull();
+  send('pointerup', 1, 140);
+  node.emit('pointerdown', send('pointerdown', 1, 100));
+  expect(useStore.getState().hovered).not.toBeNull();
+  send('pointerdown', 2, 200);
+  send('pointermove', 2, 230);
+  send('pointermove', 1, 70);
+  expect(useStore.getState().hovered).toBeNull();
+  send('pointerup', 2, 230);
+  node.emit('pointertap', send('pointerup', 1, 70));
+  expect(useStore.getState().jewelPreview).toBe(preview);
+  expect(useStore.getState().allocation).toBe(allocation);
+  expect(useStore.getState().past).toBe(past);
+  node.destroy(); vp.destroy();
+});
+
 it('keeps suppressing through a pinch followed by continued one-finger dragging, then recovers', () => {
   const { vp, ctx, node, send } = setup();
   send('pointerdown', 1, 100);
