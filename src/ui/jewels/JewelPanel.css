@@ -41,7 +41,6 @@
 .tj-panel .tj-manual { flex-basis: 100%; order: 1; }
 .tj-panel .tj-icon { width: 28px; height: 28px; flex: none; }
 .tj-panel .tj-inputs { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); }
-.tj-inputs label[for] { font-size: var(--font-label); color: var(--ui-text-title); }
 .tj-inputs input { width: 100%; box-sizing: border-box; }
 .tj-inputs .tj-seeds input { text-align: center; font-weight: 600; }
 .tj-panel .tj-seeds button, .tj-panel .tj-socket button { padding-inline: 5px; }

@@ -183,7 +183,7 @@
 .toolbar-content > * { flex-shrink: 0; }
 .toolbar-character { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 8px; }
 .toolbar-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.toolbar-field > span {
+.toolbar-field > :is(span, label) {
   font: var(--font-label) var(--ui-body-font);
   color: var(--ui-text-title);
 }

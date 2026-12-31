@@ -1,15 +1,25 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './planner';
+
+async function expectAlignedJewelFields(page: Page) {
+  const [seed, leader] = await Promise.all([
+    page.getByLabel('Jewel seed').boundingBox(),
+    page.getByRole('combobox', { name: 'Leader' }).boundingBox(),
+  ]);
+  expect(seed).toMatchObject({ y: leader!.y, height: leader!.height });
+}
 
 test('preview, find alternatives and share Heroic Tragedy without spending points', async ({ page }) => {
   await page.getByRole('button', { name: 'Timeless jewels' }).click();
   await page.getByRole('button', { name: 'I have a jewel' }).click();
   const seed = page.getByLabel('Jewel seed');
+  await expectAlignedJewelFields(page);
   await seed.fill('9999');
   await expect(page.getByRole('button', { name: 'Save to build' })).toBeDisabled();
   await seed.fill('Remembrancing 955 songworthy deeds by the line of Medved');
   await expect(seed).toHaveValue('955');
   await expect(page.getByRole('combobox', { name: 'Leader' })).toHaveValue('Medved');
+  await expectAlignedJewelFields(page);
   await expect(page.getByLabel('Jewel socket')).toHaveValue('45196');
   const row = page.locator('summary').filter({ hasText: 'Steadfast Resolve' });
   await expect(row).toContainText('Scorched Earth');
@@ -133,8 +143,10 @@ test.describe('mobile jewel sheet', () => {
     await page.getByRole('button', { name: 'Open build controls' }).tap();
     await page.getByRole('button', { name: 'Timeless jewels' }).tap();
     await page.getByRole('button', { name: 'I have a jewel' }).tap();
+    await expectAlignedJewelFields(page);
     await page.getByRole('button', { name: 'Try seed 955' }).tap();
     await expect(page.getByLabel('Jewel seed')).toHaveValue('955');
+    await expectAlignedJewelFields(page);
     const panel = page.getByRole('region', { name: 'Timeless jewels' });
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.getByRole('button', { name: 'Collapse jewel panel' }).tap();
