@@ -82,6 +82,10 @@ test('320px inspection fits both effects, switches nodes and closes on Back to b
   await expect(tip.getByText('Unfiltered Brutality')).toBeInViewport({ ratio: 1 });
   await expect(tip.getByText('1% increased damage taken per 10 Tribute')).toBeInViewport({ ratio: 1 });
   await expect(tip.getByRole('button', { name: 'Find seeds for this position' })).toBeInViewport({ ratio: 1 });
+  // Some system fonts wrap the title at 320px. Exercise that layout on every platform.
+  const wrap = await page.addStyleTag({ content: '.node-tooltip-title span { max-width: 8em; }' });
+  await expect(tip.getByRole('button', { name: 'Find seeds for this position' })).toBeInViewport({ ratio: 1 });
+  await wrap.evaluate(el => { el.parentNode?.removeChild(el); });
   await tapJewelNode(page, 'Colossal Shield');
   await expect(tip).toContainText('Replaces Colossal Shield');
   await page.getByRole('button', { name: 'Back to build' }).tap();

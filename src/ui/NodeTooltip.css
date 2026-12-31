@@ -54,6 +54,8 @@
 .node-tooltip-cost strong { color: var(--ui-text-title); font-weight: 600; }
 .node-tooltip-note { padding: 5px 15px 8px; font-size: var(--font-hint); }
 @media (max-height: 700px) {
+  /* A wrapped jewel title needs one more line above the 44px touch action. */
+  .node-tooltip:has(.node-tooltip-target) { --inspection-height: 50dvh; }
   .node-tooltip:has(.node-tooltip-target) .passive-stats { padding-block: 6px; line-height: 1.375; gap: 3px; }
   .node-tooltip:has(.node-tooltip-target) .node-tooltip-note { padding-block: 2px; }
 }

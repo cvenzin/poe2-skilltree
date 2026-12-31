@@ -42,7 +42,7 @@ export default function NodeTooltipFrame({ hovered, isMobile, children }: Readon
       width: 'max-content',
       [mobileEdge]: `max(${MOBILE_MARGIN}px, env(safe-area-inset-${mobileEdge}))`,
       maxWidth: `calc(100vw - ${MOBILE_MARGIN * 2}px)`,
-      maxHeight: `calc(45dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))`,
+      maxHeight: `calc(var(--inspection-height, 45dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom))`,
       overflowY: 'auto',
     };
   } else if (position) {
