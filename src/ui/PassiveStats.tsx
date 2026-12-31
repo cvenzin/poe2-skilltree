@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
 import { keywordDefinition } from '../data/passiveKeywords';
 import { tokenizeStatLine } from '../interaction/statsMarkup';
 import { useStore } from '../state/store';
@@ -12,9 +12,10 @@ interface Explanation {
 }
 
 /** The pointer-following tooltip receives no version, so it remains passive. */
-export default function PassiveStats({ stats, version }: Readonly<{
-  stats: readonly string[]; version?: string;
+export default function PassiveStats({ stats, version, replaced }: Readonly<{
+  stats: readonly string[]; version?: string; replaced?: boolean;
 }>) {
+  const Stat = replaced ? 's' : Fragment;
   const [active, setActive] = useState<Explanation | null>(null);
   const description = useRef<HTMLDivElement>(null);
   const descriptionId = useId();
@@ -35,7 +36,7 @@ export default function PassiveStats({ stats, version }: Readonly<{
     return <div key={line} className={bullet ? 'passive-stat-bullet' : undefined}>
       {bullet && <span aria-hidden style={{ color: palette.textMetal }}>•</span>}
       <div>
-        {tokens.map((token, i) => {
+        <Stat>{tokens.map((token, i) => {
           const id = line + '-' + i;
           if (token.kind === 'underline') return <u key={id}>{token.text}</u>;
           const definition = token.kind === 'keyword' && keywordDefinition(version, token.tag);
@@ -51,7 +52,7 @@ export default function PassiveStats({ stats, version }: Readonly<{
                 setActive(null);
               }
             }}>{token.text}</button>;
-        })}
+        })}</Stat>
         {active?.line === line && <div ref={description} id={descriptionId}
           className="passive-definition" role="status">
           <strong>{active.label}</strong> {active.definition}

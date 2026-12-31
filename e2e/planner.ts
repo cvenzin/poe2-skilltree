@@ -27,9 +27,16 @@ export function points(page: Page, kind: 'passive' | 'ascendancy' = 'passive') {
   return page.locator(`[data-kind="${kind}"] meter`);
 }
 
+// Offsets relative to socket 45196 in the 1.0.1 export.
+const jewelNodeOffsets = {
+  'Steadfast Resolve': [-422.63, 413],
+  'Colossal Shield': [0, 493],
+  'Attribute 63114': [-380.13, -967.52],
+} as const;
+
 /** The sheet resizes before Pixi reframes the socket. Wait for a stable
  * image of the exposed tree so we can send exactly one touch, without hover. */
-export async function tapJewelNode(page: Page, node: 'Steadfast Resolve' | 'Colossal Shield') {
+export async function tapJewelNode(page: Page, node: keyof typeof jewelNodeOffsets) {
   const panel = page.getByRole('region', { name: 'Timeless jewels' });
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
@@ -43,8 +50,7 @@ export async function tapJewelNode(page: Page, node: 'Steadfast Resolve' | 'Colo
     return stable;
   }, { message: 'Wait for the jewel camera to settle' }).toBe(true);
 
-  // Offsets relative to socket 45196 in the 1.0.1 export.
-  const [dx, dy] = node === 'Steadfast Resolve' ? [-422.63, 413] : [0, 493];
+  const [dx, dy] = jewelNodeOffsets[node];
   const top = (await panel.boundingBox())!.y;
   const scale = Math.min(width, top) / (1260 * 2.35);
   await page.touchscreen.tap(width / 2 + dx * scale, top / 2 + dy * scale);

@@ -108,8 +108,18 @@
 .tj-socket .ui-button, .tj-seeds .ui-button { color: var(--ui-rune); }
 .tj-panel summary { cursor: pointer; min-height: var(--toolbar-control-height); display: flex; align-items: center; gap: 8px; }
 .tj-panel summary::-webkit-details-marker { display: none; }
-.tj-panel summary::before { content: '›'; color: var(--edge-highlight); font: 20px/1 var(--ui-body-font); }
-.tj-panel details[open] summary::before { transform: rotate(90deg); }
+.tj-panel summary::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--edge-highlight);
+  clip-path: polygon(20% 10%, 35% 0, 85% 50%, 35% 100%, 20% 90%, 60% 50%);
+}
+.tj-panel details[open] > summary::before { transform: rotate(90deg); }
+@media (forced-colors: active) {
+  .tj-panel summary::before { forced-color-adjust: none; background: ButtonText; }
+}
 .tj-panel details[open] { padding-bottom: 8px; }
 .tj-section:not([hidden]), .tj-results { display: flex; flex-direction: column; gap: 10px; }
 .tj-panel .tj-section > * { flex-shrink: 0; }
@@ -126,7 +136,7 @@
 .tj-overview { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .tj-trade { margin-left: auto; }
 .tj-trade[open] { width: 100%; }
-.tj-trade summary { justify-content: flex-end; }
+.tj-trade summary { justify-content: flex-end; gap: 6px; font-size: var(--font-label); }
 .tj-trade select { width: 100%; }
 .tj-guide { font-size: var(--font-hint); text-align: center; padding-block: 10px; }
 .tj-check { display: flex; align-items: center; gap: 7px; min-height: var(--toolbar-control-height); }

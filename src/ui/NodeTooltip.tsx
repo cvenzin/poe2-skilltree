@@ -82,7 +82,9 @@ export default function NodeTooltip() {
       <PassiveStats stats={bonus.stats} />
       <div className="node-tooltip-note">{preview ? 'Preview · ' : ''}{bonus.additive ? 'Added to' : 'Replaces'} {original.name}</div>
     </>}
-    <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket} showTitle={hovered.inputType !== 'keyboard' && !bonus} dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
+    <NodeTooltipContents key={hovered.nodeKey} version={display === 'hover' ? undefined : data.version} node={node} bucket={bucket}
+      replaced={!!bonus && !bonus.additive} showTitle={hovered.inputType !== 'keyboard' && !bonus}
+      dismissible={isMobile} third={hasThirdSet(data, allocation.shared)} />
     {preview && bonus && hovered.inputType === 'touch' && original.isNotable && !original.isKeystone &&
       <button type="button" className="ui-button node-tooltip-target"
         onClick={() => useStore.getState().targetJewelNotable(hovered.nodeKey)}>Find seeds for this position</button>}
@@ -117,7 +119,10 @@ export default function NodeTooltip() {
   );
 }
 
-function NodeTooltipContents({ node, version, bucket, dismissible, third, showTitle = true }: Readonly<{ node: TreeNode; version?: string; bucket: AllocationMode | null; dismissible?: boolean; third?: boolean; showTitle?: boolean }>) {
+function NodeTooltipContents({ node, version, bucket, dismissible, third, replaced, showTitle = true }: Readonly<{
+  node: TreeNode; version?: string; bucket: AllocationMode | null;
+  dismissible?: boolean; third?: boolean; replaced?: boolean; showTitle?: boolean;
+}>) {
   const stats = node.stats ?? [];
   return (
     <>
@@ -125,7 +130,7 @@ function NodeTooltipContents({ node, version, bucket, dismissible, third, showTi
         <span>{node.name}</span>
         {dismissible && <DismissInspection />}
       </div>}
-      {stats.length > 0 && <PassiveStats stats={stats} version={version} />}
+      {stats.length > 0 && <PassiveStats stats={stats} version={version} replaced={replaced} />}
       {bucket && <AllocationState bucket={bucket} third={third} />}
       {node.isBlighted && <InstillingInfo node={node} />}
     </>

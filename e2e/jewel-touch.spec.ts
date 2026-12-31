@@ -93,3 +93,22 @@ test('320px inspection fits both effects, switches nodes and closes on Back to b
   await page.getByRole('button', { name: 'Open build controls' }).tap();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
+
+test('tree tooltip strikes only replaced stats and preserves additive Tribute', async ({ page }) => {
+  await page.goto('/#undying-hate-79');
+  await expect(page.getByLabel('Jewel seed')).toHaveValue('79');
+  await tapSteadfast(page);
+  const tip = page.getByRole('region', { name: 'Node inspection' });
+  const replaced = tip.locator('s');
+  await expect(replaced).toHaveCount(1);
+  await expect(replaced).toContainText('You cannot be Light Stunned');
+  await expect(replaced).toHaveCSS('text-decoration-line', 'line-through');
+  const effect = tip.getByText('8% increased Attack Damage per 10 Tribute', { exact: true });
+  await expect(replaced).not.toHaveCSS('color', await effect.evaluate(el => getComputedStyle(el).color));
+  await tip.getByRole('button', { name: 'Dismiss node inspection' }).tap();
+  await tapJewelNode(page, 'Attribute 63114');
+  await expect(tip).toContainText('Added to Attribute');
+  await expect(tip).toContainText('+3 to Tribute');
+  await expect(tip).toContainText('+5 to any Attribute');
+  await expect(replaced).toHaveCount(0);
+});

@@ -88,6 +88,11 @@
   gap: 6px;
 }
 .passive-stats li { display: grid; gap: 2px; min-width: 0; }
+.passive-stats s {
+  color: color-mix(in srgb, var(--ui-danger-text) 50%, var(--ui-text-muted));
+  text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.passive-stats s .passive-keyword { text-decoration-line: underline line-through; }
 .passive-stat-bullet { display: grid; grid-template-columns: 1em minmax(0, 1fr); }
 .passive-stats u { text-underline-offset: .15em; }
 .passive-keyword {
