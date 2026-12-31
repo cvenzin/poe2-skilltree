@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test } from './planner';
+import { tapJewelNode, test } from './planner';
 
 test('target two positions on the tree, compare matching numbers and switch sockets', async ({ page }) => {
   await page.getByRole('button', { name: 'Timeless jewels' }).click();
@@ -80,12 +80,7 @@ test.describe('socket map on a phone', () => {
     await page.getByRole('button', { name: 'Try seed 955' }).tap();
     await page.getByRole('button', { name: 'Collapse jewel panel' }).tap();
     await expect(page.getByRole('button', { name: 'Expand jewel panel' })).toBeVisible();
-    const panel = page.getByRole('region', { name: 'Timeless jewels' });
-    const canvas = page.locator('canvas');
-    const { width } = (await canvas.boundingBox())!;
-    const top = (await panel.boundingBox())!.y;
-    const scale = Math.min(width, top) / (1260 * 2.35);
-    await canvas.tap({ position: { x: width / 2, y: top / 2 + 493 * scale } });
+    await tapJewelNode(page, 'Colossal Shield');
     const tip = page.getByRole('region', { name: 'Node inspection' });
     await expect(tip).toContainText('Replaces Colossal Shield');
     await expect(page.getByRole('button', { name: 'Expand jewel panel' })).toBeVisible();

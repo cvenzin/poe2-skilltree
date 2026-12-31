@@ -27,6 +27,29 @@ export function points(page: Page, kind: 'passive' | 'ascendancy' = 'passive') {
   return page.locator(`[data-kind="${kind}"] meter`);
 }
 
+/** The sheet resizes before Pixi reframes the socket. Wait for a stable
+ * image of the exposed tree so we can send exactly one touch, without hover. */
+export async function tapJewelNode(page: Page, node: 'Steadfast Resolve' | 'Colossal Shield') {
+  const panel = page.getByRole('region', { name: 'Timeless jewels' });
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  const { width } = (await canvas.boundingBox())!;
+  let previous: Buffer | undefined;
+  await expect.poll(async () => {
+    const height = Math.floor((await panel.boundingBox())!.y);
+    const frame = await page.screenshot({ clip: { x: 0, y: 0, width, height } });
+    const stable = previous?.equals(frame);
+    previous = frame;
+    return stable;
+  }, { message: 'Wait for the jewel camera to settle' }).toBe(true);
+
+  // Offsets relative to socket 45196 in the 1.0.1 export.
+  const [dx, dy] = node === 'Steadfast Resolve' ? [-422.63, 413] : [0, 493];
+  const top = (await panel.boundingBox())!.y;
+  const scale = Math.min(width, top) / (1260 * 2.35);
+  await page.touchscreen.tap(width / 2 + dx * scale, top / 2 + dy * scale);
+}
+
 /** Search centres the selected node in the space beside the toolbar. Check
  * the actual Pixi hit target before clicking, including after camera moves. */
 export async function clickNode(page: Page, name: string, preview?: string, query = name) {

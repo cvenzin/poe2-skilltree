@@ -1,15 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { test } from './planner';
+import { tapJewelNode, test } from './planner';
 
 test.use({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true });
 
-async function tapSteadfast(page: Page) {
-  const panel = page.getByRole('region', { name: 'Timeless jewels' });
-  const { width } = (await page.locator('canvas').boundingBox())!;
-  const top = (await panel.boundingBox())!.y;
-  // Steadfast Resolve relative to socket 45196 in tree 1.0.1.
-  const scale = Math.min(width, top) / (1260 * 2.35);
-  await page.touchscreen.tap(width / 2 - 422.63 * scale, top / 2 + 413 * scale);
+function tapSteadfast(page: Page) {
+  return tapJewelNode(page, 'Steadfast Resolve');
 }
 
 for (const { seed, name, stat, folded } of [
@@ -87,8 +82,7 @@ test('320px inspection fits both effects, switches nodes and closes on Back to b
   await expect(tip.getByText('Unfiltered Brutality')).toBeInViewport({ ratio: 1 });
   await expect(tip.getByText('1% increased damage taken per 10 Tribute')).toBeInViewport({ ratio: 1 });
   await expect(tip.getByRole('button', { name: 'Find seeds for this position' })).toBeInViewport({ ratio: 1 });
-  const top = (await page.getByRole('region', { name: 'Timeless jewels' }).boundingBox())!.y;
-  await page.touchscreen.tap(160, top / 2 + 493 * top / (1260 * 2.35));
+  await tapJewelNode(page, 'Colossal Shield');
   await expect(tip).toContainText('Replaces Colossal Shield');
   await page.getByRole('button', { name: 'Back to build' }).tap();
   await expect(tip).toHaveCount(0);
