@@ -221,7 +221,9 @@ for mobile editing, defaults, legacy builds and Pathfinder alternatives.
 
 The [guides overview](https://poe2planner.app/guides/) links to the
 [passive tree](https://poe2planner.app/guides/passive-skill-tree/),
-[weapon sets](https://poe2planner.app/guides/weapon-set-points/) and
+[weapon sets](https://poe2planner.app/guides/weapon-set-points/),
+[Timeless Jewels](https://poe2planner.app/guides/timeless-jewels/),
+[Master at Arms Eviscerate](https://poe2planner.app/guides/master-at-arms/) and
 [export](https://poe2planner.app/guides/export-to-poe2/) walkthroughs.
 Vite builds each `guides/**/index.html` entry in `vite.config.ts` as standalone
 HTML using `guides/guide.css` and assets from `public/guides/`. GitHub Pages
@@ -229,7 +231,7 @@ serves the directory URLs without JavaScript. The planner's About popover
 and no-JavaScript fallback link to the overview. The export dialog links
 directly to the export guide.
 
-The Ranger examples use versioned share links. Keep the tree labels, point
+The Ranger and Master at Arms examples use versioned share links. Keep the tree labels, point
 totals and screenshots tied to the demonstrated patch until the examples
 are checked again. Update the export screenshots when that flow changes.
 Keep canonical URLs in sync with `public/sitemap.xml` and `scripts/sitemap.ts`.
@@ -257,8 +259,8 @@ The planner uses `passive-tree-square.jpg` for its `WebApplication` image.
 The export guide displays `guides/export-passive-tree.jpg` beside its introduction.
 This separate illustration was generated from the square tree preview with a
 download symbol in place of the keystone. The icon scripts leave it untouched.
-The overview uses the planner's square preview. The other two guide images
-show the Ranger portrait and the weapon branches from the planner canvas.
+The overview uses the planner's square preview. Other guide images show
+the Ranger portrait, weapon branches, Timeless Jewels and Master at Arms.
 Each page uses the same 1200 × 1200 image for `primaryImageOfPage`, Open Graph
 and its entry in `public/sitemap.xml`.
 `max-image-preview:large` permits larger search previews. Google decides

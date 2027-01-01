@@ -16,6 +16,10 @@ const sources = {
     'guides/passive-skill-tree/index.html', 'public/guides/ranger.jpg',
     'public/guides/savagery.webp', 'public/guides/attribute.webp',
   ],
+  'https://poe2planner.app/guides/master-at-arms/': [
+    'guides/master-at-arms/index.html', 'guides/master-at-arms/build.css',
+    'public/guides/master-at-arms.jpg', 'public/skills-1.0.webp',
+  ],
   'https://poe2planner.app/guides/weapon-set-points/': [
     'guides/weapon-set-points/index.html', 'public/guides/sets-hero.jpg',
     'public/guides/budget.webp', 'public/guides/set-*.webp',

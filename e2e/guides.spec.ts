@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
-const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/'];
+const eviscerate = '/guides/master-at-arms/';
+const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/', eviscerate];
 
 test('About links to all guides and the export dialog links directly to export instructions', async ({ page }) => {
   await page.goto('/');
@@ -62,6 +63,27 @@ test('Ranger examples restore the routes and budgets shown in the guides', async
     }
     await planner.close();
   }
+});
+
+test('the Eviscerate guide restores three specialised sets, their masteries and six skills', async ({ page }) => {
+  await page.goto(weapons + '#weapon-set-3');
+  await page.getByRole('link', { name: 'level 90 Eviscerate example' }).click();
+  await expect(page).toHaveURL(eviscerate);
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: /Open the level 90 Eviscerate build/ }).click();
+  const planner = await popup;
+  await expect(planner.getByLabel('Game patch')).toHaveValue('1.0.1');
+  await expect(planner.getByRole('combobox', { name: 'Ascendancy' })).toHaveValue('Duelist1');
+  const budgets = planner.getByRole('table', { name: 'Active passive totals by weapon set' });
+  await expect(budgets.locator('[data-kind="passive"] .budget-chip__value')).toHaveText(Array(3).fill('114 / 124'));
+  await expect(budgets.locator('[data-kind^="weaponSet"] .budget-chip__value')).toHaveText(Array(3).fill('17 / 30'));
+  await expect(planner.locator('[data-kind="ascendancy"] meter')).toHaveAttribute('value', '8');
+  await expect(planner.locator('.toolbar-masteries option:checked')).toHaveText(['Ruin', 'Pinpoint', 'Determination']);
+  await planner.getByRole('button', { name: /Skills & supports/ }).click();
+  await expect(planner.getByRole('dialog').locator('.gem-row .gem-name')).toHaveText([
+    /^Eviscerate/, /^Sandblast/, /^Infernal Cry/, /^Engage/, /^Rending Dash/, /^Scavenged Plating/,
+  ]);
+  await planner.close();
 });
 
 test('the Set 3 section opens a Master at Arms example with three distinct branches', async ({ page }) => {

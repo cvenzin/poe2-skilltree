@@ -167,6 +167,7 @@ pre { padding: 12px; background: var(--ui-field-bg); border: 1px solid var(--ui-
   .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: .875rem; gap: 0; }
   .contents:has(> a:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contents:has(> a:nth-child(4)) a:nth-child(odd) { border-left: none; }
+  .contents a:nth-child(5):last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .site-header, main, .site-footer { width: calc(100% - 32px); }

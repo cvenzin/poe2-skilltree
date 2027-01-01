@@ -146,3 +146,6 @@ from previews, unused records, and historical behavior.
   for new GGG tree exports, import a version, or update bundled trees.
 - Use [poe2-build-analysis](.agents/skills/poe2-build-analysis/SKILL.md) for
   build advice, damage calculations, and skill or support comparisons.
+- Use [poe2-meta-research](.agents/skills/poe2-meta-research/SKILL.md) to
+  connect popular poe.ninja builds and Search Console questions with
+  interactive guide examples.
