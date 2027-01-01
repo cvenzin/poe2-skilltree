@@ -3,10 +3,9 @@ import type { MountContext } from './types';
 import { useStore } from '../../state/store';
 
 export const TOUCH_TARGET_SIZE = 44;
-const TAP_MOVE_TOLERANCE = 5; // CSS pixels; any excursion cancels tap feedback.
 interface TouchCandidate { key: string; direct: boolean; distance: number }
 /** Artwork wins over neighboring padding. A near miss needs a clearly closer
- * node (6 CSS px); a genuinely ambiguous tap asks for zoom rather than guessing. */
+ * node (6 CSS px). Ambiguous taps select nothing. */
 export function chooseTouchTarget(candidates: readonly TouchCandidate[]): { key: string | null; ambiguous: boolean } {
   const direct = candidates.filter((c) => c.direct);
   if (direct.length === 1) return { key: direct[0]!.key, ambiguous: false };
@@ -21,11 +20,9 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
   const originals = new WeakMap<object, Rectangle>();
   const pointers = new Set<number>();
   let lastType = '';
-  let ambiguousTap: { id: number; x: number; y: number; gestureEndAt: number } | null = null;
   const down = (e: PointerEvent) => {
     if (e.target !== canvas) return;
     pointers.add(e.pointerId);
-    ambiguousTap = null;
     ctx.touchTargetAmbiguous = false;
     const touch = e.pointerType === 'touch';
     lastType = e.pointerType;
@@ -64,18 +61,12 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
     if (touch && target.key) {
       const wrap = ctx.nodeWraps.get(target.key);
       if (wrap) wrap.hitArea = expanded.get(target.key)!;
-    } else if (touch) useStore.getState().dismissInspection();
-    if (ctx.touchTargetAmbiguous) {
-      ctx.activationPreview = null;
+    } else if (touch) {
+      if (target.ambiguous) ctx.activationPreview = null;
       useStore.getState().dismissInspection();
-      // A finger-down may become a pan or pinch. Only explain a completed tap.
-      ambiguousTap = { id: e.pointerId, x: e.clientX, y: e.clientY, gestureEndAt: ctx.lastGestureEndAt };
     }
   };
-  const movedFromTap = (e: PointerEvent) => ambiguousTap !== null &&
-    (Math.abs(e.clientX - ambiguousTap.x) > TAP_MOVE_TOLERANCE || Math.abs(e.clientY - ambiguousTap.y) > TAP_MOVE_TOLERANCE);
   const move = (e: PointerEvent) => {
-    if (ambiguousTap?.id === e.pointerId && movedFromTap(e)) ambiguousTap = null;
     if (e.pointerType === 'touch' || lastType !== 'touch') return;
     lastType = e.pointerType;
     ctx.touchTargetAmbiguous = false;
@@ -85,16 +76,6 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
     }
   };
   const up = (e: PointerEvent) => {
-    if (ambiguousTap?.id === e.pointerId) {
-      const rect = canvas.getBoundingClientRect();
-      const onCanvas = e.clientX >= rect.left && e.clientX < rect.left + rect.width &&
-        e.clientY >= rect.top && e.clientY < rect.top + rect.height;
-      if (e.type === 'pointerup' && onCanvas && !movedFromTap(e) && pointers.size === 1 &&
-        !ctx.gestureActive && ctx.lastGestureEndAt === ambiguousTap.gestureEndAt) {
-        useStore.getState().setValidationMessage('Tap closer to a node or zoom in to select it.');
-      }
-      ambiguousTap = null;
-    }
     const beganOnCanvas = pointers.delete(e.pointerId);
     if (ctx.gestureActive && pointers.size === 0) {
       ctx.gestureActive = false;
@@ -133,6 +114,5 @@ export function attachTouchTargets(canvas: HTMLCanvasElement, ctx: MountContext)
     window.removeEventListener('pointerup', up, { capture: true });
     window.removeEventListener('pointercancel', up, { capture: true });
     pointers.clear();
-    ambiguousTap = null;
   };
 }

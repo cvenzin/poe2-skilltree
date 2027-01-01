@@ -162,7 +162,7 @@ it('enlarges touch targets, rejects overlap, restores mouse hit areas, and remov
   expect(ctx.touchTargetAmbiguous).toBe(true);
   expect(useStore.getState().validationMessage).toBeNull();
   win.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1, clientX: 10, clientY: 0 }));
-  expect(useStore.getState().validationMessage).toContain('zoom in');
+  expect(useStore.getState().validationMessage).toBeNull();
   send('pointerdown', 'touch', 0);
   expect(ctx.touchTargetAmbiguous).toBe(false);
   expect((wraps[0]!.hitArea as Rectangle).width).toBe(44);
@@ -210,9 +210,6 @@ it.each(['pan', 'pan back', 'pinch', 'cancel', 'release outside', 'release moved
     expect(useStore.getState().validationMessage).toBeNull();
     expect(useStore.getState().allocation).toBe(sourceAllocation);
     expect(useStore.getState().past).toHaveLength(0);
-    // A subsequent deliberate ambiguous tap still receives useful feedback.
-    send('pointerdown'); send('pointerup', 12);
-    expect(useStore.getState().validationMessage).toContain('zoom in');
     stop(); wraps.forEach((w) => w.destroy()); vi.unstubAllGlobals();
   },
 );

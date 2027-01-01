@@ -105,14 +105,18 @@ it('previews the first tap inside padding and allocates on the second tap', () =
   } finally { scene.dispose(); }
 });
 
-it('clears ambiguity before processing the next direct tap', () => {
+it('silently cancels a pending allocation on an ambiguous tap and lets the next tap preview again', () => {
   const scene = setup();
   try {
+    scene.tap(50);
+    expect(useStore.getState().previewPath).toEqual(['2', '3']);
     scene.tap(70); // Equidistant from both nodes.
     expect(scene.ctx.touchTargetAmbiguous).toBe(true);
     expect(useStore.getState().hovered).toBeNull();
+    expect(useStore.getState().validationMessage).toBeNull();
     scene.tap(50);
     expect(scene.ctx.touchTargetAmbiguous).toBe(false);
+    expect(useStore.getState().allocation.shared.size).toBe(0);
     expect(useStore.getState().previewPath).toEqual(['2', '3']);
     scene.tap(50);
     expect([...useStore.getState().allocation.shared]).toEqual(['2', '3']);

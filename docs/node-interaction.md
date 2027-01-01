@@ -96,9 +96,9 @@ group. Switching away from Oracle removes those passives and their hit targets.
 - Allow long tooltip content to scroll. The close control, a tap on empty tree
   space, or a pan or pinch dismisses inspection. Scrolling and dismissal must
   not edit the build.
-- Favor the node directly under the finger. When a touch is too ambiguous to
-  choose safely, ask the user to tap closer or zoom in rather than choosing a
-  different node silently. Resolve touch targets during ancestor capture,
+- Favor the node directly under the finger. An ambiguous tap dismisses any
+  preview without selecting a node or showing a toast.
+  Resolve touch targets during ancestor capture,
   before Pixi processes the canvas press, so the first tap can use the expanded
   target area.
 
