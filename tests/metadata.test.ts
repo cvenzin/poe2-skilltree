@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { addSitemapDates } from '../scripts/sitemap';
 import { DEFAULT_VERSION } from '../src/data/versions';
-import { EXPORT_GUIDE_DESCRIPTION, PLANNER_DESCRIPTION, plannerTitle } from '../src/siteMetadata';
+import { pageMetadata, PLANNER_DESCRIPTION } from '../src/siteMetadata';
 import Attribution from '../src/ui/Attribution';
 import config from '../vite.config';
 
@@ -34,45 +34,50 @@ describe('public page metadata', () => {
     expect(readFileSync('public/robots.txt', 'utf8').split(/\r?\n/)).toContain(`Sitemap: ${canonical}sitemap.xml`);
   });
 
-  it.each(['1.0.0', '1.0.1', '1.1.3', '2.10.0'])(
-    'keeps the full patch in the title for tree %s', version => {
-      expect(plannerTitle(version)).toBe(`PoE2 Passive Skill Tree Planner – Path of Exile 2 (${version})`);
-    },
-  );
+  const pages = [
+    ['PLANNER', planner, true],
+    ['GUIDES', overview, false],
+    ['PASSIVE_GUIDE', passive, true],
+    ['WEAPON_GUIDE', weapons, true],
+    ['EXPORT_GUIDE', guide, false],
+    ['JEWEL_GUIDE', jewels, true],
+    ['EVISCERATE_GUIDE', eviscerate, true],
+    ['CAMPAIGN_GUIDE', campaign, true],
+  ] as const;
 
-  it('uses the default release in the page and social titles', () => {
-    expect(config.define?.['import.meta.env.PLANNER_TITLE']).toBe(JSON.stringify(plannerTitle(DEFAULT_VERSION)));
-    expect(planner).toContain('<title>%PLANNER_TITLE%</title>');
-    expect(planner).toContain('property="og:title" content="%PLANNER_TITLE%"');
-    expect(planner).toContain('name="twitter:title" content="%PLANNER_TITLE%"');
+  it.each(pages)('keeps %s search, social and structured metadata in sync', (key, html, versioned) => {
+    const metadata = pageMetadata(DEFAULT_VERSION);
+    const title = metadata[`${key}_TITLE`];
+    const description = metadata[`${key}_DESCRIPTION`];
+    const future = pageMetadata('2.10.0');
+    expect(future[`${key}_TITLE`]).toBe(versioned ? title.replace(DEFAULT_VERSION, '2.10.0') : title);
+    expect(title.includes(`(${DEFAULT_VERSION})`)).toBe(versioned);
+    const rendered = html.replace(/%([A-Z_]+)%/g, (token, name: string) => {
+      const value = config.define?.[`import.meta.env.${name}`];
+      return value ? JSON.parse(value) : token;
+    });
+    expect(rendered).toContain(`<title>${title}</title>`);
+    expect(rendered).toContain(`name="description" content="${description}"`);
+    for (const card of ['og', 'twitter']) {
+      expect(rendered).toContain(`"${card}:title" content="${title}"`);
+      expect(rendered).toContain(`"${card}:description" content="${description}"`);
+    }
+    const docs = [...rendered.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1]!));
+    expect(docs).toContainEqual(expect.objectContaining({
+      '@type': html === overview ? 'CollectionPage' : 'WebPage', name: title, description,
+    }));
+    if (html === planner) {
+      expect(docs).toContainEqual(expect.objectContaining({
+        '@type': 'WebApplication', description: expect.stringContaining(DEFAULT_VERSION),
+      }));
+    }
   });
 
   it('shares the description and excludes the About button and panel from snippets', () => {
-    expect(config.define?.['import.meta.env.PLANNER_DESCRIPTION']).toBe(JSON.stringify(PLANNER_DESCRIPTION));
-    expect(planner).toContain('name="description" content="%PLANNER_DESCRIPTION%"');
     expect(planner).toContain('<p>%PLANNER_DESCRIPTION%</p>');
     expect(about).toMatch(/<div [^>]*data-nosnippet[^>]*><button [^>]*aria-label="About this site"/);
     expect(about).toContain(`<p>${PLANNER_DESCRIPTION}</p>`);
-  });
-
-  it('keeps the full default patch in social descriptions and structured data', () => {
-    expect(config.define?.['import.meta.env.TREE_PATCH']).toBe(JSON.stringify(DEFAULT_VERSION));
-    for (const key of ['og:description', 'twitter:description']) {
-      const tag = planner.split('\n').find(line => line.includes(`"${key}" content=`));
-      expect(tag).toContain('%TREE_PATCH%');
-    }
-    const html = planner.replaceAll('%TREE_PATCH%', DEFAULT_VERSION);
-    const documents = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-      .map(match => JSON.parse(match[1]!) as { '@type': string, description?: string });
-    expect(documents.find(doc => doc['@type'] === 'WebApplication')?.description).toContain(DEFAULT_VERSION);
-  });
-
-  it('shares the export description across search, social cards and structured data', () => {
-    expect(config.define?.['import.meta.env.EXPORT_GUIDE_DESCRIPTION']).toBe(JSON.stringify(EXPORT_GUIDE_DESCRIPTION));
-    for (const key of ['description', 'og:description', 'twitter:description']) {
-      expect(guide).toContain(`"${key}" content="%EXPORT_GUIDE_DESCRIPTION%"`);
-    }
-    expect(guide).toContain('"description": "%EXPORT_GUIDE_DESCRIPTION%"');
   });
 
   it('uses page-specific square images for search and Open Graph and wide cards for X', async () => {

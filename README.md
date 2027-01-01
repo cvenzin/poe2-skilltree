@@ -233,6 +233,12 @@ serves the directory URLs without JavaScript. The planner's About popover
 and no-JavaScript fallback link to the overview. The export dialog links
 directly to the export guide.
 
+Edit titles and descriptions in `src/siteMetadata.ts`. Vite inserts the full
+`DEFAULT_VERSION` in the planner and five patch-specific guide titles at build
+time, including social cards and structured data. The overview and export
+guide stay unversioned. When changing the default tree, review the five
+guides for patch accuracy, including point totals, jewel results and examples.
+
 The Ranger and Master at Arms examples use versioned share links. Keep the tree labels, point
 totals and screenshots tied to the demonstrated patch until the examples
 are checked again. Update the export screenshots when that flow changes.

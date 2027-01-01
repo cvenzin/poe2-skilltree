@@ -10,24 +10,29 @@ const sources = {
     `public/trees/${DEFAULT_VERSION}/data.json`,
   ],
   'https://poe2planner.app/guides/': [
-    'guides/index.html', 'public/passive-tree-square.jpg', 'public/guides/*.jpg',
+    'guides/index.html', 'public/passive-tree-square.jpg', 'public/guides/*.jpg', 'src/siteMetadata.ts',
   ],
   'https://poe2planner.app/guides/passive-skill-tree/': [
+    'src/siteMetadata.ts', 'src/data/versions.ts',
     'guides/passive-skill-tree/index.html', 'public/guides/ranger.jpg',
     'public/guides/savagery.webp', 'public/guides/attribute.webp',
   ],
   'https://poe2planner.app/guides/campaign-rewards/': [
+    'src/siteMetadata.ts', 'src/data/versions.ts',
     'guides/campaign-rewards', 'public/guides/campaign-rewards.jpg', 'src/data/campaign.ts',
   ],
   'https://poe2planner.app/guides/master-at-arms/': [
+    'src/siteMetadata.ts', 'src/data/versions.ts',
     'guides/master-at-arms/index.html', 'guides/master-at-arms/build.css',
     'public/guides/master-at-arms.jpg', 'public/skills-1.0.webp',
   ],
   'https://poe2planner.app/guides/weapon-set-points/': [
+    'src/siteMetadata.ts', 'src/data/versions.ts',
     'guides/weapon-set-points/index.html', 'public/guides/sets-hero.jpg',
     'public/guides/budget.webp', 'public/guides/set-*.webp',
   ],
   'https://poe2planner.app/guides/timeless-jewels/': [
+    'src/siteMetadata.ts', 'src/data/versions.ts',
     'guides/timeless-jewels/index.html', 'public/guides/timeless.jpg', 'public/guides/undying-hate.jpg',
     'public/guides/jewel-targets.jpg', 'src/jewels', 'src/ui/jewels',
   ],

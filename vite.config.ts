@@ -3,25 +3,16 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_VERSION } from './src/data/versions.ts'
-import { EXPORT_GUIDE_DESCRIPTION, PLANNER_DESCRIPTION, plannerTitle, SUPPORT_URL } from './src/siteMetadata.ts'
+import { pageMetadata, SUPPORT_URL } from './src/siteMetadata.ts'
 import { sitemapDates } from './scripts/sitemap.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
-  define: {
-    'import.meta.env.SUPPORT_URL': JSON.stringify(SUPPORT_URL),
-    'import.meta.env.CAMPAIGN_GUIDE_DESCRIPTION': JSON.stringify('Find PoE 2 campaign rewards by act, including 100 Spirit, resistances and 24 passive skill points. Compare permanent bonuses and track them on your tree.'),
-    'import.meta.env.EVISCERATE_GUIDE_DESCRIPTION': JSON.stringify('Open a level 90 PoE 2 Master at Arms Eviscerate build. See how to unlock Weapon Set 3, generate Frenzy Charges with Engage and break armour with Sandblast.'),
-    'import.meta.env.PLANNER_TITLE': JSON.stringify(plannerTitle(DEFAULT_VERSION)),
-    'import.meta.env.PLANNER_DESCRIPTION': JSON.stringify(PLANNER_DESCRIPTION),
-    'import.meta.env.EXPORT_GUIDE_DESCRIPTION': JSON.stringify(EXPORT_GUIDE_DESCRIPTION),
-    'import.meta.env.GUIDES_DESCRIPTION': JSON.stringify('Plan a Path of Exile 2 passive tree, compare Timeless Jewel seeds, split points between weapon sets and export your build to the game.'),
-    'import.meta.env.JEWEL_GUIDE_DESCRIPTION': JSON.stringify('Find Heroic Tragedy and Undying Hate seeds in PoE 2. Preview transformed passives, compare jewel outcomes and share your results.'),
-    'import.meta.env.PASSIVE_GUIDE_DESCRIPTION': JSON.stringify('Learn how the PoE 2 passive skill tree works, how many passive points you get, how to change attributes and how to respec your build.'),
-    'import.meta.env.WEAPON_GUIDE_DESCRIPTION': JSON.stringify('Learn how weapon set passive points work in PoE 2, where to get them, how to allocate and refund them, and why you might be unable to spend them.'),
-    'import.meta.env.TREE_PATCH': JSON.stringify(DEFAULT_VERSION),
-  },
+  define: Object.fromEntries(
+    Object.entries({ SUPPORT_URL, TREE_PATCH: DEFAULT_VERSION, ...pageMetadata(DEFAULT_VERSION) })
+      .map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)]),
+  ),
   plugins: [react(), sitemapDates()],
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
