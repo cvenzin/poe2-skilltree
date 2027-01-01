@@ -47,7 +47,7 @@ test('Ranger examples restore the routes and budgets shown in the guides', async
   for (const path of [passive, weapons]) {
     await page.goto(path);
     const popup = page.waitForEvent('popup');
-    await page.locator('.example-link a').click();
+    await page.getByRole('link', { name: /Open the (eight-point )?Ranger tree/ }).click();
     const planner = await popup;
     await expect(planner.getByLabel('Game patch')).toHaveValue('1.0.1');
     await expect(planner.getByRole('combobox', { name: 'Class' })).toHaveValue('Ranger');
@@ -62,4 +62,19 @@ test('Ranger examples restore the routes and budgets shown in the guides', async
     }
     await planner.close();
   }
+});
+
+test('the Set 3 section opens a Master at Arms example with three distinct branches', async ({ page }) => {
+  await page.goto(weapons);
+  await page.getByRole('link', { name: 'Weapon Set 3', exact: true }).click();
+  await expect(page).toHaveURL(weapons + '#weapon-set-3');
+  await expect(page.getByRole('heading', { name: 'How to unlock Weapon Set 3 in PoE 2' })).toBeInViewport();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: /Open the Master at Arms tree/ }).click();
+  const planner = await popup;
+  await expect(planner.getByRole('combobox', { name: 'Class' })).toHaveValue('Duelist');
+  await expect(planner.getByRole('combobox', { name: 'Ascendancy' })).toHaveValue('Duelist1');
+  const budgets = planner.getByRole('table', { name: 'Active passive totals by weapon set' });
+  await expect(budgets.locator('[data-kind^="weaponSet"] .budget-chip__value')).toHaveText(['1 / 30', '1 / 30', '1 / 30']);
+  await planner.close();
 });

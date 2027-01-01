@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PoE 2 Weapon Set Passive Points Explained – How to Use Both Sets</title>
+    <title>PoE 2 Weapon Set Points – How to Allocate and Use Them</title>
     <meta name="description" content="%WEAPON_GUIDE_DESCRIPTION%" />
     <link rel="canonical" href="https://poe2planner.app/guides/weapon-set-points/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="stylesheet" href="../guide.css" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="PoE 2 Weapon Set Passive Points Explained – How to Use Both Sets" />
+    <meta property="og:title" content="PoE 2 Weapon Set Points – How to Allocate and Use Them" />
     <meta property="og:description" content="%WEAPON_GUIDE_DESCRIPTION%" />
     <meta property="og:url" content="https://poe2planner.app/guides/weapon-set-points/" />
     <meta property="og:site_name" content="PoE 2 Planner" />
@@ -23,7 +23,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="1200" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PoE 2 Weapon Set Passive Points Explained – How to Use Both Sets" />
+    <meta name="twitter:title" content="PoE 2 Weapon Set Points – How to Allocate and Use Them" />
     <meta name="twitter:description" content="%WEAPON_GUIDE_DESCRIPTION%" />
     <meta name="twitter:image" content="https://poe2planner.app/passive-tree.jpg" />
     <meta name="twitter:image:alt" content="Glowing golden paths around the Chaos Inoculation keystone on the Path of Exile 2 passive skill tree." />
@@ -31,7 +31,7 @@
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "PoE 2 Weapon Set Passive Points Explained – How to Use Both Sets",
+        "name": "PoE 2 Weapon Set Points – How to Allocate and Use Them",
         "description": "%WEAPON_GUIDE_DESCRIPTION%",
         "url": "https://poe2planner.app/guides/weapon-set-points/",
         "primaryImageOfPage": "https://poe2planner.app/guides/sets-hero.jpg",
@@ -50,30 +50,69 @@
     <main id="main">
       <article>
         <header class="hero">
-          <h1><span>PoE 2</span> weapon set passive points</h1>
+          <h1><span>PoE 2</span> weapon set points</h1>
           <img src="%BASE_URL%guides/sets-hero.jpg" width="1200" height="1200"
             alt="A gold Ranger path splits into a green branch for Set 1 and a red branch for Set 2." />
-          <p>Weapon set points let you spend part of your passive budget differently for each weapon.
-            When you swap, you keep your shared passives and switch to the branch for the active set.</p>
+          <p>Weapon set passive points let you spend the same point two ways. For example, you can take accuracy
+            on Set 1 and projectile damage on Set 2. When you swap weapons, the bonus changes and your shared passives stay active.</p>
         </header>
 
         <nav class="contents" aria-label="On this page">
-          <a href="#unlock">Unlock points ↓</a>
-          <a href="#steps">Plan two sets</a>
-          <a href="#compare">Compare paths</a>
-          <a href="#help">Set 3 &amp; refunds</a>
+          <a href="#allocate">Allocate points ↓</a>
+          <a href="#help">Can’t spend points?</a>
+          <a href="#unlock">All 24 points</a>
+          <a href="#refund">Refunds</a>
+          <a href="#steps">Ranger example</a>
+          <a href="#weapon-set-3">Weapon Set 3</a>
         </nav>
 
-        <section id="unlock" class="callout" aria-labelledby="unlock-title">
-          <p class="eyebrow">Campaign rewards · Tree 1.0.1</p>
-          <h2 id="unlock-title">How do you unlock weapon set points?</h2>
+        <section id="allocate" class="callout" aria-labelledby="allocate-title">
+          <p class="eyebrow">In game · Patch 1.0.1</p>
+          <h2 id="allocate-title">How to allocate weapon set points</h2>
+          <ol class="steps">
+            <li>
+              <h3>Build a shared path</h3>
+              <p>Open the passive skill tree and allocate the passives you want with both weapons.
+                Leave one passive point unspent and make sure you’ve <a href="#unlock">unlocked weapon set points</a>.</p>
+            </li>
+            <li>
+              <h3>Choose Weapon Set 1</h3>
+              <p>Use the weapon set selector on the tree. Pick a passive connected to your shared path
+                that benefits your first weapon.</p>
+            </li>
+            <li>
+              <h3>Switch to Weapon Set 2</h3>
+              <p>Spend the corresponding point on a different passive connected to your shared path.
+                Swap weapons to see which branch is active.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="help" aria-labelledby="help-title">
+          <h2 id="help-title">Why can’t I spend my weapon set points?</h2>
+          <p><strong>You can have weapon set points left and no passive points to spend.</strong>
+            The weapon set counter tells you how many points you can still assign differently.
+            If you spent all your points on shared passives, <a href="#refund">refund one shared passive</a>
+            to make room for one choice in each set.</p>
+          <p>For example, if all 20 of your points are shared, refunding one leaves 19 shared.
+            Spend one point in Set 1 and one in Set 2. You still have <strong>20 active passives</strong> with either weapon.</p>
+          <ul>
+            <li><strong>One set is full.</strong> A shared passive needs room in both sets.
+              In the planner, check <strong>Remaining</strong> for each set.</li>
+            <li><strong>You’ve reached the specialization limit.</strong> At 24/24 on a standard tree,
+              you’ve used every point that set can spend separately. You can still spend any remaining points on shared passives.</li>
+            <li><strong>The path crosses the other set.</strong> Connect each branch through shared passives
+              or its own nodes. Keep keystones, jewel sockets and Ascendancy passives shared.</li>
+          </ul>
+        </section>
+
+        <section id="unlock" class="reading" aria-labelledby="unlock-title">
+          <h2 id="unlock-title">Where do you get all 24 weapon set points?</h2>
           <p>In Act 1, defeat <a href="https://www.poe2wiki.net/wiki/The_Crowbell">the Crowbell in the Hunting Grounds</a>
             and use the <strong>Book of Specialisation</strong> it drops. That gives you two points you can spend differently in each set.</p>
           <p>Campaign bosses and quests give up to <strong>24 weapon set passive points per set</strong>.
             These are part of your <a href="%BASE_URL%guides/passive-skill-tree/#points">123 base passive points</a>.
             You can leave them shared or use up to 24 for each weapon setup.</p>
-          <p>For example, with 99 shared points, you could spend 24 on each branch. Swap weapons and you still have
-            <strong>99 + 24 = 123</strong> active points. Only the branch changes.</p>
           <details>
             <summary>Find all 24 points by act</summary>
             <p>Each objective is worth two points. Use any reward items you receive to claim the points.</p>
@@ -85,12 +124,23 @@
               <li><strong>Act 5</strong> — Defeat Thrax in the Grand Arena and return Veronica to Cedrus. Defeat Armando in the Den of Pleasure.</li>
               <li><strong>Act 6</strong> — Defeat Oriana in Oriana’s Dream. Defeat the Beast and speak to Doryani in the endgame.</li>
             </ul>
-            <p>See <a href="https://poe2db.tw/us/Quest">PoE2DB’s quest rewards</a> for the campaign locations.</p>
+            <p>See <a href="https://poe2db.tw/us/Quest">PoE2DB’s quest rewards</a> for the campaign locations.
+              The planner doesn’t count the additional weapon set point from Olroth’s Boon.</p>
           </details>
         </section>
 
+        <section id="refund" class="reading" aria-labelledby="refund-title">
+          <h2 id="refund-title">How to refund weapon set points</h2>
+          <p><strong>In game</strong>, talk to the Hooded One or Doryani to refund passives for gold.
+            Start at the end of a branch so the passives you keep stay connected.
+            To move a point back to the shared tree, refund one passive in each set that has no points left.</p>
+          <p><strong>In the planner</strong>, choose the set under <strong>Editing</strong> and remove its passive.
+            Select <strong>Main</strong> to spend the point on the shared tree. Removing a shared connection can remove
+            parts of both branches. Turning off <strong>Weapon Sets</strong> keeps your allocations.</p>
+        </section>
+
         <section id="steps" aria-labelledby="steps-title">
-          <h2 id="steps-title">Build two paths from one Ranger tree</h2>
+          <h2 id="steps-title">Plan two weapon sets on one Ranger tree</h2>
           <div class="walkthrough">
             <ol class="steps">
               <li>
@@ -148,31 +198,24 @@
               <figcaption><strong>Set 2 · Heavy Ammunition</strong><br />Four points below the junction.</figcaption>
             </figure>
           </div>
-          <p>In the game, equip your weapons and use the weapon set selector on the passive tree when spending points for a specific set.
-            You can also assign a compatible skill to just one weapon set. Using it switches to that set automatically.</p>
+          <p>In the game, you can assign a compatible skill to one weapon set in the skill’s information panel.
+            Using the skill switches to that set automatically.</p>
         </section>
 
-        <section id="help" aria-labelledby="help-title">
-          <h2 id="help-title">Limits, refunds and a third weapon set</h2>
-          <h3>Why can’t I allocate another passive?</h3>
-          <p>Check both <strong>Remaining</strong> and <strong>Specialization</strong>. At 24/24 specialization, a base set is full even if it has ordinary points left.
-            A new shared point also needs room in every set. If you’ve already spent everything in Main, refund a shared point before splitting it.</p>
-          <p>Each branch needs a route through its own nodes or Main. Put keystones, jewel sockets and Ascendancy passives in Main.
-            The planner doesn’t count the extra weapon set point from Olroth’s Boon.</p>
-          <h3>How do I move a point back to Main?</h3>
-          <p>Refund a point in each full set to make room for one shared point. In the planner, select the branch under Editing before removing its nodes.
-            Unchecking Weapon Sets keeps both branches. Removing a shared connection can remove parts of both.</p>
-          <h3>How does Manifold Master unlock Set 3?</h3>
-          <p>Choose <strong>Duelist</strong> and the <strong>Master at Arms</strong> Ascendancy in a new build.
-            Allocate <strong>Manifold Master</strong> in Main. It unlocks a third weapon set and converts six ordinary points,
-            raising the standard specialization limit from 24 to <strong>30 per set</strong>.</p>
+        <section id="weapon-set-3" class="reading" aria-labelledby="set-3-title">
+          <h2 id="set-3-title">How to unlock Weapon Set&nbsp;3 in PoE&nbsp;2</h2>
+          <p>Only a <strong>Duelist</strong> with the <strong>Master at Arms</strong> Ascendancy can unlock a third
+            weapon set on the 1.0.1 tree. Spend two Ascendancy points to reach and allocate <strong>Manifold Master</strong>.
+            It also converts six passive points into weapon set points, raising the standard limit from 24 to <strong>30 per set</strong>.</p>
           <p>Pick one free Weapon Mastery per set under <strong>Weapon Masteries</strong>.
             Refunding Manifold Master in the planner clears Set 3 and all mastery assignments together.</p>
+          <p class="example-link"><a href="%BASE_URL%#v=1.0.1&amp;c=Duelist&amp;a=Duelist1&amp;n=n40C23mRTQ&amp;w1=YQ&amp;w2=lxM&amp;w3=vTw&amp;at_strength=vTw" target="_blank" rel="noopener">Open the Master at Arms tree&nbsp;↗</a>
+            <small>Save your current draft first. The example opens with one point in each branch.</small></p>
           <h3>Can I export all three branches?</h3>
           <p>The <a href="%BASE_URL%guides/export-to-poe2/#included">in-game export</a> includes Main and the first two sets.
             Keep the Share link to reopen all three branches in the planner.</p>
-          <p class="references">See the PoE 2 Wiki’s <a href="https://www.poe2wiki.net/wiki/Weapon_set">weapon set rules and campaign rewards</a>
-            and <a href="https://poe2db.tw/us/Master_at_Arms">Master at Arms on PoE2DB</a>.</p>
+          <p class="references">See the PoE 2 Wiki’s <a href="https://www.poe2wiki.net/wiki/Weapon_set">weapon set rules and campaign rewards</a>,
+            <a href="https://poe2db.tw/us/Weapon_Sets">weapon swapping</a> and <a href="https://poe2db.tw/us/Master_at_Arms">Master at Arms on PoE2DB</a>.</p>
         </section>
 
         <nav class="contents related" aria-label="More guides">
@@ -184,7 +227,7 @@
 
         <aside class="end-cta" aria-label="Start planning">
           <a href="#main">Back to the guide ↑</a>
-          <a class="ui-button ui-primary" href="%BASE_URL%" target="_blank" rel="noopener">Open the free planner ↗</a>
+          <a class="ui-button ui-primary" href="%BASE_URL%" target="_blank" rel="noopener">Open planner ↗</a>
         </aside>
       </article>
     </main>
