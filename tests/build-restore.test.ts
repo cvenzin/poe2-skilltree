@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_VERSION } from '../src/data/versions';
 import { initializeBuildLibrary, useBuildLibrary } from '../src/state/buildLibrary';
-import { newBuild, shareCurrentBuild } from '../src/state/buildActions';
+import { deleteSavedBuild, newBuild, shareCurrentBuild, switchSavedBuild } from '../src/state/buildActions';
 import { LIBRARY_KEY, parseLibrary, type BuildLibrary } from '../src/state/buildStorage';
-import { applyBootSnapshot, handleSharedHashChange } from '../src/state/buildRestore';
+import { applyBootSnapshot, bootClassNameWithoutData, handleSharedHashChange, resolveBootClassName } from '../src/state/buildRestore';
 import { flushPersistence, loadPersistedSnapshot, readSnapshot, startPersistence } from '../src/state/persistence';
 import { loadBootSnapshot, resolveBootVersion } from '../src/state/bootVersion';
 import { useStore, type BuildSnapshot } from '../src/state/store';
@@ -123,6 +123,63 @@ describe('returning visitors', () => {
     location.hash = '';
     reload();
     expect(useStore.getState().activeVersion).toBe(DEFAULT_VERSION);
+  });
+});
+
+describe('unusable links and saved builds', () => {
+  it('falls back from an unknown class in a startup link to the saved class and its weapon sets', () => {
+    location.hash = '#v=0.5.5&c=Unknown&n=Ag';
+    const data = makeTree();
+    expect(bootClassNameWithoutData(original.version)).toBe('Unknown');
+    expect(resolveBootClassName(original.version, data)).toBe('Witch');
+    reload();
+    expect(readSnapshot(original.version)).toEqual(original);
+    expect(useBuildLibrary.getState().library.activeId).toBe('original');
+  });
+
+  it('rejects an invalid same-version link during editing without losing undo or the pending save', () => {
+    const s = useStore.getState();
+    s.commitAllocation(buildAllocation(['2', '3', '4'], [], ['6']));
+    const edited = readSnapshot(original.version);
+    location.hash = '#v=0.5.5&c=Unknown&n=Ag';
+    handleSharedHashChange();
+    expect(location.href).toBe('https://planner.example/?view=tree');
+    expect(useStore.getState().validationMessage).toContain('Cannot load this build');
+    expect(useBuildLibrary.getState().library.activeId).toBe('original');
+    expect(readSnapshot(original.version)).toEqual(edited);
+    vi.advanceTimersByTime(501);
+    expect(parseLibrary(storage.get(LIBRARY_KEY)!).builds[0]!.snapshot).toEqual(edited);
+    s.undo();
+    expect(readSnapshot(original.version)).toEqual(original);
+  });
+
+  it('preserves an invalid named build for recovery and autosaves new edits only into the fallback draft', () => {
+    const library = parseLibrary(storage.get(LIBRARY_KEY)!);
+    const invalid = { ...original, className: 'Unknown' };
+    library.builds[0]!.snapshot = invalid;
+    storage.set(LIBRARY_KEY, JSON.stringify(library));
+    reload();
+    expect(useBuildLibrary.getState().library.activeId).toBeNull();
+    expect(useStore.getState().allocation.shared.size).toBe(0);
+    useStore.getState().commitAllocation(buildAllocation(['6'], [], []));
+    flushPersistence();
+    expect(switchSavedBuild('original')).toBe(false);
+    expect(useStore.getState().validationMessage).toContain('could not be loaded');
+    const saved = parseLibrary(storage.get(LIBRARY_KEY)!);
+    expect(saved.builds[0]!.snapshot).toEqual(invalid);
+    expect(saved.draft?.shared).toEqual(['6']);
+    reload();
+    expect(readSnapshot(original.version)).toEqual(saved.draft);
+  });
+
+  it('keeps the active build when the only replacement fails validation during deletion', () => {
+    const library = parseLibrary(storage.get(LIBRARY_KEY)!);
+    library.builds.push({ id: 'broken', name: 'Broken', updatedAt: 2, snapshot: { ...original, className: 'Unknown' } });
+    storage.set(LIBRARY_KEY, JSON.stringify(library));
+    reload();
+    expect(deleteSavedBuild('original')).toBe(false);
+    expect(parseLibrary(storage.get(LIBRARY_KEY)!)).toEqual(library);
+    expect(readSnapshot(original.version)).toEqual(original);
   });
 });
 

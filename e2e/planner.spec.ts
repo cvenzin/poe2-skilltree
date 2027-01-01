@@ -17,6 +17,40 @@ test('the default tree renders and the lazy skills dialog loads', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Skills & supports' })).toBeVisible();
 });
 
+test('only saved skill edits survive reopening, tier changes and reload', async ({ page }) => {
+  const open = page.getByRole('button', { name: /Skills & supports/ });
+  const dialog = page.getByRole('dialog', { name: 'Skills & supports' });
+  const button = (name: string) => dialog.getByRole('button', { name, exact: true });
+  const tier = dialog.getByLabel('Maximum support tier');
+  await open.click();
+  await dialog.getByRole('searchbox').fill('Flame Wall');
+  await button('Add Flame Wall').click();
+  await dialog.getByRole('searchbox').fill('Rapid Casting');
+  await button('Add Rapid Casting I').click();
+  await tier.selectOption('4');
+  await button('Replace Rapid Casting I with Rapid Casting II').click();
+  await expect(button('Unsocket Rapid Casting I')).toHaveCount(0);
+  await expect(button('Unsocket Rapid Casting II')).toBeVisible();
+  await tier.selectOption('1');
+  await expect(dialog.getByText('Above T1', { exact: true })).toBeVisible();
+  await button('Save skills').click();
+
+  await open.click();
+  await button('Remove Flame Wall').click();
+  await expect(button('Save skills')).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await open.click();
+  await expect(tier).toHaveValue('1');
+  await expect(button('Unsocket Rapid Casting II')).toBeVisible();
+  await button('Remove Flame Wall').click();
+  await button('Save skills').click();
+  await expect(open).toContainText('Plan gems');
+  await page.reload();
+  await expect(open).toContainText('Plan gems');
+});
+
 const portrait = { width: 390, height: 844 };
 const landscape = { width: 1280, height: 720 };
 
