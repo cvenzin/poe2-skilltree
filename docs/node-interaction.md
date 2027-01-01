@@ -43,6 +43,8 @@ Preview button. Only choosing a Warband changes allocations or history.
 ## Locked passives
 
 Dimmed nodes and dotted connections show where a prerequisite is missing.
+Once unlocked, nodes and connections return to their normal appearance
+without persistent rings around the nodes or their prerequisites.
 Hover, tap or focus a result to restore contrast. Click a locked node, use
 Shift+click on its parent, or press Alt+Enter on a search result to inspect
 linked requirements and unlocks. On touch, the links appear in the tooltip.

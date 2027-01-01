@@ -17,7 +17,7 @@ import type { Allocation } from '../../state/allocation';
 import { refreshConstraintState, applyConstraintVisibility, applyConstraintContrast } from './constraintState';
 import { oracleFilter } from '../../interaction/passiveVisibility';
 import { createVariantPreviewCamera } from './variantPreviewCamera';
-import { applyUnlockHighlight, applyJewelOverlay } from './radiusOverlays';
+import { applyJewelOverlay } from './radiusOverlays';
 import { swapContext } from './classContext';
 import { useStore } from '../../state/store';
 import { handleSearchCameraTransition, linkedTarget } from './searchCamera';
@@ -77,15 +77,6 @@ export async function mount(
   const ascendancyLayer = new Container();
   worldContainer.addChild(ascendancyLayer);
   ctx.ascendancyLayer = ascendancyLayer;
-
-  // Unlock-highlight overlay — violet rings around the active gate and the
-  // nodes it unlocks. Sits above the ascendancy overlay so the gate (an
-  // ascendancy notable) is highlighted too, and below jewel/search so those
-  // transient overlays paint on top.
-  const unlockHighlightLayer = new Container();
-  unlockHighlightLayer.eventMode = 'none';
-  worldContainer.addChild(unlockHighlightLayer);
-  ctx.unlockHighlightLayer = unlockHighlightLayer;
 
   // Jewel-radius overlay sits below the search-match layer but above nodes.
   // Redrawn whenever the hovered node changes (transient; cleared on hover-out).
@@ -150,7 +141,6 @@ export async function mount(
     ctx.redrawMainEdges?.(allocation, previewPath);
     ctx.redrawOverlayEdges?.(allocation, previewPath);
     ctx.redrawMasteries?.(all, ctx.nodeWraps);
-    applyUnlockHighlight(ctx, data, all);
   };
   ctx.applyAll = applyAll;
   ctx.swapContext = (nextClassName, nextAscendancyId) => {

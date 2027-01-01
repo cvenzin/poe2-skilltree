@@ -69,11 +69,6 @@ export interface MountContext {
    *  a circle showing the socket's radius and highlights any nodes listed in
    *  `keystonesInRadius`. Empty when nothing relevant is hovered. */
   jewelOverlay: Container | null;
-  /** Violet rings around the active constraint gate and every node it unlocks.
-   *  Currently driven by Druid Oracle's "The Unseen Path" + its 200 Forbidden
-   *  Path nodes. Empty when no gate is satisfied. Rebuilt on every allocation
-   *  change via {@link applyUnlockHighlight}. */
-  unlockHighlightLayer: Container | null;
   /** The wrap currently scaled up as the hover-target (1.05×). Reset to 1.0
    *  when hover moves to a different node so we don't leave stale-scaled
    *  wraps behind. */

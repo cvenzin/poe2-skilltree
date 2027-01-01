@@ -3,10 +3,8 @@ import { drawTimeless } from './timeless';
 import { useStore } from '../../state/store';
 import type { TreeData } from '../../data/types';
 import type { PathingContext } from '../../interaction/pathingContext';
-import type { MountContext } from './types';
 import { entwinedRadius, passiveRadii } from '../../interaction/pathing';
-import { ringRadiusForWrap, destroyChildren } from './nodes';
-import { isUnlockConstraintSatisfied } from '../../data/normalize';
+import { ringRadiusForWrap } from './nodes';
 
 /** PoE 2 jewel radii multiplied by the 1.2 passive-tree distance multiplier.
  *  The export doesn't identify the equipped jewel, so show all three tiers.
@@ -20,14 +18,7 @@ const JEWEL_RING_LARGE_COLOR = 0xff90b0;
 
 const KEYSTONE_RING_COLOR = 0xffd66a;
 
-/** Bright violet for the constraint-gate / unlocked-node highlight. Chosen to
- *  contrast with the gold allocated-node frames and the cyan search rings, so
- *  the relationship is unambiguous at a glance. */
-const UNLOCK_RING_COLOR = 0xc060ff;
-
-const UNLOCK_RING_WIDTH = 5;
-
-const UNLOCK_RING_ALPHA = 0.95;
+const ENTWINED_RING_COLOR = 0xc060ff;
 
 function addRadiusRing(
   layer: Container,
@@ -66,14 +57,12 @@ export function applyJewelOverlay(
   if (!node || node.isBlighted) return;
   const wrap = wraps.get(hovered.nodeKey);
   if (!wrap) return;
-  // Keystone hover previews the range for disconnected allocation. Drawn in
-  // the same violet as the unlock-highlight rings so it reads as the same
-  // mechanic. Works for any keystone (allocated or not) for build planning.
+  // Hovering any keystone previews the range for disconnected allocation.
   if (node.isKeystone && pathing?.entwinedActive) {
     const pos = worldContainer.toLocal(wrap.getGlobalPosition());
     const ring = new Graphics()
       .circle(pos.x, pos.y, entwinedRadius(data))
-      .stroke({ color: UNLOCK_RING_COLOR, width: 4, alpha: 0.55 });
+      .stroke({ color: ENTWINED_RING_COLOR, width: 4, alpha: 0.55 });
     ring.eventMode = 'none';
     layer.addChild(ring);
     return;
@@ -104,44 +93,5 @@ export function applyJewelOverlay(
       .stroke({ color: KEYSTONE_RING_COLOR, width: 6, alpha: 0.95 });
     highlight.eventMode = 'none';
     layer.addChild(highlight);
-  }
-}
-
-/** Paint violet rings around visible unlocked nodes and their prerequisites. */
-export function applyUnlockHighlight(
-  ctx: MountContext,
-  data: TreeData,
-  allocated: ReadonlySet<string>,
-): void {
-  const layer = ctx.unlockHighlightLayer;
-  const worldContainer = ctx.worldContainer;
-  if (!layer || !worldContainer) return;
-  destroyChildren(layer);
-
-  const ascendancyId = ctx.pathing?.ascendancyId ?? null;
-  if (data.constrainedNodeKeys.size === 0) return;
-
-  const ringKeys = new Set<string>();
-  for (const key of data.constrainedNodeKeys) {
-    const constraint = data.nodes[key]?.unlockConstraint;
-    if (!constraint || !ctx.nodeWraps.get(key)?.visible) continue;
-    if (!isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data)) continue;
-    ringKeys.add(key);
-    for (const skillId of constraint.nodes) {
-      const gateKey = data.nodeBySkillId.get(skillId);
-      if (gateKey) ringKeys.add(data.nodes[gateKey]?.variantParent ?? gateKey);
-    }
-  }
-  if (ringKeys.size === 0) return;
-
-  for (const key of ringKeys) {
-    const wrap = ctx.nodeWraps.get(key);
-    if (!wrap || !wrap.visible) continue;
-    const pos = worldContainer.toLocal(wrap.getGlobalPosition());
-    const ring = new Graphics()
-      .circle(pos.x, pos.y, ringRadiusForWrap(wrap))
-      .stroke({ color: UNLOCK_RING_COLOR, width: UNLOCK_RING_WIDTH, alpha: UNLOCK_RING_ALPHA });
-    ring.eventMode = 'none';
-    layer.addChild(ring);
   }
 }

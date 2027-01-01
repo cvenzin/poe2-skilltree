@@ -81,7 +81,6 @@ export default function TreeCanvas({
       redrawMasteries: null,
       searchMatchLayer: null,
       jewelOverlay: null,
-      unlockHighlightLayer: null,
       hoverScaledWrap: null,
       worldContainer: null,
       fitScale: 1,
