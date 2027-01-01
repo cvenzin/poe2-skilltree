@@ -3,6 +3,7 @@ import { VERSIONS, DEFAULT_CLASS } from '../data/versions';
 import { useStore } from './store';
 import { clearBuildHash, forgetBuildHash, reconcileSnapshot, rememberBuildHash } from './persistence';
 import { loadBootSnapshot } from './bootVersion';
+import { newBuildPoints } from './endgame';
 import { decodeShareHash, reconcileShareHash } from './shareHash';
 import { beginSharedDraft, saveBeforeLeaving } from './buildActions';
 
@@ -55,7 +56,8 @@ export function applyBootSnapshot(
 
   const firstPlayable = firstPlayableClass(data);
   if (firstPlayable) {
-    const snapshot = { className: firstPlayable.name, ascendancyId: null, shared: [], set1: [], set2: [] };
+    const snapshot = { className: firstPlayable.name, ascendancyId: null, shared: [], set1: [], set2: [],
+      endgame: newBuildPoints(version) };
     // An unavailable or invalid saved build stays in the library for recovery.
     beginSharedDraft({ version, ...snapshot }, { restoring: true });
     loadSnapshot(snapshot);

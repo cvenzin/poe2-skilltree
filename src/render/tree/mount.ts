@@ -7,6 +7,7 @@ import { Container, Graphics } from 'pixi.js';
 import { attachTouchTargets } from './touchTargets';
 import { attachCanvasInputGuard } from './canvasInputGuard';
 import { drawRemovalPreview, removalPreviewKeys } from './removalPreview';
+import { drawCampaignRewards } from './campaign';
 import { drawBackground } from './decorations';
 import { drawMasteries } from '../drawMasteries';
 import { drawEdges } from './edges';
@@ -77,6 +78,9 @@ export async function mount(
   const ascendancyLayer = new Container();
   worldContainer.addChild(ascendancyLayer);
   ctx.ascendancyLayer = ascendancyLayer;
+
+  const updateRewards = drawCampaignRewards(worldContainer, data, atlases, ctx);
+  updateRewards(useStore.getState().campaign);
 
   // Jewel-radius overlay sits below the search-match layer but above nodes.
   // Redrawn whenever the hovered node changes (transient; cleared on hover-out).
@@ -177,6 +181,10 @@ export async function mount(
       removalKeys = removalPreviewKeys(s, data);
       drawRemovalPreview(removalLayer, removalKeys, ctx, worldContainer);
     }
+    if (s.campaign !== prev.campaign) {
+      updateRewards(s.campaign);
+      ctx.requestRender?.();
+    }
     const allocationChanged = s.allocation !== prev.allocation;
     const modeChanged = s.allocationMode !== prev.allocationMode;
     if (allocationChanged || modeChanged || s.previewPath === null) ctx.activationPreview = null;
@@ -238,7 +246,12 @@ export async function mount(
   ctx.treeFitScale = viewport.findFit(frame.width, frame.height);
   viewport.setZoom(savedCamera?.scale ?? ctx.treeFitScale);
   viewport.moveCenter(savedCamera ?? frame);
-  const preview = useStore.getState().jewelPreview;
+  const initial = useStore.getState();
+  if (initial.searchMatches.length) {
+    handleSearchCameraTransition(viewport, world, ctx.fitScale, ctx.nodeWraps, worldContainer, ctx.reduceMotion,
+      { ...initial, searchQuery: '', searchMatches: [] }, initial, true);
+  }
+  const preview = initial.jewelPreview;
   if (preview) frameJewel(viewport, world, data, preview, ctx.reduceMotion);
   ctx.observer = attachResizeObserver(host, app, viewport, frame, ctx, reframe => {
     const state = useStore.getState();

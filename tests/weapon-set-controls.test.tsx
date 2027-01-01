@@ -11,7 +11,8 @@ vi.mock('../src/state/store', async (original) => {
     select(actual.useStore.getState()), actual.useStore) };
 });
 const data = makeTree();
-const markup = () => renderToStaticMarkup(<WeaponSetControls data={data} />);
+const closed = { budgetOpen: false, setBudgetOpen: vi.fn() };
+const markup = () => renderToStaticMarkup(<WeaponSetControls data={data} {...closed} />);
 beforeEach(() => useStore.setState(useStore.getInitialState(), true));
 
 it('keeps unequal active totals and retained allocations visible when editing controls are hidden', () => {
@@ -57,7 +58,7 @@ it('preserves third-set totals, bonus caps and mastery selectors with editing of
   });
   useStore.setState({ allocation: buildAllocation(['2', '50042'], [], [], ['3']),
     ascendancyId: 'Duelist1', weaponSetsEnabled: false, weaponSet3RejectionTick: 1 });
-  const html = renderToStaticMarkup(<WeaponSetControls data={third} />);
+  const html = renderToStaticMarkup(<WeaponSetControls data={third} {...closed} />);
   expect(html).not.toContain('aria-pressed');
   expect(html).toContain('Set 3 passives');
   expect(html).toContain('122 remaining');

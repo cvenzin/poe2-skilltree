@@ -46,6 +46,7 @@ function AllocationSummary({ change, data }: Readonly<Pick<Props, 'change' | 'da
         </>
       )}
       {change.ascendancyCleared && <p>The selected ascendancy will be cleared.</p>}
+      {change.campaignCleared && <p>Campaign rewards are unavailable on this patch and will be cleared from the copy.</p>}
       {change.jewelCleared && <p>The Timeless Jewel plan is unavailable on this patch and will be cleared.</p>}
       {change.droppedAttributeChoices > 0 && (
         <p>

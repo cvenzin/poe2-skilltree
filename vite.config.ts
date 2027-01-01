@@ -10,6 +10,7 @@ import { sitemapDates } from './scripts/sitemap.ts'
 export default defineConfig({
   base: '/',
   define: {
+    'import.meta.env.CAMPAIGN_GUIDE_DESCRIPTION': JSON.stringify('Find PoE 2 campaign rewards by act, including 100 Spirit, resistances and 24 passive skill points. Compare permanent bonuses and track them on your tree.'),
     'import.meta.env.EVISCERATE_GUIDE_DESCRIPTION': JSON.stringify('Open a level 90 PoE 2 Master at Arms Eviscerate build. See how to unlock Weapon Set 3, generate Frenzy Charges with Engage and break armour with Sandblast.'),
     'import.meta.env.PLANNER_TITLE': JSON.stringify(plannerTitle(DEFAULT_VERSION)),
     'import.meta.env.PLANNER_DESCRIPTION': JSON.stringify(PLANNER_DESCRIPTION),
@@ -42,6 +43,7 @@ export default defineConfig({
       input: {
         planner: fileURLToPath(new URL('./index.html', import.meta.url)),
         guides: fileURLToPath(new URL('./guides/index.html', import.meta.url)),
+        campaignGuide: fileURLToPath(new URL('./guides/campaign-rewards/index.html', import.meta.url)),
         eviscerateGuide: fileURLToPath(new URL('./guides/master-at-arms/index.html', import.meta.url)),
         jewelGuide: fileURLToPath(new URL('./guides/timeless-jewels/index.html', import.meta.url)),
         passiveGuide: fileURLToPath(new URL('./guides/passive-skill-tree/index.html', import.meta.url)),

@@ -1,4 +1,5 @@
 import { allocationBudgetError } from './budgets';
+import { reconcileCampaign } from './campaign';
 import { reconcileJewel } from '../jewels/plan';
 import { useStore, type BuildSnapshot } from './store';
 import { exclusiveAllocationError, multipleChoiceAllocationError, revalidateAllocation, shareAscendancyAllocation } from './buildRules';
@@ -45,7 +46,9 @@ export function readSnapshot(version: string): BuildSnapshot | null {
     set2: [...s.allocation.set2],
     ...(s.allocation.set3.size && { set3: [...s.allocation.set3] }),
     ...(s.allocation.masteries && { masteries: s.allocation.masteries }),
+    ...(s.allocation.endgame && { endgame: s.allocation.endgame }),
     ...(Object.keys(s.attributeChoices).length ? { attributeChoices: s.attributeChoices } : {}),
+    ...(s.campaign && { campaign: s.campaign }),
     ...(s.gems && { gems: s.gems }),
     ...(s.jewel && { jewel: s.jewel }),
     ...(s.defaultAttribute ? { defaultAttribute: s.defaultAttribute } : {}),
@@ -59,6 +62,7 @@ export function readSnapshot(version: string): BuildSnapshot | null {
  *  Returns null for unusable classes, conflicting choices, exceeded budgets,
  *  or exclusive keystones/sockets. */
 export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<BuildSnapshot, 'version'> | null {
+  const campaign = reconcileCampaign(snap.campaign, data);
   const jewel = reconcileJewel(snap.jewel, data);
   const cls = data.classes.find((c, index) => c.name === snap.className && data.playableClassIndices.includes(index));
   if (!cls) return null;
@@ -72,7 +76,7 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
   const normalized = shareAscendancyAllocation(buildAllocation(
     snap.shared.filter(exists),
     snap.set1.filter(exists),
-    snap.set2.filter(exists), snap.set3?.filter(exists), snap.masteries,
+    snap.set2.filter(exists), snap.set3?.filter(exists), snap.masteries, snap.endgame,
   ), data);
   if (exclusiveAllocationError(normalized, data)) return null;
   // Removing unavailable nodes can orphan branches or their unlock gates.
@@ -89,7 +93,9 @@ export function reconcileSnapshot(snap: BuildSnapshot, data: TreeData): Omit<Bui
     set2: [...alloc.set2],
     ...(alloc.set3.size && { set3: [...alloc.set3] }),
     ...(alloc.masteries && { masteries: alloc.masteries }),
+    ...(alloc.endgame && { endgame: alloc.endgame }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
+    ...(campaign && { campaign }),
     ...(snap.gems && { gems: snap.gems }),
     ...(jewel && { jewel }),
     ...(defaultAttribute ? { defaultAttribute } : {}),
@@ -172,7 +178,7 @@ export function startPersistence(version: string): () => void {
 
   const unsub = useStore.subscribe((s, prev) => {
     if (
-      s.gems !== prev.gems || s.jewel !== prev.jewel ||
+      s.campaign !== prev.campaign || s.gems !== prev.gems || s.jewel !== prev.jewel ||
       s.allocation !== prev.allocation ||
       s.attributeChoices !== prev.attributeChoices ||
       s.defaultAttribute !== prev.defaultAttribute ||

@@ -49,4 +49,10 @@
       <image:loc>https://poe2planner.app/guides/master-at-arms.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://poe2planner.app/guides/campaign-rewards/</loc>
+    <image:image>
+      <image:loc>https://poe2planner.app/guides/campaign-rewards.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

@@ -21,6 +21,45 @@
   color: var(--ui-text-title);
   letter-spacing: .35px;
 }
+.budget-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--toolbar-control-height);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.budget-toggle span {
+  font: 600 var(--font-label)/1 var(--ui-body-font);
+  color: var(--edge-highlight);
+}
+.budget-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.budget-toggle:hover { color: var(--edge-highlight); }
+.endgame-options {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 2px 0 8px;
+  border: 1px solid var(--ui-divider);
+  padding: 4px 10px;
+  background: var(--ui-field-bg);
+}
+.endgame-options label { padding-block: 4px; }
+.endgame-options small {
+  display: block;
+  font-size: var(--font-label);
+  color: var(--ui-text-metal);
+}
+@container (max-width: 19rem) {
+  .points-heading { gap: 0 4px; }
+  .points-heading h2 { font-size: .875rem; }
+  .budget-toggle { gap: 3px; }
+}
 .toolbar-checkbox {
   display: inline-flex;
   align-items: center;

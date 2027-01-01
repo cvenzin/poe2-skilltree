@@ -36,8 +36,8 @@ export function reconcileMasteries(allocation: Allocation, data: TreeData): Allo
     remaining.delete(key);
   }
   if (selected.length && WEAPON_MODES.every((mode) => slots[mode] === allocation.masteries?.[mode])) return allocation;
-  const { shared, set1, set2, set3 } = allocation;
-  return { shared, set1, set2, set3, ...(selected.length && { masteries: slots }) };
+  const { masteries: _previous, ...rest } = allocation;
+  return selected.length ? { ...rest, masteries: slots } : rest;
 }
 
 /** Move or swap an existing mastery. New selections replace just that slot. */

@@ -1,4 +1,5 @@
 import { VERSIONS } from '../data/versions';
+import { newBuildPoints } from './endgame';
 import { useStore, type BuildSnapshot } from './store';
 import { clearBuildHash, flushPersistence, readSnapshot, reconcileSnapshot, rememberBuildHash } from './persistence';
 import { currentBuildName, nameCurrentBuild, useBuildLibrary, writeLibrary } from './buildLibrary';
@@ -67,7 +68,8 @@ export function newBuild(): boolean {
   if (s.status.kind !== 'ready' || !s.activeVersion || !saveBeforeLeaving()) return false;
   const className = s.status.data.classes[s.status.data.playableClassIndices[0]!]?.name;
   if (!className) return false;
-  const draft: BuildSnapshot = { version: s.activeVersion, className, ascendancyId: null, shared: [], set1: [], set2: [] };
+  const draft: BuildSnapshot = { version: s.activeVersion, className, ascendancyId: null, shared: [], set1: [], set2: [],
+    endgame: newBuildPoints(s.activeVersion) };
   if (!writeLibrary({ ...useBuildLibrary.getState().library, activeId: null, draft })) return false;
   clearBuildHash();
   s.loadSnapshot(draft);

@@ -94,6 +94,15 @@ export function attachNodeInteraction(wrap: Container, nodeKey: string, data: Tr
       if (!touch) s.setHoverState({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 }, null);
       return;
     }
+    const reward = data.campaignRewards?.[nodeKey];
+    if (reward) {
+      // Touch inspection has its own explicit action. A long press never edits.
+      if (touch) return;
+      if (inspectDetails || reward.options.length > 1) {
+        s.setHovered({ nodeKey, inputType: 'keyboard', clientX: 0, clientY: 0 });
+      } else s.setReward(nodeKey, s.campaign?.[nodeKey] ? null : reward.options[0]!.id);
+      return;
+    }
     const proposal = proposeNodeEdit(nodeKey, data, s, ctx.pathing);
     const hold = touch && performance.now() - downAt > 300;
     if (hold) {

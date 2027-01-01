@@ -9,6 +9,7 @@ Live: <https://poe2planner.app/>
 ## Features
 
 - [Skills & supports](docs/gems.md) lets you search gems, filter supports by tier and include your selections in saved builds and shared links.
+- [Campaign rewards](https://poe2planner.app/guides/campaign-rewards/) on tree 1.0.1. Search for `campaign` to highlight 16 campaign rewards and three Expedition boons around the class portrait. Record fixed bonuses and choices independently of passive points, then save or share them with the build.
 - [Timeless jewels](docs/timeless-jewels.md) previews Heroic Tragedy and Undying Hate on tree 1.0.1. Compare sockets and path costs for a fixed seed, find seeds by position or stat, and share a preview or save it with your build.
 
 - The default 1.0.1 tree has 10 playable classes and 26 ascendancies, including
@@ -38,7 +39,7 @@ Live: <https://poe2planner.app/>
   click to allocate. On touch, tap once to preview and again to allocate.
 - Hover allocated nodes to preview their removal and dependent branches in red;
   one mouse click removes them. Touch and keyboard cascades use a confirmation.
-- Passive (123 base) and ascendancy (8) budget tracking; over-budget allocations are rejected and the chip flashes red. The planner does not yet account for the additional Site of the Chosen or Olroth's Boon rewards; see [weapon-set support](docs/weapon-set-support.md#points).
+- Expand **Point budget** for Martyr of the First Edict and Olroth’s Boon. At level 100, both rewards raise the base caps from 123 to 125 passives and from 24 to 25 specialized points per set. Ascendancy uses a separate eight-point budget. See [weapon-set support](docs/weapon-set-support.md#points).
 - Free ascendancy skills, conditional node unlocks, Pathfinder starting paths
   and Oracle radius allocation are supported. Tooltips include Hulking Form
   scaling and Smith's Masterwork's current armour bonus; see
@@ -222,6 +223,7 @@ for mobile editing, defaults, legacy builds and Pathfinder alternatives.
 The [guides overview](https://poe2planner.app/guides/) links to the
 [passive tree](https://poe2planner.app/guides/passive-skill-tree/),
 [weapon sets](https://poe2planner.app/guides/weapon-set-points/),
+[campaign rewards](https://poe2planner.app/guides/campaign-rewards/),
 [Timeless Jewels](https://poe2planner.app/guides/timeless-jewels/),
 [Master at Arms Eviscerate](https://poe2planner.app/guides/master-at-arms/) and
 [export](https://poe2planner.app/guides/export-to-poe2/) walkthroughs.

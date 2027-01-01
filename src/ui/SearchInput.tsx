@@ -78,7 +78,7 @@ export default function SearchInput({ data, inputRef, onMobileSubmit }: Readonly
   const selected = cursor >= 0 ? matches[cursor] : undefined;
   const bonus = useStore(s => selected && jewelChanges(s, data).get(selected));
   const announcement = feedback && selected
-    ? `Result ${cursor + 1} of ${matches.length}: ${(bonus && bonus.name) ?? overrides[selected]?.name ?? data.nodes[selected]?.name ?? 'Node'}`
+    ? `Result ${cursor + 1} of ${matches.length}: ${(bonus && bonus.name) ?? overrides[selected]?.name ?? data.nodes[selected]?.name ?? data.campaignRewards?.[selected]?.name ?? 'Node'}`
     : feedback;
 
   return (
@@ -207,8 +207,8 @@ function inspectSearchResult(data: TreeData): void {
   if (state.searchCursor < 0) { state.stepSearch(1); state = useStore.getState(); }
   const key = state.searchMatches[state.searchCursor];
   if (!key) return;
-  const proposal = proposeNodeEdit(key, data, state);
+  const proposal = data.campaignRewards?.[key] ? null : proposeNodeEdit(key, data, state);
   state.dismissInspection();
   state.setHoverState({ nodeKey: key, clientX: 0, clientY: 0, inputType: 'keyboard' },
-    typeof proposal === 'string' ? null : proposal.path);
+    !proposal || typeof proposal === 'string' ? null : proposal.path);
 }

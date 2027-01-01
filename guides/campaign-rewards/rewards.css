@@ -1,0 +1,29 @@
+.hero img { mask-image: radial-gradient(closest-side, black 84%, transparent); }
+.shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.shortcuts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--ui-panel-bg-solid);
+  border: 1px solid var(--ui-border);
+}
+.shortcuts p { flex: 1; }
+.shortcuts h3, .reward-list h3 { margin: 0 0 6px; }
+.shortcuts a { display: inline-flex; align-items: center; min-height: 44px; }
+.reward-list { list-style: none; padding: 0; }
+.reward-list li { padding: 16px 0; margin: 0; }
+.reward-list li + li { border-top: 1px solid var(--ui-divider); }
+.reward-list p { margin: 0; }
+.reward-list .area { margin-bottom: 8px; color: var(--ui-text-muted); font-size: .9rem; }
+.reward-list a { text-decoration-thickness: 1px; }
+.reward-list a span { font: 1rem var(--ui-body-font); }
+@media (max-width: 800px) {
+  .shortcuts { grid-template-columns: 1fr; gap: 10px; }
+  .shortcuts p { margin-bottom: 6px; }
+  .shortcuts > div { padding: 14px; }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: clamp(1.375rem, 6vw, 1.75rem); }
+  .hero h1 span { display: block; font-size: .8em; }
+}

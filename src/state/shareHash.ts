@@ -1,4 +1,6 @@
 import { decodeGemPlan, encodeGemPlan, type GemPlan } from './gemPlan';
+import { parseCampaign, type CampaignPlan } from './campaign';
+import { parseEndgame, type EndgamePoints } from './endgame';
 import { familyFor, JEWEL_VERSION, parseJewel, type JewelPlan } from '../jewels/plan';
 import { WEAPON_MODES, type WeaponMasteries } from './allocation';
 import { parseMasteries } from './weaponMasteries';
@@ -27,6 +29,8 @@ import { ATTRIBUTE_CHOICES, isAttributeChoice,
  *   wm  comma-separated mastery keys in set order, with empty slots preserved
  *   at_<choice>  node keys for each chosen attribute bonus (same encoding)
  *   ht / uh  Heroic Tragedy or Undying Hate (socket, seed, leader)
+ *   ep  endgame points (martyr, olroth or both), omitted for base budgets
+ *   q   collected campaign rewards and choices
  *   g   optional support tier and ordered skill rows
  *   ad  default bonus for future attribute allocations, omitted when unspecified
  *
@@ -51,6 +55,8 @@ export interface ShareHashRaw {
   set3Keys?: string[];
   masteries?: WeaponMasteries;
   attributeChoices?: AttributeChoices;
+  endgame?: EndgamePoints;
+  campaign?: CampaignPlan;
   gems?: GemPlan;
   jewel?: JewelPlan;
   defaultAttribute?: AttributeChoice;
@@ -67,10 +73,12 @@ export function encodeShareHash(s: Readonly<ShareHashRaw>): string {
   if (s.set2Keys.length > 0) parts.push(`w2=${encodeNodeKeys(s.set2Keys)}`);
   if (s.set3Keys?.length) parts.push(`w3=${encodeNodeKeys(s.set3Keys)}`);
   if (s.masteries) parts.push(`wm=${WEAPON_MODES.map((mode) => s.masteries?.[mode] ?? '').join(',')}`);
+  if (s.endgame) parts.push('ep=' + s.endgame);
   for (const choice of ATTRIBUTE_CHOICES) {
     const keys = Object.entries(s.attributeChoices ?? {}).filter(([, value]) => value === choice).map(([key]) => key);
     if (keys.length) parts.push(`at_${choice}=${encodeNodeKeys(keys)}`);
   }
+  if (s.campaign) parts.push('q=' + Object.entries(s.campaign).map(([key, id]) => key === String(id) ? key : key + ':' + id).join(','));
   if (s.gems) parts.push(`g=${encodeGemPlan(s.gems)}`);
   if (s.jewel && s.version === JEWEL_VERSION) parts.push(`${familyFor(s.jewel.leader)}=${s.jewel.socket},${s.jewel.seed},${s.jewel.leader}`);
   if (s.defaultAttribute) parts.push(`ad=${s.defaultAttribute}`);
@@ -89,6 +97,12 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
   const ascendancyId = params.get('a');
   const choices = Object.fromEntries(ATTRIBUTE_CHOICES.flatMap((choice) =>
     decodeNodeKeys(params.get(`at_${choice}`) ?? '').map((key) => [key, choice])));
+  const endgame = parseEndgame(params.get('ep'));
+  const rewards = params.get('q')?.split(',') ?? [];
+  const campaign = parseCampaign(Object.fromEntries(rewards.filter(item => /^\d{1,5}(:\d{1,5})?$/.test(item)).map(item => {
+    const [key, id = key] = item.split(':');
+    return [key, Number(id)];
+  })));
   const gems = decodeGemPlan(params.get('g'));
   const family = params.has('uh') ? 'uh' : 'ht';
   const fields = params.get(family)?.split(',');
@@ -108,7 +122,9 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
     set2Keys: decodeNodeKeys(params.get('w2') ?? ''),
     ...(params.has('w3') && { set3Keys: decodeNodeKeys(params.get('w3') ?? '') }),
     ...(masteries && { masteries }),
+    ...(endgame && { endgame }),
     ...(Object.keys(choices).length ? { attributeChoices: choices } : {}),
+    ...(campaign && { campaign }),
     ...(gems && { gems }),
     ...(jewel && { jewel }),
     ...(isAttributeChoice(defaultAttribute) ? { defaultAttribute } : {}),
@@ -127,7 +143,7 @@ export function reconcileShareHash(
   return reconcileSnapshot({
     version: raw.version, className: raw.className, ascendancyId: raw.ascendancyId,
     shared: raw.sharedKeys, set1: raw.set1Keys, set2: raw.set2Keys, set3: raw.set3Keys, masteries: raw.masteries,
-    gems: raw.gems, jewel: raw.jewel,
+    endgame: raw.endgame, campaign: raw.campaign, gems: raw.gems, jewel: raw.jewel,
     attributeChoices: raw.attributeChoices, defaultAttribute: raw.defaultAttribute,
   }, data);
 }

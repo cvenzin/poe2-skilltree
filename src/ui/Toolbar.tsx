@@ -10,7 +10,7 @@ import UndoRedoButtons from './UndoRedoButtons';
 import ResetButton from './ResetButton';
 import SearchInput from './SearchInput';
 import MobileSearchNav from './MobileSearchNav';
-import { commitSearch } from './searchNavigation';
+import { commitSearch, inspectCampaign } from './searchNavigation';
 import ShareButton from './ShareButton';
 import ExportBuildButton from './ExportBuildButton';
 import AttributeControls from './AttributeControls';
@@ -46,6 +46,9 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
         onUpdated={pending.update ? onUpdated : undefined} /> : null;
 
   const isMobile = useIsMobile();
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  // Use the initial viewport only: resizing must not discard an open panel.
+  const [expanded, setExpanded] = useState(() => (!isMobile && !justUpdated) || !!isPreviewLink(globalThis.location?.hash));
   const jewel = useStore(s => s.jewel);
   const preview = useStore(s => s.jewelPreview);
   const displayingJewel = !!preview;
@@ -54,6 +57,20 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
   useEffect(() => {
     const openLink = () => {
       const hash = window.location.hash;
+      if (hash === '#endgame') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        useStore.getState().dismissInspection();
+        useStore.setState({ jewelPreview: null });
+        setExpanded(true);
+        setBudgetOpen(true);
+        return;
+      }
+      if (hash.startsWith('#campaign=')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        inspectCampaign(hash.slice('#campaign='.length), data);
+        if (isMobile) setExpanded(false);
+        return;
+      }
       if (!isPreviewLink(hash)) return;
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
       const plan = readPreviewLink(hash, data);
@@ -68,10 +85,18 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
       useStore.setState({ jewelPreview: { ...plan, session: (s.jewelPreview?.session ?? 0) + 1,
         highlights: [], focus: 0, left: 0, bottom: 0 } });
     };
-    openLink();
+    // A discarded Strict Mode mount dismisses inspection on cleanup. Only
+    // consume a campaign fragment once the surviving canvas can keep it open.
+    let disposed = false;
+    if (window.location.hash.startsWith('#campaign=')) {
+      queueMicrotask(() => { if (!disposed) openLink(); });
+    } else openLink();
     window.addEventListener('hashchange', openLink);
-    return () => window.removeEventListener('hashchange', openLink);
-  }, [activeVersion, data]);
+    return () => {
+      disposed = true;
+      window.removeEventListener('hashchange', openLink);
+    };
+  }, [activeVersion, data, isMobile]);
   const wasOpen = useRef(false);
   useLayoutEffect(() => {
     if (wasOpen.current && !preview) trigger.current?.focus();
@@ -89,8 +114,6 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
       left: isMobile ? 0 : 408, bottom: isMobile ? window.innerHeight / 2 : 0,
     } });
   };
-  // Use the initial viewport only: resizing must not discard an open panel.
-  const [expanded, setExpanded] = useState(() => (!isMobile && !justUpdated) || !!isPreviewLink(globalThis.location?.hash));
   const resetConfirmOpen = useStore((s) => s.resetConfirmOpen);
   if (resetConfirmOpen && !expanded) setExpanded(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -229,7 +252,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
           </label>
         </div>
 
-        <WeaponSetControls data={data} />
+        <WeaponSetControls data={data} budgetOpen={budgetOpen} setBudgetOpen={setBudgetOpen} />
         <div className="toolbar-settings">
           <AttributeControls data={data} />
           <div className="toolbar-patch">

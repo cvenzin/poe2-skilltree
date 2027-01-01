@@ -20,7 +20,7 @@ export interface PassiveChange {
  * directly compares only the selected option, exactly once. */
 function describeBuild(data: TreeData, build: Build) {
   const overrides = classOverrides(data, build.className);
-  const allocation = buildAllocation(build.shared, build.set1, build.set2, build.set3, build.masteries);
+  const allocation = buildAllocation(build.shared, build.set1, build.set2, build.set3, build.masteries, build.endgame);
   const passives = new Map<string, PassiveDisplay>();
   for (const key of allAllocated(allocation)) {
     const base = overrides[key] ?? data.nodes[key];

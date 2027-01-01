@@ -24,6 +24,16 @@ Node inspection, zoom and pan remain available. Editing
 passives and previewing paths resume when the panel closes. Otherwise Escape dismisses
 inspection first, then the panel. On phones the panel folds down to its header.
 
+## Campaign rewards in 1.0.1
+
+Search for **campaign**, the reward, an option or its location. Hover a reward
+around the class circle for its effect, location and collection status.
+Click to toggle a fixed reward or open the chooser. Shift+click and Alt+Enter
+on a search result open the full inspector. Tap or long press to inspect,
+then use the card action to edit. Jewel previews permit inspection only.
+Changing a reward is one undoable edit, independent of passive reset, class,
+Ascendancy and weapon-set changes. **New Build** starts with no rewards.
+
 ## Ascendancy variants in 1.0.x
 
 Click or tap a variant skill, or use Alt+Enter on its search result, to

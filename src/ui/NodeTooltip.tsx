@@ -1,3 +1,4 @@
+import CampaignRewardDetails from './CampaignRewardDetails';
 import ControlIcon from './ControlIcon';
 import { families, familyFor } from '../jewels/plan';
 import { visiblePreview, jewelChanges } from '../jewels/view';
@@ -48,10 +49,12 @@ export default function NodeTooltip() {
   const constraint = nodeKey && data?.nodes[nodeKey]?.unlockConstraint;
   const locked = !!constraint && !!data && !isUnlockConstraintSatisfied(constraint, ascendancyId, allocated, data);
   const pointerRemoval = hovered?.inputType === 'mouse' || hovered?.inputType === 'pen';
-  const proposal = useMemo(() => !preview && nodeKey && data && !locked && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
+  const proposal = useMemo(() => !preview && nodeKey && data && !data.campaignRewards?.[nodeKey] && !locked && !data.nodes[nodeKey]?.isBlighted && (bucketOf(allocation, nodeKey) === null || (pointerRemoval && !data.nodes[nodeKey]?.isGenericAttribute))
     ? proposeNodeEdit(nodeKey, data, { allocation, ascendancyId, className, allocationMode }) : null,
     [preview, nodeKey, data, locked, allocation, ascendancyId, className, allocationMode, pointerRemoval]);
   if (!hovered || !data || pending) return null;
+  const reward = data.campaignRewards?.[hovered.nodeKey];
+  if (reward) return <CampaignRewardDetails key={hovered.nodeKey} hovered={hovered} reward={reward} />;
   const original = classOverrides(data, className)[hovered.nodeKey] ?? data.nodes[hovered.nodeKey];
   if (!original?.name) return null;
   const node = passiveTooltipNode(attributeNode(original, choices[hovered.nodeKey], data), data, allocation, ascendancyId);

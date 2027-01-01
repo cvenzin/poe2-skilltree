@@ -16,6 +16,9 @@ const sources = {
     'guides/passive-skill-tree/index.html', 'public/guides/ranger.jpg',
     'public/guides/savagery.webp', 'public/guides/attribute.webp',
   ],
+  'https://poe2planner.app/guides/campaign-rewards/': [
+    'guides/campaign-rewards', 'public/guides/campaign-rewards.jpg', 'src/data/campaign.ts',
+  ],
   'https://poe2planner.app/guides/master-at-arms/': [
     'guides/master-at-arms/index.html', 'guides/master-at-arms/build.css',
     'public/guides/master-at-arms.jpg', 'public/skills-1.0.webp',

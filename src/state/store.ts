@@ -1,4 +1,5 @@
 import type { GemPlan } from './gemPlan';
+import type { EndgamePoints } from './endgame';
 import { reconcileJewel, type JewelPlan } from '../jewels/plan';
 import { jewelChanges, type JewelPreview } from '../jewels/view';
 import { create } from 'zustand';
@@ -14,6 +15,7 @@ import { allAllocated, isAllocated, buildAllocation } from './allocation';
 import { createAttributeState, type AttributeState } from './attributeState';
 export type { AttributeEditor } from './attributeState';
 import { hasThirdSet } from './weaponMasteries';
+import { changeReward, reconcileCampaign, type CampaignPlan } from './campaign';
 import { pushHistory, type BuildEdit } from './buildHistory';
 import { createNodeActionState, type NodeActionState } from './nodeActionState';
 import {
@@ -21,6 +23,7 @@ import {
   type AllocationMode,
   type WeaponMasteries,
   EMPTY_ALLOCATION,
+  clearPassives,
   isEmptyAllocation,
 } from './allocation';
 
@@ -62,7 +65,9 @@ export interface BuildSnapshot {
   set2: string[];
   set3?: string[];
   masteries?: WeaponMasteries;
+  endgame?: EndgamePoints;
   attributeChoices?: AttributeChoices;
+  campaign?: CampaignPlan;
   gems?: GemPlan;
   jewel?: JewelPlan;
   defaultAttribute?: AttributeChoice;
@@ -73,6 +78,8 @@ export interface AppState extends AttributeState, NodeActionState {
   jewelPreview: JewelPreview | null;
   targetJewelNotable: (key: string) => void;
   setJewel: (plan?: JewelPlan) => void;
+  campaign: CampaignPlan | undefined;
+  setReward: (key: string, id: number | null) => void;
   gems: GemPlan | undefined;
   setGems: (gems: GemPlan | undefined) => void;
   status: LoadStatus;
@@ -222,6 +229,13 @@ export const useStore = create<AppState>()((set, get, api) => ({
     if (plan && !jewel) return s;
     return { jewel, past: pushHistory(s.past, s), future: [] };
   }),
+  campaign: undefined,
+  setReward: (key, id) => set(s => {
+    if (s.status.kind !== 'ready' || s.jewelPreview) return s;
+    const campaign = changeReward(s.campaign, s.status.data, key, id);
+    if (campaign === s.campaign) return s;
+    return { campaign, past: pushHistory(s.past, s), future: [] };
+  }),
   gems: undefined,
   setGems: (gems) => set({ gems }),
   status: { kind: 'idle' },
@@ -258,6 +272,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
 
   setStatus: (status) => set((s) => status.kind === 'ready' ? {
     status,
+    campaign: reconcileCampaign(s.campaign, status.data),
     jewel: reconcileJewel(s.jewel, status.data),
     attributeChoices: reconcileAttributeChoices(s.attributeChoices, s.allocation, status.data, s.ascendancyId),
     defaultAttribute: attributeOptions(status.data, s.allocation, s.ascendancyId)
@@ -281,7 +296,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
       className: name,
       hovered: null,
       ascendancyId: null,
-      allocation: EMPTY_ALLOCATION, jewelPreview: null,
+      allocation: clearPassives(s.allocation), jewelPreview: null,
       attributeChoices: {},
       attributeEditor: null,
       defaultAttribute: s.defaultAttribute && ['strength', 'dexterity', 'intelligence'].includes(s.defaultAttribute) ? s.defaultAttribute : null,
@@ -302,7 +317,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
     const data = s.status.kind === 'ready' ? s.status.data : null;
     if (data && id && !data.classes.find((cls) => cls.name === s.className)?.ascendancies
       .some((asc) => asc.id === id && data.playableAscendancyIds.has(id))) return s;
-    const allocation = data ? revalidateAllocation(s.allocation, data, s.className, id) : EMPTY_ALLOCATION;
+    const allocation = data ? revalidateAllocation(s.allocation, data, s.className, id) : clearPassives(s.allocation);
     const error = data ? allocationBudgetError(allocation, id, data) : null;
     if (error) return { validationMessage: error.message, [error.tick]: s[error.tick] + 1 };
     return {
@@ -389,7 +404,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   },
 
   resetAllocation: () => set((s) => ({
-    allocation: EMPTY_ALLOCATION,
+    allocation: clearPassives(s.allocation),
     attributeChoices: {},
     attributeEditor: null,
     defaultAttribute: s.defaultAttribute && ['strength', 'dexterity', 'intelligence'].includes(s.defaultAttribute) ? s.defaultAttribute : null,
@@ -402,13 +417,13 @@ export const useStore = create<AppState>()((set, get, api) => ({
     const prev = s.past.at(-1);
     if (prev === undefined) return s;
     return {
-      allocation: prev.allocation, jewel: prev.jewel,
+      allocation: prev.allocation, jewel: prev.jewel, campaign: prev.campaign,
       attributeChoices: prev.attributeChoices,
       defaultAttribute: s.status.kind === 'ready' && !attributeOptions(s.status.data, prev.allocation, s.ascendancyId)
         .some((option) => option.choice === s.defaultAttribute) ? null : s.defaultAttribute,
       attributeEditor: null,
       past: s.past.slice(0, -1),
-      future: [...s.future, { allocation: s.allocation, attributeChoices: s.attributeChoices, jewel: s.jewel }],
+      future: [...s.future, { allocation: s.allocation, attributeChoices: s.attributeChoices, jewel: s.jewel, campaign: s.campaign }],
       previewPath: null,
     };
   }),
@@ -417,7 +432,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
     const next = s.future.at(-1);
     if (next === undefined) return s;
     return {
-      allocation: next.allocation, jewel: next.jewel,
+      allocation: next.allocation, jewel: next.jewel, campaign: next.campaign,
       attributeChoices: next.attributeChoices,
       defaultAttribute: s.status.kind === 'ready' && !attributeOptions(s.status.data, next.allocation, s.ascendancyId)
         .some((option) => option.choice === s.defaultAttribute) ? null : s.defaultAttribute,
@@ -470,7 +485,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
   }),
 
   loadSnapshot: (snap) => set((s) => {
-    let allocation = buildAllocation(snap.shared, snap.set1, snap.set2, snap.set3, snap.masteries);
+    let allocation = buildAllocation(snap.shared, snap.set1, snap.set2, snap.set3, snap.masteries, snap.endgame);
     if (s.status.kind === 'ready') {
       const data = s.status.data;
       const cls = data.classes.find((entry, index) => entry.name === snap.className && data.playableClassIndices.includes(index));
@@ -488,6 +503,7 @@ export const useStore = create<AppState>()((set, get, api) => ({
       hovered: null, allocationMode: 'shared', validationMessage: null,
       searchResetToken: s.searchResetToken + 1,
       searchQuery: '', searchMatches: [], searchCursor: -1, preSearchCamera: null, resetConfirmOpen: false,
+      campaign: s.status.kind === 'ready' ? reconcileCampaign(snap.campaign, s.status.data) : snap.campaign,
       gems: snap.gems,
       jewel: s.status.kind === 'ready' ? reconcileJewel(snap.jewel, s.status.data) : snap.jewel,
       jewelPreview: null,
@@ -521,7 +537,7 @@ useStore.subscribe((s, prev) => {
       s.setSearch(s.searchQuery, matches);
     }
   }
-  const buildChanged = s.allocation !== prev.allocation || s.allocationMode !== prev.allocationMode || s.jewel !== prev.jewel ||
+  const buildChanged = s.campaign !== prev.campaign || s.allocation !== prev.allocation || s.allocationMode !== prev.allocationMode || s.jewel !== prev.jewel ||
     s.className !== prev.className || s.ascendancyId !== prev.ascendancyId ||
     s.activeVersion !== prev.activeVersion || s.status !== prev.status ||
     s.weaponSetsEnabled !== prev.weaponSetsEnabled;

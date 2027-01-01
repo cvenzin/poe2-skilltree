@@ -31,6 +31,25 @@ export function commitSearch(query: string, data: TreeData) {
     allAllocated(state.allocation), state.className, state.hideOracle, jewelChanges(state, data)));
 }
 
+/** Guide links inspect rewards on the current tree without creating a draft. */
+export function inspectCampaign(target: string, data: TreeData) {
+  const state = useStore.getState();
+  const reward = /^\d+$/.test(target) ? data.campaignRewards?.[target] : undefined;
+  const query = reward?.name ?? (target === 'all' ? 'campaign' : target === 'spirit' ? 'campaign "to Spirit"' : '');
+  if (!query || !Object.keys(data.campaignRewards ?? {}).length) {
+    state.setValidationMessage('This reward is unavailable. Choose tree 1.0.1 to inspect campaign rewards.');
+    return;
+  }
+  state.dismissInspection();
+  useStore.setState({ jewelPreview: null });
+  commitSearch(query, data);
+  state.showSearchOverview();
+  if (reward) {
+    state.stepSearch(1);
+    state.setHovered({ nodeKey: target, clientX: 0, clientY: 0, inputType: 'keyboard' });
+  }
+}
+
 /** Reuse the search cursor, but never arm a canvas tap or propose a refund. */
 export function inspectMobileMatch(delta: 1 | -1) {
   const state = useStore.getState();

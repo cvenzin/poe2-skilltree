@@ -96,6 +96,10 @@ it('checks 30 specialized and 124 active points independently on Set 3', () => {
   expect(allocationBudgetError(branch(94, 30), 'Duelist1', data)).toBeNull();
   expect(allocationBudgetError(branch(95, 30), 'Duelist1', data)?.tick).toBe('passiveRejectionTick');
   expect(allocationBudgetError(branch(0, 31), 'Duelist1', data)?.tick).toBe('weaponSet3RejectionTick');
+  const endgame = (count: number) => ({ ...branch(95, count), endgame: 'both' as const });
+  expect(allocationBudgetError(endgame(31), 'Duelist1', data)).toBeNull();
+  expect(allocationBudgetError({ ...branch(0, 32), endgame: 'both' }, 'Duelist1', data)?.tick).toBe('weaponSet3RejectionTick');
+  expect(allocationBudgetError({ ...branch(96, 31), endgame: 'both' }, 'Duelist1', data)?.tick).toBe('passiveRejectionTick');
 });
 
 it('retains mastery slots through swaps, history, local saves, share links and a documented two-set export', () => {

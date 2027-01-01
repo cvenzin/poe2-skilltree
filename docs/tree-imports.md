@@ -26,8 +26,8 @@ The default is 1.0.1 with Witch first. All five earlier versions remain availabl
 - Path Seeker now supplies positioned options 12795 and 57253 with explicit
   links and four-point grants. The existing choice and budget rules handle
   both. The remaining 14 variant passives supply 45 override choices.
-  Normalization excludes 19 disconnected quest rewards and their options.
-  The planner does not model quest completion.
+  Normalization separates 19 disconnected quest rewards and their options
+  from the graph for the [campaign ring](passive-tree-effects.md).
 - Entwined Realities uses Very Large for allocation, refunds and preview.
   The 1260-unit estimate and unchanged jewel sizes are documented in
   [passive effects](passive-tree-effects.md). Reviewed free skills, point

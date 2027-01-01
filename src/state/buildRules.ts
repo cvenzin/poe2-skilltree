@@ -53,7 +53,8 @@ export function revalidateAllocation(
       !node.isMastery && !node.isBlighted && !isPassivePlaceholder(node) &&
       (!node.ascendancyId || node.ascendancyId === ascendancyId);
   });
-  let current = buildAllocation(keep(allocation.shared), keep(allocation.set1), keep(allocation.set2), keep(allocation.set3), allocation.masteries);
+  let current = buildAllocation(keep(allocation.shared), keep(allocation.set1), keep(allocation.set2),
+    keep(allocation.set3), allocation.masteries, allocation.endgame);
   const roots = className ? frontierKeysFor(data, className, ascendancyId) : null;
   for (;;) {
     const pruned = pruneAllocation(current, ascendancyId, data);

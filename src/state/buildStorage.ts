@@ -1,3 +1,5 @@
+import { parseCampaign } from './campaign';
+import { parseEndgame } from './endgame';
 import { parseGemPlan } from './gemPlan';
 import { JEWEL_VERSION, parseJewel } from '../jewels/plan';
 import { parseMasteries } from './weaponMasteries';
@@ -27,6 +29,8 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
   const parsed = value as Record<string, unknown>;
   if (typeof parsed.version !== 'string' || typeof parsed.className !== 'string') return null;
   if (!Array.isArray(parsed.shared) && !Array.isArray(parsed.allocated)) return null;
+  const endgame = parseEndgame(parsed.endgame);
+  const campaign = parseCampaign(parsed.campaign);
   const gems = parseGemPlan(parsed.gems);
   const jewel = parsed.version === JEWEL_VERSION ? parseJewel(parsed.jewel) : undefined;
   const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [];
@@ -38,6 +42,8 @@ export function parseSnapshot(value: unknown): BuildSnapshot | null {
     ...(Array.isArray(parsed.set3) && { set3: strings(parsed.set3) }),
     ...(parsed.masteries ? { masteries: parseMasteries(parsed.masteries) } : {}),
     ...(parsed.attributeChoices ? { attributeChoices: parseAttributeChoices(parsed.attributeChoices) } : {}),
+    ...(endgame && { endgame }),
+    ...(campaign && { campaign }),
     ...(gems && { gems }),
     ...(jewel && { jewel }),
     ...(isAttributeChoice(parsed.defaultAttribute) ? { defaultAttribute: parsed.defaultAttribute } : {}),

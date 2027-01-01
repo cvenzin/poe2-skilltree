@@ -23,7 +23,8 @@ Each node belongs to one bucket in [Allocation](../src/state/allocation.ts).
 
 Manifold Master unlocks Set 3 and converts six passive points to specialization
 points. Each set can specialize 30 points. The preceding Passive Points skill
-also grants one ordinary point, bringing the active cap to 124.
+also grants one ordinary point, bringing the active cap to 124. With both
+endgame rewards those caps become 31 specialized and 126 active per set.
 
 The seven free Weapon Mastery nodes are shared ascendancy skills. The planner
 treats them as distinct choices, with one slot per set. Clicking a mastery in
@@ -44,27 +45,30 @@ passive-point budget *independently per set* (shared counts toward each). The
 set-specific count additionally has its own specialization cap.
 
 ```text
-shared + setN ≤ PASSIVE_CAP + allocated grantedPassivePoints
-setN ≤ WEAPON_SET_CAP + allocated weaponPassivePointsGranted
+shared + setN ≤ PASSIVE_CAP + martyr + olroth + allocated grantedPassivePoints
+setN ≤ WEAPON_SET_CAP + olroth + allocated weaponPassivePointsGranted
 ```
 
 Sets can have different active totals and different unspent remainders.
 Base caps enforced by the planner are constants in [`src/state/budgets.ts`](../src/state/budgets.ts):
 123 passives from levels and campaign rewards, 24 specialized points per set
-from the campaign, and 8 ascendancy points counted separately. These limits
-do not include the conditional additional passive point from the Site of the
-Chosen or the additional weapon-set point from Olroth's Boon. Consequently,
-the planner can reject an allocation that is valid for a character with those
-rewards. The Site of the Chosen reward depends on a Martyr in the character's
-league. Olroth's Boon grants a weapon-set point; whether it also grants an
-ordinary passive point has not been verified. See the wiki's
-[passive tree](https://www.poe2wiki.net/wiki/Passive_skill_tree) and
-[weapon-set rules](https://www.poe2wiki.net/wiki/Weapon_set), and
-[PoE2DB's item listing](https://poe2db.tw/us/Quest_Items). GGG's
-[0.5.3 patch notes](https://www.pathofexile.com/forum/view-thread/3968601)
-confirm the boon existed before that patch but do not establish its introduction
-date or point effect. Verify availability for each tree version before changing
-the budgets.
+from the campaign, and 8 ascendancy points counted separately.
+
+Expand **Point budget** to select two optional endgame rewards. Each is
+worth at most one point and neither appears in the campaign ring.
+
+- **Martyr of the First Edict** adds one active point after the character
+  claims it at the Site of the Chosen. [GGG confirmed the league unlock](https://pathofexile2.com/en/news/12548)
+  for Conquerors of Wraeclast. New 1.0 builds assume it. Earlier builds and
+  links without an explicit reward use the original base caps.
+- **Olroth’s Boon** grants one [weapon set passive point](https://poe2db.tw/us/Weapon_Set_Passive_Skill_Points),
+  usable on Main or separately per set. Like a campaign point it increases
+  both limits by one. GGG's [0.5.3 notes](https://www.pathofexile.com/forum/view-thread/3968601)
+  document the existing 10-slot reward. It is opt-in on all bundled trees.
+
+With both rewards, the limits before Ascendancy are 125 active and 25
+specialized. Removing a spent bonus is rejected without changing history.
+Resetting passives and changing class retain the selection.
 
 Effective caps use the selected
 ascendancy's allocated shared skills and the fields in that version's export.

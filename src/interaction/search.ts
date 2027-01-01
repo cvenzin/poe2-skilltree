@@ -64,6 +64,15 @@ export function buildSearchIndex(data: TreeData, className: string | null = null
     });
     if (choices.some(({ haystack }) => haystack)) out.push({ key, choices });
   }
+  for (const [key, reward] of Object.entries(data.campaignRewards ?? {})) {
+    const choices = reward.options.map(option => {
+      const names = [reward.name, option.name].map(normalizeForSearch);
+      const haystack = ['campaign rewards', reward.area, reward.objective, ...names, ...option.stats]
+        .map(text => normalizeForSearch(stripStatsMarkup(text))).join('\n');
+      return { names, haystack };
+    });
+    out.push({ key, choices });
+  }
   return out;
 }
 
@@ -89,7 +98,8 @@ export function visibleSearchMatches(query: string, data: TreeData, ascendancyId
     return { key: entry.key, choices: [{ names: [normalizeForSearch(bonus.name)], haystack: stats }] };
   });
   const matches = filter || oracle ? index.filter(({ key }) => {
-    const node = data.nodes[key]!;
+    const node = data.nodes[key];
+    if (!node) return false;
     if (oracle) return isOraclePassive(node) && (oracle === 'all' || node.isNotable);
     if (filter?.flag === 'hidden') return isOrdinaryGate(node);
     if (filter?.flag === 'allocated') return allocated.has(key);
@@ -154,5 +164,5 @@ export function filterConstraintHidden(
   hideOracle = false,
 ): string[] {
   const view = { ascendancyId, allocated, query, hideOracle };
-  return matches.filter((key) => passiveVisibility(data, key, view) !== 'hidden');
+  return matches.filter((key) => data.campaignRewards?.[key] || passiveVisibility(data, key, view) !== 'hidden');
 }

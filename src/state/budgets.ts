@@ -1,11 +1,11 @@
 import type { TreeData } from '../data/types';
 import type { Allocation, AllocationMode } from './allocation';
+import { endgameBonuses } from './endgame';
 
-/** Fixed budgets per PoE 2 rules — 123 passives at level 100 with quest
- *  rewards, 8 ascendancy points fully cleared. Not user-editable. */
+/** Level 100 and all campaign points, before endgame and ascendancy bonuses. */
 export const PASSIVE_CAP = 123;
 export const ASCENDANCY_CAP = 8;
-/** Base specialization limit per set, before allocated ascendancy bonuses. */
+/** Specialization limit per set from campaign rewards. */
 export const WEAPON_SET_CAP = 24;
 
 /** Budget counts derived from an {@link Allocation}.
@@ -98,8 +98,7 @@ export function allocationBudgetError(allocation: Allocation, ascendancyId: stri
 /** Export fields describe additional ordinary points and converted weapon-set
  * points separately. Weapon Master's conversion does not reduce active totals. */
 function budgetBonuses(allocation: Allocation, ascendancyId: string | null, data: TreeData) {
-  let passive = 0;
-  let weaponSet = 0;
+  let { passive, weaponSet } = endgameBonuses(allocation.endgame);
   for (const key of allocation.shared) {
     const node = data.nodes[key];
     if (!node?.ascendancyId || node.ascendancyId !== ascendancyId) continue;

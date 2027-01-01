@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react';
 import type { TreeData } from '../data/types';
+import { endgameBonuses, toggleEndgame } from '../state/endgame';
+import ControlIcon from './ControlIcon';
 import { countBudgets, effectiveBudgetCaps, ASCENDANCY_CAP } from '../state/budgets';
 import { ALLOCATION_MODES, WEAPON_MODES } from '../state/allocation';
 import { assignMastery, hasThirdSet, masteryOptions } from '../state/weaponMasteries';
@@ -8,7 +11,11 @@ import BudgetChip from './BudgetChip';
 import './WeaponSetControls.css';
 
 /** Editing context and its independent budgets share one compact area. */
-export default function WeaponSetControls({ data }: Readonly<{ data: TreeData }>) {
+export default function WeaponSetControls({ data, budgetOpen, setBudgetOpen }: Readonly<{
+  data: TreeData;
+  budgetOpen: boolean;
+  setBudgetOpen: (open: boolean) => void;
+}>) {
   const allocation = useStore((s) => s.allocation);
   const ascendancyId = useStore((s) => s.ascendancyId);
   const mode = useStore((s) => s.allocationMode);
@@ -17,19 +24,34 @@ export default function WeaponSetControls({ data }: Readonly<{ data: TreeData }>
   const setEnabled = useStore((s) => s.setWeaponSetsEnabled);
   const counts = countBudgets(allocation, ascendancyId, data);
   const caps = effectiveBudgetCaps(allocation, ascendancyId, data);
+  const extra = endgameBonuses(allocation.endgame).passive;
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (budgetOpen) section.current?.scrollIntoView({ block: 'nearest' });
+  }, [budgetOpen]);
   const third = hasThirdSet(data, allocation.shared);
   const sets = third ? [1, 2, 3] as const : [1, 2] as const;
   const modes = third ? ALLOCATION_MODES : ALLOCATION_MODES.slice(0, 3);
   const hasBranches = WEAPON_MODES.some((key) => counts[key] > 0);
   const showSets = enabled || hasBranches;
   return (
-    <section className="toolbar-points" aria-label="Weapon specialization and points">
+    <section ref={section} className="toolbar-points" aria-label="Weapon specialization and points">
       <div className="points-heading">
-        <h2>Point budget</h2>
+        <h2>
+          <button className="budget-toggle" type="button" aria-expanded={budgetOpen}
+            aria-controls="endgame-points" title="Endgame passive points" onClick={() => setBudgetOpen(!budgetOpen)}>
+            Point budget
+            {extra > 0 && <span aria-label={extra + ' extra passive ' + (extra === 1 ? 'point' : 'points')}>+{extra}</span>}
+            <ControlIcon name="down" size={16} />
+          </button>
+        </h2>
         <label className="toolbar-checkbox" title="Plan separate passives per weapon set">
           <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
           Weapon Sets
         </label>
+      </div>
+      <div id="endgame-points" hidden={!budgetOpen}>
+        {budgetOpen && <EndgamePoints data={data} />}
       </div>
       {enabled && (
         <fieldset className="toolbar-editing">
@@ -83,6 +105,27 @@ export default function WeaponSetControls({ data }: Readonly<{ data: TreeData }>
       </div>
       {third && <WeaponMasteryControls data={data} />}
     </section>
+  );
+}
+
+function EndgamePoints({ data }: Readonly<{ data: TreeData }>) {
+  const allocation = useStore(s => s.allocation);
+  const commit = useStore(s => s.commitAllocation);
+  const points = endgameBonuses(allocation.endgame);
+  const toggle = (key: 'martyr' | 'olroth') =>
+    commit({ ...allocation, endgame: toggleEndgame(allocation.endgame, key) }, data);
+  return (
+    <fieldset className="endgame-options">
+      <legend className="visually-hidden">Endgame passive points</legend>
+      <label className="toolbar-checkbox">
+        <input type="checkbox" checked={points.martyr} onChange={() => toggle('martyr')} />
+        <span>Martyr of the First Edict<small>Site of the Chosen · +1 passive point</small></span>
+      </label>
+      <label className="toolbar-checkbox">
+        <input type="checkbox" checked={points.olroth} onChange={() => toggle('olroth')} />
+        <span>Olroth’s Boon<small>+1 passive point usable in each weapon set</small></span>
+      </label>
+    </fieldset>
   );
 }
 

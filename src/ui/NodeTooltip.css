@@ -1,3 +1,15 @@
+.campaign-location {
+  display: grid;
+  gap: 4px;
+  padding: 12px 15px;
+  font-size: var(--font-ui);
+  line-height: 1.45;
+  border-bottom: 1px solid var(--ui-divider);
+}
+.campaign-location strong { color: var(--ui-rune); }
+.campaign-dialog .passive-variant { white-space: normal; line-height: 1.45; }
+.campaign-dialog .passive-variant[aria-pressed=true] { opacity: 1; }
+.node-tooltip .node-tooltip-cost + .node-tooltip-target { margin-top: 8px; }
 .node-tooltip-title {
   display: flex;
   align-items: center;

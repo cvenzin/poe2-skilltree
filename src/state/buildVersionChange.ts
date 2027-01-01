@@ -21,6 +21,7 @@ export interface BuildVersionChange {
   droppedAttributeChoices: number;
   ascendancyCleared: boolean;
   defaultAttributeCleared: boolean;
+  campaignCleared?: boolean;
   jewelCleared?: boolean;
 }
 
@@ -88,13 +89,14 @@ export async function prepareBuildVersionChange(targetVersion: string, {
   const defaultAttributeCleared = before.defaultAttribute !== snapshot.defaultAttribute;
   return {
     source, targetVersion, snapshot, bonusChanges, droppedKeys, droppedAttributeChoices, ascendancyCleared, defaultAttributeCleared,
+    campaignCleared: !!before.campaign && !snapshot.campaign,
     jewelCleared: !!before.jewel && !snapshot.jewel,
   };
 }
 
 export function hasVersionLosses(change: BuildVersionChange): boolean {
   return change.droppedKeys.length > 0 || change.droppedAttributeChoices > 0 ||
-    change.ascendancyCleared || change.defaultAttributeCleared || !!change.jewelCleared;
+    change.ascendancyCleared || change.defaultAttributeCleared || !!change.jewelCleared || !!change.campaignCleared;
 }
 
 /** The manual selector can still copy immediately when nothing changes. */

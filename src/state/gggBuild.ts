@@ -60,7 +60,7 @@ export function createGggBuild(
   }
 
   const allocation = shareAscendancyAllocation(buildAllocation(
-    snapshot.shared, snapshot.set1, snapshot.set2, snapshot.set3, snapshot.masteries,
+    snapshot.shared, snapshot.set1, snapshot.set2, snapshot.set3, snapshot.masteries, snapshot.endgame,
   ), data);
   if (allocation.set3.size && !hasThirdSet(data, allocation.shared)) {
     throw new Error('Set 3 requires Manifold Master.');
@@ -97,8 +97,8 @@ export function createGggBuild(
   url.hash = encodeShareHash({
     version: snapshot.version, className: snapshot.className, ascendancyId: snapshot.ascendancyId,
     sharedKeys: [...allocation.shared], set1Keys: [...allocation.set1], set2Keys: [...allocation.set2],
-    set3Keys: [...allocation.set3], masteries: allocation.masteries,
-    gems: snapshot.gems, jewel: snapshot.jewel,
+    set3Keys: [...allocation.set3], masteries: allocation.masteries, endgame: allocation.endgame,
+    campaign: snapshot.campaign, gems: snapshot.gems, jewel: snapshot.jewel,
     attributeChoices: choices, defaultAttribute: snapshot.defaultAttribute,
   });
   return {

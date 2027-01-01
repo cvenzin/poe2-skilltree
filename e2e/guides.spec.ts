@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
+const campaign = '/guides/campaign-rewards/';
 const eviscerate = '/guides/master-at-arms/';
-const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/', eviscerate];
+const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/', eviscerate, campaign];
 
 test('About links to all guides and the export dialog links directly to export instructions', async ({ page }) => {
   await page.goto('/');
@@ -61,6 +62,28 @@ test('Ranger examples restore the routes and budgets shown in the guides', async
       await expect(budgets.locator('[data-kind="weaponSet1"] .budget-chip__value')).toHaveText('3 / 24');
       await expect(budgets.locator('[data-kind="weaponSet2"] .budget-chip__value')).toHaveText('4 / 24');
     }
+    await planner.close();
+  }
+});
+
+test('campaign links focus rewards and preserve the existing draft', async ({ page }) => {
+  await page.goto('/#v=1.0.1&c=Duelist&q=46213');
+  await expect(page.getByRole('combobox', { name: 'Class' })).toHaveValue('Duelist');
+  await page.goto(campaign);
+  for (const [name, summary] of [
+    ['Show all 19 rewards', '19 matches'], ['Highlight the four Spirit rewards', '4 matches'],
+    ['Gembloom Skull', '1 / 1'],
+  ] as const) {
+    const popup = page.waitForEvent('popup');
+    await page.getByRole('link', { name }).click();
+    const planner = await popup;
+    await expect(planner.locator('canvas')).toBeVisible();
+    await expect(planner.locator('.tree-search__count')).toHaveText(summary);
+    if (name === 'Gembloom Skull') {
+      await expect(planner.getByRole('button', { name: 'Mark uncollected' })).toBeVisible();
+      await planner.getByRole('button', { name: 'Close inspection' }).click();
+    }
+    await expect(planner.getByRole('combobox', { name: 'Class' })).toHaveValue('Duelist');
     await planner.close();
   }
 });

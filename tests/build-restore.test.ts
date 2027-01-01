@@ -80,6 +80,13 @@ describe('returning visitors', () => {
     expect(loadPersistedSnapshot()).toEqual(updated);
   });
 
+  it('keeps endgame preferences when upgrading an otherwise empty draft', () => {
+    setDraft({ ...empty, version: '1.0.0', endgame: 'martyr' });
+    reload();
+    expect(useStore.getState().activeVersion).toBe(DEFAULT_VERSION);
+    expect(readSnapshot(DEFAULT_VERSION)?.endgame).toBe('martyr');
+  });
+
   it('preloads the draft class and preferences without writing before a successful load', () => {
     const draft: BuildSnapshot = { ...empty, className: 'Ranger', ascendancyId: null, defaultAttribute: 'strength' };
     setDraft(draft);

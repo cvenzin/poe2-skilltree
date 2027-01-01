@@ -21,9 +21,14 @@ and bonuses. Lessons in War uses
 the chosen effect as the gate for four warband skills. Four overlapping blank
 slots are excluded from search, rendering and allocation.
 
-The 19 disconnected `QuestFlagRewardPassive` records in 1.0.1 represent
-campaign rewards. Normalization omits them before expanding their variants.
-The planner does not track quest completion or grant those bonuses.
+The 19 disconnected `QuestFlagRewardPassive` records in 1.0.1 appear on the
+class circle. Normalization stores them in `campaignRewards` before expanding
+ordinary variants. The seven selectable rewards use the original effect IDs.
+All rewards remain outside the passive graph, budgets, weapon sets and jewel
+calculations. The planner records manual selections, without simulating character
+stats or reading quest completion. [PoE2DB](https://poe2db.tw/us/Quest) supplies
+location guidance. GGG supplies the positions and stats but leaves the icon
+fields empty, so the renderer uses related icons from the local passive atlas.
 
 The current class's `overridePairs` control starting-region icons, names and
 stats while allocation uses the original graph keys. Two Druid pairs refer

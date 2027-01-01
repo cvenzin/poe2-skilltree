@@ -16,13 +16,14 @@ const overview = readFileSync('guides/index.html', 'utf8');
 const passive = readFileSync('guides/passive-skill-tree/index.html', 'utf8');
 const weapons = readFileSync('guides/weapon-set-points/index.html', 'utf8');
 const jewels = readFileSync('guides/timeless-jewels/index.html', 'utf8');
+const campaign = readFileSync('guides/campaign-rewards/index.html', 'utf8');
 const eviscerate = readFileSync('guides/master-at-arms/index.html', 'utf8');
 const about = renderToStaticMarkup(createElement(Attribution));
 
 describe('public page metadata', () => {
   it('keeps the project disclaimer on all public pages and in the license', () => {
     const disclaimer = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
-    for (const text of [readFileSync('LICENSE', 'utf8'), about, guide, overview, passive, weapons, jewels, eviscerate]) {
+    for (const text of [readFileSync('LICENSE', 'utf8'), about, guide, overview, passive, weapons, jewels, eviscerate, campaign]) {
       expect(text.replace(/&(?:#x27|#39|apos);/gi, "'").replace(/\s+/g, ' ')).toContain(disclaimer);
     }
   });
@@ -86,6 +87,7 @@ describe('public page metadata', () => {
       [passive, 'https://poe2planner.app/guides/ranger.jpg'],
       [weapons, 'https://poe2planner.app/guides/sets-hero.jpg'],
       [jewels, 'https://poe2planner.app/guides/timeless.jpg'],
+      [campaign, 'https://poe2planner.app/guides/campaign-rewards.jpg'],
       [eviscerate, 'https://poe2planner.app/guides/master-at-arms.jpg'],
     ] as const;
     expect(entries).toHaveLength(pages.length + 1);
@@ -117,6 +119,7 @@ describe('public page metadata', () => {
   it('dates each canonical URL independently and leaves missing history undated', () => {
     const xml = addSitemapDates(sitemap, paths => {
       if (paths.includes('guides/index.html')) return '2026-12-25';
+      if (paths.includes('guides/campaign-rewards')) return '2026-12-30';
       if (paths.includes('guides/master-at-arms/index.html')) return '2027-01-01';
       if (paths.includes('guides/timeless-jewels/index.html')) return '2026-12-31';
       if (paths.includes('guides/passive-skill-tree/index.html')) return '2026-12-26';
@@ -128,7 +131,7 @@ describe('public page metadata', () => {
     for (const [page, date] of [
       [planner, '2026-12-11'], [guide, '2026-11-05'], [overview, '2026-12-25'],
       [passive, '2026-12-26'], [weapons, '2026-12-27'], [jewels, '2026-12-31'],
-      [eviscerate, '2027-01-01'],
+      [eviscerate, '2027-01-01'], [campaign, '2026-12-30'],
     ] as const) {
       const url = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
       expect(xml).toContain(`<loc>${url}</loc>\n    <lastmod>${date}</lastmod>`);

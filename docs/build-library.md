@@ -18,6 +18,20 @@ A patch copy reports if the target tree cannot keep the plan.
 **Share jewel** creates a separate `#jewel=1.0.1,socket,seed,leader` preview.
 It carries no build or filter data. The planner consumes the fragment once,
 validates the version and plan, and leaves the current build intact until save.
+The optional `campaign` map stores each collected reward key and its selected
+skill ID. Share links use `q=46213,52660:23584` for a fixed and a choice reward.
+Invalid pairs are dropped on restore. A reward-only draft counts as populated.
+Copying to an older tree warns before dropping rewards from the copy.
+The in-game export carries them only in its planner link. Guide fragments
+`#campaign=all`, `#campaign=spirit` and `#campaign=52660` open a search or
+reward inspector on the current build and never load a new draft.
+
+The optional `endgame` selection (`ep=martyr`, `ep=olroth` or `ep=both` in links)
+travels with the allocation through undo, saves, copies and the planner link
+inside a .build file. Restore it before checking budgets. Absent or invalid
+values retain the base budget. New builds on 1.0.0 and 1.0.1 default to Martyr.
+The `#endgame` guide link expands Point budget without editing the active build.
+
 The optional `set3` and `masteries` fields are omitted for older builds.
 Restoring a build without Manifold Master clears both fields.
 

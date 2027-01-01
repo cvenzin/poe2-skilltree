@@ -1,3 +1,4 @@
+import { campaignReward, type CampaignReward } from './campaign';
 import { runExportDiagnostics } from './exportDiagnostics';
 import { expandVariants, normalizeEdges } from './treeGraph';
 import type { RawTreeData, TreeData, TreeNode, Edge, UnlockConstraint } from './types';
@@ -23,12 +24,16 @@ export function normalizeTreeData(raw: RawTreeData, version?: string): TreeData 
   // Socket"), and show empty radius rings on hover. Removing them here keeps
   // render / search / pathing / hover consistent from one place. Safe because
   // nothing connects to them (no edge references their keys).
-  // 1.0.1 also includes disconnected campaign rewards. Exclude them before
-  // expanding variants so their choices can't become passive allocations.
-  const nodes = Object.fromEntries(
-    Object.entries(raw.nodes).filter(([, n]) => !n.id?.startsWith('voices_jewel_slot') &&
-      !(n.id?.startsWith('QuestFlagRewardPassive') && !n.in.length && !n.out.length))
-  );
+  // Split out the disconnected ring before expanding ordinary passive variants.
+  const campaignRewards: Record<string, CampaignReward> = {};
+  const nodes: Record<string, TreeNode> = {};
+  for (const [key, node] of Object.entries(raw.nodes)) {
+    if (node.id?.startsWith('voices_jewel_slot')) continue;
+    if (node.id?.startsWith('QuestFlagRewardPassive') && !node.in.length && !node.out.length) {
+      const reward = campaignReward(key, node, raw);
+      if (reward) campaignRewards[key] = reward;
+    } else nodes[key] = node;
+  }
   expandVariants(nodes, raw);
 
   // skill (numeric) → node key. The key is often the same string, but not
@@ -91,6 +96,7 @@ export function normalizeTreeData(raw: RawTreeData, version?: string): TreeData 
 
   return {
     ...raw,
+    campaignRewards,
     version,
     nodes,
     edges,

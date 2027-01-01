@@ -191,6 +191,7 @@ export interface RawTreeData {
 // Post-normalization. Same data + derived lookups, edges with string endpoints,
 // playable-classes filter, and a few O(1) helpers attached.
 export interface TreeData extends Omit<RawTreeData, 'edges'> {
+  campaignRewards?: Record<string, import('./campaign').CampaignReward>;
   version?: string;
   edges: Edge[];
   // Reverse lookups

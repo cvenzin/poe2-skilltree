@@ -1,4 +1,5 @@
 import type { TreeData } from '../data/types';
+import type { EndgamePoints } from './endgame';
 import { pruneConstraintLocked } from '../data/normalize';
 
 export const WEAPON_MODES = ['set1', 'set2', 'set3'] as const;
@@ -13,9 +14,14 @@ export type WeaponMasteries = Readonly<Partial<Record<WeaponMode, string>>>;
  * stay in Main with a separate record of which set uses each mastery. */
 export type Allocation = Readonly<Record<AllocationMode, ReadonlySet<string>> & {
   masteries?: WeaponMasteries;
+  endgame?: EndgamePoints;
 }>;
 
 export const EMPTY_ALLOCATION: Allocation = buildAllocation([], [], []);
+
+export function clearPassives(a: Allocation): Allocation {
+  return a.endgame ? { ...EMPTY_ALLOCATION, endgame: a.endgame } : EMPTY_ALLOCATION;
+}
 
 export function isEmptyAllocation(a: Allocation): boolean {
   return allocationSize(a) === 0;
@@ -70,7 +76,7 @@ export function addKeysToBucket(a: Allocation, keys: Iterable<string>, mode: All
 /** Import precedence for overlapping lists is shared, then sets in order. */
 export function buildAllocation(
   shared: Iterable<string>, set1: Iterable<string>, set2: Iterable<string>,
-  set3: Iterable<string> = [], masteries?: WeaponMasteries,
+  set3: Iterable<string> = [], masteries?: WeaponMasteries, endgame?: EndgamePoints,
 ): Allocation {
   const seen = new Set<string>();
   const unique = (keys: Iterable<string>) => {
@@ -83,7 +89,7 @@ export function buildAllocation(
     return result;
   };
   return { shared: unique(shared), set1: unique(set1), set2: unique(set2), set3: unique(set3),
-    ...(masteries && { masteries }) };
+    ...(masteries && { masteries }), ...(endgame && { endgame }) };
 }
 
 export function removeKey(a: Allocation, key: string): Allocation {

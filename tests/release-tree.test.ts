@@ -181,7 +181,7 @@ it('keeps jewel radii and expands only the Oracle range in 1.0.1', () => {
   expect(keys.has('32764')).toBe(false); // 1275.8
 });
 
-it('keeps class overrides and new clusters searchable without exposing free quest choices in 1.0.1', () => {
+it('keeps class overrides and new clusters searchable while excluding quest choices from the passive graph', () => {
   expect(classOverrides(patch, 'Witch')['3823']?.name).toBe('Power of the Dead');
   expect(visibleSearchMatches('Harmony of Elements', patch, null, new Set())).toContain('16395');
   expect(patch.nodes['52660']).toBeUndefined();
