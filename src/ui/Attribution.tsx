@@ -59,7 +59,7 @@ export default function Attribution() {
           <div>Created by cvenzin · MIT licensed</div>
           <div className="site-info__links">
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Source on GitHub <ControlIcon name="external" size={16} /></a>
-            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Support on Ko-fi <ControlIcon name="external" size={16} /></a>
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Buy me a coffee <ControlIcon name="external" size={16} /></a>
           </div>
           <p>Path of Exile 2 is a trademark of Grinding Gear Games Ltd. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
         </footer>
