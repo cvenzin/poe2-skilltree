@@ -62,6 +62,7 @@
 }
 .site-info__panel h2 { margin: 0; color: var(--ui-text-title); font: 600 1.125rem var(--ui-display-font); }
 .site-info__panel p { margin: 0; }
+.site-info__links { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .site-info__panel footer {
   margin: 4px -16px 0;
   padding: 12px 16px 16px;

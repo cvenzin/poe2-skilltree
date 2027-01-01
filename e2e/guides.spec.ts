@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
@@ -6,9 +6,18 @@ const campaign = '/guides/campaign-rewards/';
 const eviscerate = '/guides/master-at-arms/';
 const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/', eviscerate, campaign];
 
+async function checkSupportLink(page: Page) {
+  const support = page.getByRole('link', { name: /Ko-fi/ });
+  await expect(support).toBeVisible();
+  await expect(support).toHaveAttribute('href', 'https://ko-fi.com/poe2planner');
+  await expect(support).toHaveAttribute('target', '_blank');
+  await expect(support).toHaveAttribute('rel', 'noopener noreferrer');
+}
+
 test('About links to all guides and the export dialog links directly to export instructions', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'About this site' }).click();
+  await checkSupportLink(page);
   await expect(page.getByRole('link', { name: 'Guides & tutorials' })).toHaveAttribute('href', '/guides/');
   await page.getByRole('button', { name: 'Close site information' }).click();
   await page.getByRole('button', { name: 'Export to PoE 2' }).click();
@@ -28,6 +37,7 @@ test('guides work on narrow screens without the planner or JavaScript', async ({
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://poe2planner.app' + path);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^[^%]{40,}$/);
     await expect(page.locator('script[src]')).toHaveCount(0);
+    await checkSupportLink(page);
     await expect(page.locator('.site-header .ui-primary')).toHaveAttribute('href', '/');
     for (const other of pages.filter(url => url !== path)) {
       await expect(page.locator(`a[href="${other}"]`).first()).toBeVisible();

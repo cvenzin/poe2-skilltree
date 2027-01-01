@@ -120,6 +120,8 @@ summary { cursor: pointer; color: var(--ui-rune); padding-block: 10px; border-to
 .eyebrow { color: var(--ui-rune); font-size: .875rem; margin-bottom: 8px; }
 pre { padding: 12px; background: var(--ui-field-bg); border: 1px solid var(--ui-divider); white-space: pre-wrap; user-select: all; }
 .site-footer { margin-top: 32px; padding-block: 24px; border-top: 1px solid var(--ui-divider); color: var(--ui-text-muted); font-size: .875rem; }
+.site-footer__support { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5em; margin-bottom: 8px; }
+.site-footer__support a { display: inline-flex; align-items: center; min-height: 44px; }
 .related { margin-bottom: 14px; }
 .references, .example-link small { color: var(--ui-text-muted); font-size: .875rem; }
 .example-link { margin: 24px 0 0; padding: 14px 0; border-block: 1px solid var(--ui-divider); text-align: center; }

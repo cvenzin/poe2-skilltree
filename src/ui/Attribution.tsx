@@ -1,7 +1,7 @@
 import ControlIcon from './ControlIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
-import { PLANNER_DESCRIPTION } from '../siteMetadata';
+import { PLANNER_DESCRIPTION, SUPPORT_URL } from '../siteMetadata';
 import { CloseButton } from './DialogHeader';
 import './Attribution.css';
 
@@ -57,7 +57,10 @@ export default function Attribution() {
         <footer>
           {activeVersion && <div>Tree data v{activeVersion}</div>}
           <div>Created by cvenzin · MIT licensed</div>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Source on GitHub <ControlIcon name="external" size={16} /></a>
+          <div className="site-info__links">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Source on GitHub <ControlIcon name="external" size={16} /></a>
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="ui-link">Support on Ko-fi <ControlIcon name="external" size={16} /></a>
+          </div>
           <p>Path of Exile 2 is a trademark of Grinding Gear Games Ltd. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
         </footer>
       </section>
