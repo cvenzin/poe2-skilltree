@@ -270,8 +270,10 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
           <JewelChanges keys={keys} changes={changes} allocation={allocation} data={data} preview={preview} update={update} />
         </>}
       </div>
-      {!mobile && !page && !seed && !preview.target && <button className="tj-sample tj-start" type="button" onClick={() => setPage('goals')}>Choose a goal</button>}
-      {(!mobile || page === 'more') && guide}
+      {!mobile ? <div className="tj-help">
+        {!page && !seed && !preview.target && <button className="tj-sample" type="button" onClick={() => setPage('goals')}>Choose a goal</button>}
+        {guide}
+      </div> : page === 'more' && guide}
     </div>
     {!subpage && !preview.target && page !== 'goals' && <footer className="toolbar-actions">
       {page === 'best' ? <button type="button" className="ui-button" onClick={exitRanking}>Back to preview</button>

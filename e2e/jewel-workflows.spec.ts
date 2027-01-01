@@ -44,6 +44,36 @@ test('first goal opens the finder, returning users can revisit it and broad sear
   await expect(best).toBeFocused();
 });
 
+test('desktop effect list grows with the panel and expands only the selected row', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page);
+  await page.getByRole('button', { name: 'Find a jewel with specific effects' }).click();
+  const choices = page.locator('.tj-choices');
+  const short = (await choices.boundingBox())!.height;
+  await page.setViewportSize({ width: 1280, height: 840 });
+  expect((await choices.boundingBox())!.height).toBeGreaterThan(short + 80);
+  await expect(choices.locator('.tj-pick').nth(3)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: /Timeless jewel guide/ })).toBeInViewport({ ratio: 1 });
+  const search = page.getByLabel('Notable or stat');
+  const top = (await search.boundingBox())!.y;
+  await choices.locator('.tj-pick').last().press('Enter');
+  await expect(choices.getByRole('button', { name: /^Require / })).toBeInViewport({ ratio: 1 });
+  expect((await search.boundingBox())!.y).toBeCloseTo(top, 0);
+  await search.fill('fire damage');
+  await expect(choices.getByRole('button', { name: /^Require / })).toHaveCount(0);
+  await choices.getByRole('button', { name: /^Scorched Earth / }).press('Enter');
+  await page.getByLabel('Copies to add').selectOption('2');
+  await choices.getByRole('button', { name: 'Require Scorched Earth' }).click();
+  await expect(search).toBeFocused();
+  await expect(page.getByLabel('Minimum copies of Scorched Earth')).toHaveValue('2');
+  await expect(choices).toBeVisible();
+  await search.fill('cold');
+  await choices.getByText(/Any of \d+ matches/).click();
+  await choices.getByRole('button', { name: 'Exclude', exact: true }).click();
+  await expect(page.getByText('Exclude · cold')).toBeVisible();
+  await fits(page);
+});
+
 test('fixed seed ranks allocated desired effects and previews alternatives without spending points', async ({ page }) => {
   await page.goto('/#heroic-tragedy-955');
   await page.getByRole('button', { name: 'Save to build' }).click();

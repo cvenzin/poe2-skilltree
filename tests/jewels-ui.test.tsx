@@ -72,7 +72,7 @@ it('opens mobile preview without consuming the desktop introduction or listing s
   expect(html).toContain('More jewel actions');
   expect(html).not.toContain('Share jewel');
   expect(html).not.toContain('Search PoE 2 trade');
-  expect(html).not.toContain('tj-options');
+  expect(html).not.toContain('tj-choices');
 });
 
 it('bounds large seed lists to the selected page and hides them on demand', () => {
@@ -164,7 +164,8 @@ it('distinguishes minimums from exclusions and explains an empty target', () => 
   expect(html).not.toContain('Minimum copies of Mercenary');
   const empty = render(<Finder {...props} site={{ ...props.site, nodes: [] }} rules={[]} />);
   expect(empty).toContain('No eligible notables');
-  expect(empty).toContain('Require Scorched Earth');
+  expect(empty).toContain('Scorched Earth');
+  expect(empty).not.toContain('Require Scorched Earth');
 });
 
 it('shows an exact replacement picker with weighted choices for either family', () => {

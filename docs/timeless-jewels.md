@@ -85,6 +85,12 @@ lost on replaced passives in the resulting preview before saving.
 
 ## Finder
 
+On desktop, **Find seeds** keeps the filters and search box above a scrolling
+list. Expand an effect or a group of matches to choose a quantity and
+**Require** or **Exclude**. Add more rules from the list or run the search.
+Results take the place of the list until you type another search.
+For **Exact position**, select the replacement directly.
+
 On phones choose **Find seeds → Add effect**. The taller sheet keeps
 search visible while the list scrolls. Tap an effect or a group of search
 matches, then choose the quantity and **Require**, or **Exclude**.

@@ -28,7 +28,11 @@
 }
 .tj-tools { display: flex; align-items: flex-start; flex-wrap: wrap; margin-top: -6px; }
 .tj-panel .tj-tools .tj-sample { display: inline-flex; gap: 6px; align-items: center; }
-.tj-panel .tj-start { align-self: center; }
+.tj-help, .tj-query-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tj-help .tj-guide { margin-inline: auto; padding-block: 3px; }
+.tj-help button + .tj-guide { margin-inline: 0; }
+.tj-query-heading { font-size: var(--font-label); color: var(--ui-text-title); min-height: 24px; }
+.tj-panel :is(.tj-help, .tj-query-heading) .tj-sample { min-height: 24px; padding: 0; }
 .tj-instant { display: grid; gap: 5px; grid-template-columns: minmax(0, 1fr); color: var(--ui-text-title); }
 .tj-panel .ui-close { position: static; }
 .tj-panel .toolbar-content { flex: 1; }
@@ -46,16 +50,23 @@
 .tj-panel .tj-seeds button, .tj-panel .tj-socket button { padding-inline: 5px; }
 .tj-seeds { min-width: 0; }
 .tj-changes summary strong { display: flex; gap: 6px; align-items: center; }
-.tj-odds { display: block; padding: 6px 8px; }
+.tj-odds { display: block; padding: 5px 8px; text-align: right; }
 .tj-panel .tj-pick { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; font: inherit; }
 .tj-pick .tj-stats { display: block; }
-.tj-pick small { margin-left: auto; color: #ffcf79; font-variant-numeric: tabular-nums; }
+.tj-pick small { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tj-panel .tj-sample, .tj-panel .tj-edit { cursor: pointer; border: 0; background: none; color: var(--ui-rune); font: inherit; text-align: left; }
 .tj-panel .tj-sample { font-size: var(--font-label); padding: 5px 0; min-height: var(--toolbar-control-height); }
 .tj-panel .tj-edit { flex: 1; padding: 0; }
 .tj-edit small, .tj-edit strong, .tj-target small { display: block; }
 .tj-target { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--ui-rune); }
-.tj-panel button.tj-pick { cursor: pointer; border: none; border-bottom: 1px solid var(--ui-divider); padding-block: 10px; }
+.tj-panel button.tj-pick {
+  cursor: pointer; border: none; border-bottom: 1px solid var(--ui-divider); padding: 8px;
+  color: var(--ui-text-title); background: transparent; box-sizing: border-box;
+}
+.tj-panel .tj-option button.tj-pick { border-bottom: none; }
+.tj-panel .tj-pick[aria-expanded=true] { background: var(--ui-rune-dark); }
+.tj-panel .tj-pick > svg { flex: none; color: var(--ui-rune); margin-left: auto; }
+.tj-panel .tj-pick small + svg { margin-left: 0; }
 .tj-panel button.tj-pick:hover, .tj-panel button.tj-pick:focus-visible { outline: 1px solid var(--ui-rune); outline-offset: -1px; background: var(--ui-rune-dark); }
 .tj-panel :is(.tj-sample,.tj-edit):hover { text-decoration: underline; }
 .tj-family {
@@ -140,10 +151,25 @@
 .tj-guide { font-size: var(--font-hint); text-align: center; padding-block: 10px; }
 .tj-check { display: flex; align-items: center; gap: 7px; min-height: var(--toolbar-control-height); }
 .tj-check input { width: 18px; height: 18px; accent-color: var(--ui-rune); }
-.tj-options { max-height: 220px; overflow-y: auto; scrollbar-width: thin; border: 1px solid var(--ui-divider); }
-.tj-option, .tj-rule { padding: 8px; background: var(--ui-field-bg); border-bottom: 1px solid var(--ui-divider); }
+@media (width > 640px) {
+  .tj-panel .tj-pick:has(.tj-icon) { display: grid; grid-template-columns: auto 1fr auto; row-gap: 1px; }
+  .tj-panel .tj-pick[aria-expanded]:has(.tj-icon) { grid-template-columns: auto 1fr auto auto; }
+  .tj-pick .tj-icon { grid-row: 1 / 3; }
+  .tj-pick > span:has(.tj-stats) { display: contents; }
+  .tj-pick .tj-stats { grid-column: 2 / -1; grid-row: 2; }
+  .tj-panel .tj-pick small { color: #ffcf79; }
+  .tj-panel .tj-section:has(.tj-choices) { flex: 1 0 auto; }
+  .tj-panel .tj-section > .tj-choices {
+    flex: 1 0 150px; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+    background: var(--ui-field-bg); border: 1px solid var(--ui-divider);
+  }
+  .tj-panel .tj-section > [aria-live]:empty { margin-top: -10px; }
+}
+.tj-option, .tj-rule { border-bottom: 1px solid var(--ui-divider); }
+.tj-rule { padding: 8px; background: var(--ui-field-bg); }
 .tj-option strong, .tj-rule span { color: var(--ui-text-title); }
-.tj-option .tj-actions { margin-top: 8px; }
+.tj-option .tj-actions { margin: 6px 8px 8px; }
+.tj-choices .tj-actions select { flex: 0 0 72px; }
 .tj-rule, .tj-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tj-actions > *, .tj-rule span { flex: 1; }
 .tj-rule span { overflow-wrap: anywhere; }
@@ -203,20 +229,11 @@
   }
   .tj-query svg { position: absolute; top: 23px; left: 21px; color: var(--ui-rune); pointer-events: none; }
   .tj-panel .tj-query input { padding-left: 36px; font-size: 1rem; }
-  .tj-panel .tj-choices .tj-option { background: none; padding: 0; }
-  .tj-panel .tj-choices button.tj-pick {
-    padding: 12px 4px; min-height: 48px; color: var(--ui-text-title);
-    background: transparent; box-sizing: border-box;
-  }
-  .tj-panel .tj-option button.tj-pick { border-bottom: none; }
+  .tj-panel .tj-choices button.tj-pick { padding: 12px 4px; min-height: 48px; }
   .tj-panel .tj-pick[aria-expanded=false] .tj-stats {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
-  .tj-panel .tj-pick[aria-expanded=true] { background: var(--ui-rune-dark); }
-  .tj-panel .tj-pick > svg { color: var(--ui-rune); margin-left: auto; }
-  .tj-panel .tj-pick small + svg { margin-left: 0; }
   .tj-panel .tj-choices .tj-actions { margin: 6px 0 10px; }
-  .tj-choices .tj-actions select { flex: 0 0 72px; }
 }
 @media (max-width: 365px) {
   .tj-panel .toolbar-title img { width: 34px; height: 34px; }

@@ -90,7 +90,7 @@ export default function Finder({ mobile, picking, onPick, active = false, trial,
         onRules([{ ids: [sample], label: notables[sample]!.name, count: 2 }]);
       }}>Try 2 × {notables[sample]!.name} →</button>;
   const options = <EffectOptions key={target} family={family} mobile={mobile} exact={!!target}
-    hasRules={!!rules.length} example={mobile ? undefined : example} add={add} />;
+    showResults={busy || !!results || !!failed} example={!mobile && !rules.length && example} add={add} />;
   if (picking) return options;
   const filters = <>
       <div className="tj-fields">

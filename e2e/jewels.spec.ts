@@ -27,6 +27,7 @@ test('preview, find alternatives and share Heroic Tragedy without spending point
   await expect(page.getByText(/40% increased Fire Damage/).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Find seeds', exact: true }).click();
   await page.getByLabel('Notable or stat').fill('fire damage');
+  await page.getByRole('button', { name: /^Scorched Earth / }).click();
   await page.getByRole('button', { name: 'Require Scorched Earth' }).click();
   await page.getByLabel('Minimum copies of Scorched Earth').selectOption('2');
   await page.getByRole('button', { name: 'Find matching seeds' }).click();
@@ -102,6 +103,7 @@ test('pasting switches jewel families, updates trade and restores the right sear
   await expect(seed).toHaveValue('30977');
   await page.getByRole('button', { name: 'Find seeds', exact: true }).click();
   await page.getByLabel('Notable or stat').fill('attack damage');
+  await page.getByRole('button', { name: /^Unfiltered Brutality / }).click();
   await page.getByRole('button', { name: 'Require Unfiltered Brutality' }).click();
   await page.getByLabel('Minimum copies of Unfiltered Brutality').selectOption('2');
   await page.getByRole('button', { name: 'Find matching seeds' }).click();
@@ -112,7 +114,7 @@ test('pasting switches jewel families, updates trade and restores the right sear
   await page.getByLabel('Timeless jewel type').selectOption('ht');
   await expect(seed).toHaveValue('');
   await page.getByRole('button', { name: 'Find seeds', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Require Scorched Earth' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Scorched Earth / })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('button', { name: 'Find matching seeds' })).toBeDisabled();
 });
 
