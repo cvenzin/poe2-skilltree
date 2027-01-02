@@ -26,7 +26,11 @@
   .tj-goals button { padding: 10px 8px; gap: 8px; }
   .tj-panel .tj-goals small { font-size: .8125rem; }
 }
-.tj-tools { display: flex; align-items: flex-start; flex-wrap: wrap; margin-top: -6px; }
+/* Share the first row with the Trade summary while its filters use the full width. */
+.tj-tools { display: grid; align-items: start; margin-top: -6px; }
+.tj-tools > * { grid-area: 1 / 1; min-width: 0; }
+.tj-tools > .tj-sample { justify-self: start; z-index: 1; }
+.tj-tools .tj-trade > summary { width: fit-content; margin-left: auto; }
 .tj-panel .tj-tools .tj-sample { display: inline-flex; gap: 6px; align-items: center; }
 .tj-help, .tj-query-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .tj-help .tj-guide { margin-inline: auto; padding-block: 3px; }
@@ -151,8 +155,6 @@
 .tj-changes .tj-hit summary strong { color: #ffcf79; }
 .tj-changes small { display: block; margin-top: 5px; color: var(--ui-text-muted); }
 .tj-overview { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
-.tj-trade { margin-left: auto; }
-.tj-trade[open] { width: 100%; }
 .tj-trade summary { justify-content: flex-end; gap: 6px; font-size: var(--font-label); }
 .tj-trade select { width: 100%; }
 .tj-trade-mods { border-block: 1px solid var(--ui-divider); margin-bottom: 8px; }
@@ -231,7 +233,6 @@
   .tj-panel .tj-empty .ui-button { background: none; border: none; box-shadow: none; color: var(--ui-rune); }
   .tj-extra { display: grid; gap: 8px; }
   .tj-extra:empty { display: none; }
-  .tj-extra .tj-trade { margin: 0; }
   .tj-extra .tj-trade summary { justify-content: start; }
   .tj-panel .tj-add { color: var(--ui-rune); }
   .tj-panel .tj-filters { border-block: 1px solid var(--ui-divider); }

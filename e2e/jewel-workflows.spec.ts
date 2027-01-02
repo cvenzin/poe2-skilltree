@@ -44,6 +44,23 @@ test('first goal opens the finder, returning users can revisit it and broad sear
   await expect(best).toBeFocused();
 });
 
+test('desktop Trade stays beside Find best socket while its filters expand below', async ({ page }) => {
+  await page.goto('/#heroic-tragedy-955');
+  const trade = page.getByLabel('Search PoE 2 trade');
+  const best = page.getByRole('button', { name: 'Find best socket' });
+  const league = page.getByLabel('Trade league');
+  await expect(trade).toBeVisible();
+  const initial = (await trade.boundingBox())!;
+  await trade.click();
+  await expect(league).toBeVisible();
+  expect(await trade.boundingBox()).toEqual(initial);
+  expect((await best.boundingBox())!.y).toBeCloseTo(initial.y, 0);
+  expect((await league.boundingBox())!.y).toBeGreaterThanOrEqual(initial.y + initial.height);
+  await trade.click();
+  await expect(league).toBeHidden();
+  expect(await trade.boundingBox()).toEqual(initial);
+});
+
 test('desktop effect list grows with the panel and expands only the selected row', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await open(page);
