@@ -155,8 +155,9 @@
 }
 .gem-pick { flex: 1; min-width: 0; padding: 6px; }
 .gem-pick:disabled { opacity: .55; cursor: default; }
-.gem-star { color: #e3be77; }
-.gem-add { color: var(--ui-rune); font-size: 20px; }
+.gem-star, .gem-add { display: flex; flex: none; }
+.gem-star svg { color: #e3be77; fill: currentColor; }
+.gem-add { color: var(--ui-rune); }
 .gem-dialog .ui-dialog-actions { padding: 10px 18px; }
 .gem-dialog .ui-dialog-actions small { margin-right: auto; }
 .gem-empty { text-align: center; margin: 36px 8px; color: var(--ui-text-metal); }

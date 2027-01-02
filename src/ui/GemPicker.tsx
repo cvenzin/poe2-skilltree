@@ -146,8 +146,10 @@ export default function GemPicker({ rows, row, skill, tier, onTier, pick }: Read
             title={action + gem.name} aria-label={action + gem.name}
             aria-description={[gem.effect, gem.penalty].filter(Boolean).join('. ')}>
             <GemLabel gem={gem} />
-            {recommended && <span className="gem-star" aria-label="Recommended">★</span>}
-            <span className="gem-add" aria-hidden="true">{replaces ? '↔' : '+'}</span>
+            {recommended && <span className="gem-star" role="img" aria-label="Recommended">
+              <ControlIcon name="star" size={12} />
+            </span>}
+            <span className="gem-add"><ControlIcon name={replaces ? 'replace' : 'add'} size={16} /></span>
           </button>
           <GemInfo id={gem.id} />
         </div>;
