@@ -3,6 +3,7 @@ import DialogHeader from './DialogHeader';
 import { useEffect, useId, useRef, useState } from 'react';
 import BuildNameField from './BuildNameField';
 import type { TreeData } from '../data/types';
+import { GGG_UPLOAD_URL } from '../siteMetadata';
 import { useStore } from '../state/store';
 import { readSnapshot } from '../state/persistence';
 import { currentBuildName } from '../state/buildLibrary';
@@ -10,8 +11,6 @@ import { createGggBuild, gggBuildFilename } from '../state/gggBuild';
 import { allocationSize } from '../state/allocation';
 import { downloadBuildFile } from './buildDownload';
 import './ExportBuildDialog.css';
-
-const UPLOAD_URL = 'https://pathofexile2.com/my-account/builds/upload';
 
 export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: TreeData; onClose: () => void }>) {
   const hasSkills = useStore((s) => Boolean(s.gems));
@@ -64,15 +63,19 @@ export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: Tr
       onKeyDown={(event) => event.stopPropagation()}>
       <DialogHeader titleId={titleId} title="Export to PoE 2" closeLabel="Close export" onClose={dismiss} />
       <div className="ui-dialog-body">
-        <p id={descriptionId} className="build-export__summary">
-          <strong>{className}{ascendancy?.name ? ` · ${ascendancy.name}` : ''}</strong>
-          <span>Game patch {version}</span>
-        </p>
+        <div>
+          <p id={descriptionId} className="build-export__summary">
+            <strong>{className}{ascendancy?.name ? ` · ${ascendancy.name}` : ''}</strong>
+            <span>Game patch {version}</span>
+          </p>
+          <a className="ui-link" href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`}
+            target="_blank" rel="noopener noreferrer">Import help for PC, Xbox &amp; PS5 <ControlIcon name="external" size={16} /></a>
+        </div>
         <form onSubmit={onDownload}>
           <section aria-label="Download your build">
             <h3><span>1</span> Download build file</h3>
-            <BuildNameField value={name} onChange={setName} />
-            <p>The .build file includes shared passives and weapon sets 1 and 2. Attribute bonuses, ascendancy choices and mastery assignments appear as recommendations in-game.</p>
+            <BuildNameField value={name} onChange={value => { setName(value); setDownloadedFile(null); }} />
+            <p>The .build file includes shared passives and Sets 1 and 2. It recommends attribute bonuses, ascendancy variants and mastery assignments.</p>
             {hasSkills && <p role="note">Your skills and supports are available through the planner link inside the file.</p>}
             {hasCampaign && <p role="note">Campaign rewards are saved only in the planner link inside the file.</p>}
             {allocation.set3.size > 0 && <p role="note"><strong>Set 3 is only in the planner link.</strong> GGG’s file format covers two sets. The link inside the file keeps all three.</p>}
@@ -82,23 +85,19 @@ export default function ExportBuildDialog({ data, onClose }: Readonly<{ data: Tr
             </button>
           </section>
           {error && <p role="alert" className="ui-warning">{error}</p>}
-          <div role="status" className="build-export__status">
-            {downloadedFile && <>Download started for <strong>{downloadedFile}</strong></>}
-          </div>
         </form>
         <section aria-label="Upload to your account">
           <h3><span>2</span> Upload to your account</h3>
-          <p>Sign in to GGG’s website with your game account. Choose the downloaded file and upload it.</p>
-          <a className="ui-button build-export__action" href={UPLOAD_URL} target="_blank" rel="noopener noreferrer">
+          <p role="status">
+            {downloadedFile && <span className="build-export__status">Download started for <strong>{downloadedFile}</strong> </span>}
+            Sign in to GGG with your game account and upload {downloadedFile ? 'this file from your downloads' : 'the downloaded .build file'}.
+          </p>
+          <a className="ui-button build-export__action" href={GGG_UPLOAD_URL} target="_blank" rel="noopener noreferrer">
             Open GGG upload page <ControlIcon name="external" size={16} />
           </a>
         </section>
-        <p className="build-export__hint">Choose the guide in the Build Planner and spend your points in-game.</p>
+        <p className="build-export__hint">In-game, open Passive Skills and select your guide in the Build Planner. You spend the points yourself.</p>
       </div>
-      <footer className="ui-dialog-actions">
-        <a className="ui-link" href={`${import.meta.env.BASE_URL}guides/export-to-poe2/`}
-          target="_blank" rel="noopener noreferrer">Step-by-step export guide <ControlIcon name="external" size={16} /></a>
-      </footer>
     </dialog>
   );
 }

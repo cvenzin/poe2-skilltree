@@ -4,7 +4,9 @@ const passive = '/guides/passive-skill-tree/';
 const weapons = '/guides/weapon-set-points/';
 const campaign = '/guides/campaign-rewards/';
 const eviscerate = '/guides/master-at-arms/';
-const pages = ['/guides/', passive, weapons, '/guides/export-to-poe2/', '/guides/timeless-jewels/', eviscerate, campaign];
+const exportGuide = '/guides/export-to-poe2/';
+const upload = 'https://pathofexile2.com/my-account/builds/upload';
+const pages = ['/guides/', passive, weapons, exportGuide, '/guides/timeless-jewels/', eviscerate, campaign];
 
 async function checkSupportLink(page: Page) {
   const support = page.getByRole('link', { name: 'Buy me a coffee', exact: true });
@@ -21,8 +23,28 @@ test('About links to all guides and the export dialog links directly to export i
   await expect(page.getByRole('link', { name: 'Guides & tutorials' })).toHaveAttribute('href', '/guides/');
   await page.getByRole('button', { name: 'Close site information' }).click();
   await page.getByRole('button', { name: 'Export to PoE 2' }).click();
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'Step-by-step export guide' }))
-    .toHaveAttribute('href', '/guides/export-to-poe2/');
+  await expect(page.getByRole('dialog').getByRole('link', { name: /Import help/ }))
+    .toHaveAttribute('href', exportGuide);
+});
+
+test('phone users can reach import help before allocating a passive', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open build controls' }).click();
+  const trigger = page.getByRole('button', { name: 'Export to PoE 2' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Export to PoE 2' });
+  await expect(dialog.getByRole('button', { name: 'Download build' })).toBeDisabled();
+  await expect(dialog.getByRole('link', { name: 'Open GGG upload page' })).toHaveAttribute('href', upload);
+  const help = dialog.getByRole('link', { name: /Import help/ });
+  await expect(help).toBeInViewport({ ratio: 1 });
+  const popup = page.waitForEvent('popup');
+  await help.click();
+  const guide = await popup;
+  await expect(guide).toHaveURL(exportGuide);
+  await guide.close();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
 });
 
 test('guides work on narrow screens without the planner or JavaScript', async ({ browser, baseURL }) => {
@@ -47,6 +69,17 @@ test('guides work on narrow screens without the planner or JavaScript', async ({
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
+  await page.goto(exportGuide);
+  await expect(page).toHaveTitle('How to Export & Import Builds in PoE 2 – Build Planner');
+  const shortcut = page.getByRole('link', { name: /Upload it to GGG/ });
+  await expect(shortcut).toHaveAttribute('href', upload);
+  await expect(shortcut).toBeInViewport();
+  const contents = page.getByRole('navigation', { name: 'On this page' });
+  for (const id of ['steps', 'console', 'phone', 'windows', 'included', 'help']) {
+    await contents.locator(`a[href="#${id}"]`).click();
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+  }
+  await expect(page.locator('#phone a[target="_blank"]')).toHaveAttribute('href', upload);
   await page.getByRole('link', { name: 'All guides' }).click();
   await page.getByRole('link', { name: 'Weapon sets', exact: true }).click();
   await page.locator('summary').click();

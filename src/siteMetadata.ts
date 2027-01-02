@@ -1,4 +1,5 @@
 export const SUPPORT_URL = 'https://ko-fi.com/poe2planner';
+export const GGG_UPLOAD_URL = 'https://pathofexile2.com/my-account/builds/upload';
 export const PLANNER_DESCRIPTION = 'Plan your PoE 2 build on mobile or desktop. Explore the passive tree, compare weapon sets, find Timeless Jewel seeds and export to the in-game Build Planner.';
 
 export function pageMetadata(version: string) {
@@ -12,7 +13,7 @@ export function pageMetadata(version: string) {
     WEAPON_GUIDE_TITLE: `PoE 2 (${version}) – How to Allocate Weapon Set Points`,
     WEAPON_GUIDE_DESCRIPTION: "Can't spend your weapon set points? Learn how to allocate and refund passives, switch between weapon sets and unlock Weapon Set 3 with Master at Arms.",
     EXPORT_GUIDE_TITLE: 'How to Export & Import Builds in PoE 2 – Build Planner',
-    EXPORT_GUIDE_DESCRIPTION: 'Export your passive tree as a .build file and import it into the in-game PoE 2 Build Planner. Upload it to your GGG account or use the Windows folder.',
+    EXPORT_GUIDE_DESCRIPTION: 'Create a PoE 2 .build file for the in-game Build Planner. Learn how to import on PC, find downloads on your phone and follow guides on Xbox or PS5.',
     JEWEL_GUIDE_TITLE: `PoE 2 Timeless Jewel Calculator & Seed Finder (${version})`,
     JEWEL_GUIDE_DESCRIPTION: 'Find Heroic Tragedy and Undying Hate seeds for the notables you want. Check your jewel, compare rolls and find the best socket on your passive tree.',
     EVISCERATE_GUIDE_TITLE: `PoE 2 Eviscerate Master at Arms Build (${version})`,

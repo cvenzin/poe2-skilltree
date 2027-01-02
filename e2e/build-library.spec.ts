@@ -68,6 +68,11 @@ test('download a named two-set build and restore both branches from the link ins
   await dialog.getByRole('button', { name: 'Download build' }).click();
   const download = await pending;
   expect(download.suggestedFilename()).toBe('bow-and-spear-1.0.1.build');
+  const status = dialog.getByRole('status');
+  await expect(status).toContainText(`Download started for ${download.suggestedFilename()}`);
+  await expect(status).toContainText('from your downloads');
+  await dialog.getByLabel('Build name').fill('A different name');
+  await expect(status).not.toContainText(download.suggestedFilename());
   const build: GggBuild = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(build.name).toBe('Bow and Spear');
   expect(build.passives).toHaveLength(15);

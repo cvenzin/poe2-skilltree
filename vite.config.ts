@@ -3,14 +3,14 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_VERSION } from './src/data/versions.ts'
-import { pageMetadata, SUPPORT_URL } from './src/siteMetadata.ts'
+import { GGG_UPLOAD_URL, pageMetadata, SUPPORT_URL } from './src/siteMetadata.ts'
 import { sitemapDates } from './scripts/sitemap.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
   define: Object.fromEntries(
-    Object.entries({ SUPPORT_URL, TREE_PATCH: DEFAULT_VERSION, ...pageMetadata(DEFAULT_VERSION) })
+    Object.entries({ GGG_UPLOAD_URL, SUPPORT_URL, TREE_PATCH: DEFAULT_VERSION, ...pageMetadata(DEFAULT_VERSION) })
       .map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)]),
   ),
   plugins: [react(), sitemapDates()],

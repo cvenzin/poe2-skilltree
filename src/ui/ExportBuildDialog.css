@@ -46,8 +46,8 @@
   text-decoration: none;
   font-size: var(--font-body);
 }
-.build-export__status:not(:empty), .build-export [role=alert] { margin-top: 12px; }
-.build-export__status { color: var(--ui-success-text); }
+.build-export [role=alert] { margin-top: 12px; }
+.build-export__status { display: block; color: var(--ui-success-text); }
+.build-export__status strong { display: inline-block; max-width: 100%; }
 .build-export [role=note] { border-left: 2px solid var(--edge-highlight); padding-left: 10px; }
 .build-export__hint { color: var(--ui-text-muted); font-size: var(--font-ui); }
-.build-export .ui-dialog-actions { justify-content: center; padding-block: 4px; }

@@ -50,136 +50,164 @@
     <main id="main">
       <article>
         <header class="hero">
-          <h1>Export your passive tree to <span>PoE 2</span></h1>
+          <h1>Import a passive tree into <span>PoE 2</span></h1>
           <img src="%BASE_URL%guides/export-passive-tree.jpg" width="1200" height="1200"
             alt="A gold download arrow surrounded by glowing paths on the PoE 2 passive skill tree." />
-          <p>Export your passive tree as a <code>.build</code> file on desktop or mobile.
-            To import it into the in-game PoE&nbsp;2 Build Planner, upload the file to your GGG account
-            or save it in the Windows <code>BuildPlanner</code> folder.</p>
+          <p>A <code>.build</code> file tells PoE 2’s in-game Build Planner which passives to highlight.
+            You spend the points yourself. Already have a file?
+            <a href="%GGG_UPLOAD_URL%" target="_blank" rel="noopener noreferrer">Upload it to GGG ↗</a>
+            with your game account, then <a href="#activate">select your guide in-game</a>.</p>
         </header>
 
         <nav class="contents" aria-label="On this page">
-          <a href="#steps">Export &amp; upload ↓</a>
+          <a href="#steps">Create a .build file</a>
+          <a href="#console">Xbox &amp; PS5</a>
+          <a href="#phone">From a phone</a>
+          <a href="#windows">PC instructions</a>
           <a href="#included">What’s included</a>
-          <a href="#windows">Windows folder</a>
           <a href="#help">Troubleshooting</a>
         </nav>
 
         <section id="steps" aria-labelledby="steps-title">
-          <h2 id="steps-title">From your browser to the game</h2>
+          <h2 id="steps-title">Create a .build file and upload it</h2>
           <div class="walkthrough">
             <ol class="steps">
               <li>
                 <h3>Plan your passive tree</h3>
-                <p>Open the <a href="%BASE_URL%" target="_blank" rel="noopener">PoE 2 planner</a>.
-                  On a phone, tap <strong>Build</strong> at the top left to open the toolbar.
-                  Choose your class and, optionally, an ascendancy.</p>
-                <p>Hover over a node to preview its path, then click to allocate it.
-                  On a touchscreen, tap once to preview and again to allocate.</p>
-                <p>For separate paths, enable <strong>Weapon Sets</strong> and choose <strong>Main</strong>,
-                  <strong>Set 1</strong> or <strong>Set 2</strong>. Manifold Master also unlocks <strong>Set 3</strong>
-                  and a Weapon Mastery for each set.</p>
-                <p>To plan gems, open <strong>Skills &amp; supports</strong> below <strong>My builds</strong>.
-                  Choose your skills and supports, then select <strong>Save skills</strong> before exporting.</p>
+                <p>Open the <a href="%BASE_URL%" target="_blank" rel="noopener">PoE 2 planner ↗</a>.
+                  On a phone, tap <strong>Build</strong> at the top left. Choose your class and, optionally, an ascendancy.</p>
+                <p>On a phone, close the toolbar. Tap a passive once to preview its path and again to allocate it.
+                  With a mouse, hover to preview and click to allocate.</p>
+                <p>Need an example? Follow the <a href="%BASE_URL%guides/passive-skill-tree/">eight-point Ranger walkthrough</a>.</p>
               </li>
               <li>
                 <h3>Choose “Export to PoE 2”</h3>
-                <p>Allocate at least one passive. At the bottom of the toolbar, choose <strong>Export to PoE 2</strong>.
-                  Check the class and game patch at the top of the dialog.</p>
+                <p>Once you’ve allocated at least one passive, choose <strong>Export to PoE 2</strong>
+                  at the bottom of the toolbar. On a phone, tap <strong>Build</strong> to reopen it.</p>
+                <p>The adjacent <strong>Share</strong> button copies a link for this website.</p>
               </li>
             </ol>
             <figure>
-                <a class="screenshot-link" href="%BASE_URL%guides/export-toolbar.webp" target="_blank" rel="noopener"
-                  aria-label="View toolbar screenshot at full size (opens in a new tab)">
+              <a class="screenshot-link" href="%BASE_URL%guides/export-toolbar.webp" target="_blank" rel="noopener"
+                aria-label="View toolbar screenshot at full size (opens in a new tab)">
                 <img src="%BASE_URL%guides/export-toolbar.webp" width="424" height="560"
-                  alt="Build planner with Skills &amp; supports below My builds and Export to PoE 2 beside Share." loading="lazy" decoding="async" />
-                </a>
-                <figcaption>The export button sits beside Share. Select the image to enlarge it.</figcaption>
-              </figure>
+                  alt="Build toolbar with Export to PoE 2 beside Share at the bottom." loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Check the game patch before exporting. Select the image to enlarge it.</figcaption>
+            </figure>
           </div>
           <div class="walkthrough">
             <ol class="steps" start="3">
               <li>
                 <h3>Download the build file</h3>
-                <p>Enter a name you’ll recognize in-game and choose <strong>Download build</strong>.
-                  Save the file in Files or Downloads and keep its <code>.build</code> extension.</p>
+                <p>Give the guide a name you’ll recognize in-game and choose <strong>Download build</strong>.
+                  Keep the <code>.build</code> extension. The filename includes the tree version.</p>
               </li>
-              <li>
-                <h3>Upload the file to your GGG account</h3>
-                <p>Choose <strong>Open GGG upload page</strong> in the dialog or
-                  <a href="https://pathofexile2.com/my-account/builds/upload" target="_blank" rel="noopener noreferrer">open the official upload page ↗</a>.</p>
-                <p>Sign in with the account you use to play. Choose the downloaded file and follow the upload prompts.
-                  On a phone, look in Files or Downloads.</p>
+              <li id="upload">
+                <h3>Upload it to your game account</h3>
+                <p>Choose <strong>Open GGG upload page</strong> or go to
+                  <a href="%GGG_UPLOAD_URL%" target="_blank" rel="noopener noreferrer">Builds → Upload Build ↗</a>.
+                  Sign in with the account you play on. Select the downloaded file and submit it.</p>
+                <p>Downloading alone leaves the file on your device. On Windows you can also
+                  <a href="#windows">use the local folder</a>.</p>
               </li>
-              <li>
-                <h3>Select your guide in the game</h3>
-                <p>Open Path of Exile 2 and choose your guide in the Build Planner.
-                  Follow the planned path as you spend points and choose attribute bonuses in-game.</p>
+              <li id="activate">
+                <h3>Select the guide in-game</h3>
+                <p>Open <strong>Passive Skills</strong>, open <strong>Build Planner</strong> and select the name you entered.
+                  Follow the highlighted path as you level up.</p>
+                <p>See <a href="#console">console options</a> or
+                  <a href="https://www.youtube.com/watch?v=272uflC8bPg&amp;t=36s">GGG’s PC demonstration</a>.</p>
               </li>
             </ol>
-            <figure class="dialog-figure">
-                <a class="screenshot-link" href="%BASE_URL%guides/export-dialog.webp" target="_blank" rel="noopener"
-                  aria-label="View export dialog screenshot at full size (opens in a new tab)">
-                <img src="%BASE_URL%guides/export-dialog.webp" width="492" height="694"
-                  alt="Export dialog with a note about the planner link above Download build and an Open GGG upload page link below." loading="lazy" decoding="async" />
-                </a>
-                <figcaption>Download first, then open GGG’s upload page. Select the image to enlarge it.</figcaption>
-              </figure>
+            <figure>
+              <a class="screenshot-link" href="%BASE_URL%guides/export-dialog.webp" target="_blank" rel="noopener"
+                aria-label="View export dialog screenshot at full size (opens in a new tab)">
+                <img src="%BASE_URL%guides/export-dialog.webp" width="492" height="650"
+                  alt="Export dialog showing Download build above Open GGG upload page." loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Use the filename shown after starting the download to find the right file on GGG’s website.</figcaption>
+            </figure>
           </div>
         </section>
 
-        <section id="included" aria-labelledby="included-title">
-          <h2 id="included-title">What does the export include?</h2>
-          <p>The file contains the following parts of your passive tree.</p>
+        <section id="console" class="reading" aria-labelledby="console-title">
+          <h2 id="console-title">Using the Build Planner on Xbox and PS5</h2>
+          <p><strong>Following someone else’s guide?</strong> If the creator provides a GGG subscription link,
+            open it and confirm the subscription on GGG’s website. The guide and its updates load when you sign in
+            to the game. <a href="https://www.youtube.com/watch?v=272uflC8bPg&amp;t=25s">GGG confirms subscriptions on PC and consoles</a>.</p>
+          <p><strong>Using your own tree?</strong> GGG shows how to
+            <a href="https://www.youtube.com/watch?v=272uflC8bPg&amp;t=48s">upload a personal build</a>.
+            We haven’t confirmed that personal uploads appear on both consoles or which controller buttons open the list.</p>
+          <p>To try it, open <a href="%GGG_UPLOAD_URL%" target="_blank" rel="noopener noreferrer">GGG’s upload page ↗</a>
+            and sign in with the account you play on.</p>
           <ul>
-            <li>Your shared passives and the branches for Set 1 and Set 2.</li>
-            <li>Your selected ascendancy and its allocated passives, when chosen.</li>
-            <li>Recommendations for attribute bonuses you explicitly selected. Unspecified nodes have no recommendation.</li>
-            <li>Recommendations for ascendancy variants and Weapon Mastery assignments.</li>
-            <li>The build name and a link back to your complete planned tree.</li>
+            <li><strong>Xbox Series X|S</strong> — choose <strong>Xbox Live</strong> at sign-in.</li>
+            <li><strong>PS5</strong> — choose <strong>PlayStation Network</strong> at sign-in.</li>
           </ul>
-          <p><strong>Using Set 3?</strong> Open the link inside the file to see that branch.
-            <a href="https://www.pathofexile.com/developer/docs/game#buildplanner">GGG’s documented format</a>
-            supports shared passives and the first two weapon sets. The link preserves all three sets and your exact choices.</p>
-          <p><strong>Where are my gems?</strong> The planner link inside the <code>.build</code> file preserves your gem plan.
-            Open that link and choose <strong>Skills &amp; supports</strong> to see which supports you paired with each skill.
-            Importing the file into PoE 2 won’t add gem recommendations to your in-game guide.</p>
-          <p><strong>Short on points in game?</strong> Check <a href="%BASE_URL%#endgame" target="_blank" rel="noopener">Point budget</a>
-            in the planner. The link saves your selections for <a href="%BASE_URL%guides/campaign-rewards/#endgame">Martyr of the First Edict
-            and Olroth’s Boon</a>. You still need to claim those points on your character.</p>
-          <p>The export also leaves out gear and leveling stages.
-            Download a new file and upload it again when you want to take later edits into the game.</p>
+          <p>Submit your <code>.build</code> file, then look for your guide under <strong>Passive Skills → Build Planner</strong>
+            on the console. The local folder method is for PC only.</p>
+        </section>
+
+        <section id="phone" class="reading" aria-labelledby="phone-title">
+          <h2 id="phone-title">Can I do this from a phone without a PC?</h2>
+          <p>You can plan your tree and start a download in a mobile browser. To try uploading from the same phone,
+            <a href="%GGG_UPLOAD_URL%" target="_blank" rel="noopener noreferrer">open GGG’s upload page ↗</a>,
+            sign in with your game account and choose the file you saved.</p>
+          <ul>
+            <li><strong>iPhone or iPad</strong> — open <a href="https://support.apple.com/en-us/102440">Files → Browse → Downloads</a>.
+              Check iCloud Drive if you don’t see Downloads.</li>
+            <li><strong>Android</strong> — in Chrome, check
+              <a href="https://support.google.com/chrome/answer/95759?co=GENIE.Platform%3DAndroid&amp;hl=en">More → Downloads</a>
+              for the filename, then look in Downloads in the file picker.</li>
+          </ul>
+          <p><strong>File greyed out?</strong> We haven’t verified the full upload on iPhone or Android.
+            If you can’t select the file, use <strong>Share</strong> in the planner, open that link on a computer and export again there.
+            You’ll still need the game on PC or console to follow the guide.</p>
         </section>
 
         <section id="windows" class="callout" aria-labelledby="windows-title">
-          <p class="eyebrow">Alternative for Windows players</p>
-          <h2 id="windows-title">Use a local BuildPlanner folder</h2>
-          <p>If you play on Windows, you can place your downloaded <code>.build</code> file in
-            the game’s local <code>BuildPlanner</code> folder instead of uploading it.</p>
+          <h2 id="windows-title">Import on PC</h2>
+          <p>Use the <a href="#upload">account upload</a> or, on Windows, put your <code>.build</code> file
+            in the local <code>BuildPlanner</code> folder. You’ll usually find it under Documents.</p>
           <pre><code>C:/Users/Name/Documents/My Games/Path of Exile 2/BuildPlanner</code></pre>
-          <p>Replace <code>Name</code> with your Windows user folder. This is GGG’s documented
-            default location. Your Documents folder may be somewhere else, for example under OneDrive.</p>
-          <p>GGG says the game detects changes in this folder. See the
-            <a href="https://www.pathofexile.com/developer/docs/game#buildplanner">official Build Planner documentation</a>
-            for file locations and the account-based alternative.</p>
+          <p>Replace <code>Name</code> with your Windows user folder. If you use OneDrive, check where
+            Windows stores your Documents. The game detects file changes in this folder.</p>
+          <p>Open <strong>Passive Skills</strong>. With a mouse, click the blue <strong>Build Planner</strong>
+            icon at the top left and choose your build from the dropdown.</p>
+          <p>On SteamOS, use the separate path in
+            <a href="https://www.pathofexile.com/developer/docs/game#buildplanner">GGG’s file location guide</a>.</p>
+        </section>
+
+        <section id="included" aria-labelledby="included-title">
+          <h2 id="included-title">What does this planner export?</h2>
+          <p>The in-game guide includes your build name, shared passives, <a href="%BASE_URL%guides/weapon-set-points/">weapon sets 1 and 2</a>
+            and your selected ascendancy and its passives. Chosen attribute bonuses, ascendancy variants and Weapon Mastery
+            assignments appear as recommendations. You still make the choices in-game.</p>
+          <p><strong>Where are Set 3 and my gems?</strong> Open the planner link inside the file to see
+            the third branch, skills and supports, campaign rewards and any saved Timeless Jewel plan.
+            <a href="https://www.pathofexile.com/developer/docs/game#buildplanner">GGG’s documented format</a>
+            covers two weapon sets. This exporter leaves out native gem recommendations, gear and leveling stages.</p>
+          <p><strong>Short on points?</strong> Check <a href="%BASE_URL%#endgame" target="_blank" rel="noopener">Point budget</a>
+            and claim the <a href="%BASE_URL%guides/campaign-rewards/#endgame">campaign rewards</a> you counted on.</p>
         </section>
 
         <section id="help" aria-labelledby="help-title">
-          <h2 id="help-title">Troubleshooting your export</h2>
+          <h2 id="help-title">Troubleshooting imports</h2>
+          <h3>Can I paste a Path of Building code?</h3>
+          <p>Path of Building (PoB) is a separate tool. GGG’s uploader needs a <code>.build</code> file.
+            A PoB code or this website’s Share link won’t work there. To follow a shared tree, open its link and
+            choose <strong>Export to PoE 2</strong>.</p>
           <h3>Why is “Download build” disabled?</h3>
-          <p>Allocate at least one passive and enter a build name that is not blank.
-            If an error appears after downloading is attempted, follow its message and try again.</p>
-          <h3>Where is the file on my phone?</h3>
-          <p>Check your browser’s downloads list and your Files or Downloads app.
-            Save the file to your device before selecting it on GGG’s upload page.
-            The filename ends in <code>.build</code> and includes the tree version.</p>
-          <h3>Does a Share link work as an in-game import?</h3>
-          <p>The <strong>Share</strong> button creates a link that opens your tree in this website.
-            To use the tree in-game, choose <strong>Export to PoE 2</strong> and download the <code>.build</code> file.</p>
-          <h3>Why can’t I find the guide in-game?</h3>
-          <p>Check that you uploaded the file to the account you use to play and completed the website’s prompts.
-            For a local Windows import, check the folder and confirm the file ends in <code>.build</code>,
-            rather than <code>.build.txt</code>. Use a tree version that matches the game you are playing.</p>
+          <p>Allocate at least one passive and enter a name. If the file is missing or you can’t select it,
+            check the <a href="#phone">phone instructions</a>.</p>
+          <h3>Why can’t I find my guide in-game?</h3>
+          <p>Check that you submitted the file on the account you play on, then look for the build name in
+            <a href="#activate">Passive Skills → Build Planner</a>. For a local import, check the
+            <a href="#windows">Windows folder</a> and make sure the file ends in <code>.build</code>
+            instead of <code>.build.txt</code>. Check that your tree version matches the game.</p>
+          <h3>Will edits appear automatically?</h3>
+          <p>Only subscribed guides receive automatic updates from their creators. After editing your own tree,
+            download a fresh file and upload it again or replace the local copy.</p>
         </section>
 
         <nav class="contents related" aria-label="More guides">

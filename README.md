@@ -204,15 +204,22 @@ and compatibility details.
 
 ### Export to the in-game Build Planner
 
-Open the toolbar and choose **Export to PoE 2**. Name the build, then tap
-**Download build** and save the `.build` file to Files or Downloads on your device.
-Tap **Open GGG upload page**, sign in, and select the file you just downloaded.
-Then select the guide in the game's Build Planner; points are still allocated in-game.
+Open **Build**, allocate at least one passive and choose **Export to PoE 2**.
+Name the build and choose **Download build**. The dialog shows the filename
+when the download starts. Choose **Open GGG upload page**, sign in with your
+game account and submit the saved file. On Windows you can also use the
+local `BuildPlanner` folder. In **Passive Skills**, select the guide in
+**Build Planner** and spend your points in-game.
+
+The dialog links to the [import guide](https://poe2planner.app/guides/export-to-poe2/).
+GGG confirms subscriptions on PC and console. Personal uploads on each console,
+controller shortcuts and the full iPhone and Android upload flows remain unverified.
 
 The file contains your passive tree, ascendancy (when selected), and weapon-set
 assignments. It uses GGG's [Build Planner format](https://www.pathofexile.com/developer/docs/game#buildplanner)
 and includes a link back to the planned tree. Export runs locally in your browser.
-Gear, gems, and leveling stages are outside this planner's scope.
+This export omits gear, gem recommendations and leveling stages. The embedded
+planner link retains planned skills and supports, campaign rewards and a saved jewel.
 
 Attribute travel-node choices are included as recommendations on the relevant
 nodes; you still choose the bonus in-game. See [attribute selection](docs/attribute-selection.md)
