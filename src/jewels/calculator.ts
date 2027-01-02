@@ -3,6 +3,7 @@ import { passiveVisibility, type VisibilityContext } from '../interaction/passiv
 import type { Bonus, WeightedBonus } from './kalguur';
 import { attributeTribute, smallTribute } from './abyss';
 import { families, familyFor, JEWEL_VERSION, keystones, ordinarySocket, type Family, type JewelPlan } from './plan';
+import { placeOverrides, withAdditions } from './desecration';
 import { JewelRandom } from './random';
 
 export const RADIUS = 1260;
@@ -66,11 +67,16 @@ export function calculate(site: Site, plan: JewelPlan): Map<string, Bonus> {
   const { notables } = families[family];
   const hidden = hiddenSeed(plan.seed, site.index, rng, family);
   const changes = new Map<string, Bonus>();
+  const overrides = family === 'uh' && plan.mods ? placeOverrides(site.key, hidden, rng, plan.mods) : undefined;
   for (const n of site.nodes) {
-    changes.set(n.key, n.keystone ? keystones[plan.leader] : notables[replacement(n.skill, hidden, rng, notables)]!);
+    const bonus = n.keystone ? keystones[plan.leader] :
+      overrides?.get(n.skill) ?? notables[replacement(n.skill, hidden, rng, notables)]!;
+    changes.set(n.key, bonus);
   }
   if (family === 'uh') {
-    for (const n of site.small) changes.set(n.key, n.attribute ? attributeTribute : smallTribute);
+    const attribute = withAdditions(attributeTribute, plan.mods);
+    const small = withAdditions(smallTribute, plan.mods);
+    for (const n of site.small) changes.set(n.key, n.attribute ? attribute : small);
   }
   return changes;
 }

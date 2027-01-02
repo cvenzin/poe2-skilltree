@@ -1,10 +1,13 @@
 import type { Bonus } from './kalguur';
+import { isOverride } from './desecration';
 import { abyssal, kalguuran, tones } from './emblems';
 
 const emblems = new Map(Object.entries({ ...kalguuran, ...abyssal }));
 const star = ['star', 'sun', 'M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z'] as const;
 
 export function iconFor(bonus: Bonus) {
+  if (isOverride(bonus)) return { shape: 'desecrated', color: tones.wild,
+    path: 'M12 1L16 8 23 5 20 16 12 23 4 16 1 5 8 8ZM5 11Q12 6 19 11Q12 22 5 11ZM12 9L10 12 12 15 14 12Z' };
   const [shape, tone, path] = emblems.get(bonus.name)
     ?? (/mana/i.test(bonus.stats.join(' ')) ? abyssal['Creature of Magic'] : star);
   return { shape, color: tones[tone], path };

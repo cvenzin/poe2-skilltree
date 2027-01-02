@@ -16,6 +16,7 @@ import BestSocket from '../src/ui/jewels/BestSocket';
 import { firstVisit, rememberVisit } from '../src/ui/jewels/introduction';
 import SocketMap from '../src/ui/jewels/SocketMap';
 import Trade from '../src/ui/jewels/Trade';
+import { defaultTrade } from '../src/jewels/trade';
 import NodeTooltip from '../src/ui/NodeTooltip';
 import Toolbar from '../src/ui/Toolbar';
 
@@ -125,7 +126,7 @@ it('distinguishes existing matches, bonuses on a socket path and over-budget alt
 
 it('opens the socket filter with fixed jewel details and a loading status', () => {
   const sites = jewelSites(data, { allocated: new Set(), ascendancyId: null });
-  const html = render(<BestSocket data={data} sites={sites} plan={jewel} filter="fire" onFilter={vi.fn()} onChoose={vi.fn()} />);
+  const html = render(<BestSocket data={data} sites={sites} plan={jewel} order="build" onOrder={vi.fn()} filter="fire" onFilter={vi.fn()} onChoose={vi.fn()} />);
   expect(html).toContain('Seed 955 · Medved');
   expect(html).toContain('Checking socket paths');
   expect(html).toContain('Clear filter');
@@ -194,10 +195,26 @@ it('renders all ordinary socket map choices and describes the selected keystone'
 
 it('starts the trade batch at the selected seed and omits the batch for the last seed', () => {
   const seeds = [377, 955, 1000];
-  const html = render(<Trade seed={955} seeds={seeds} leader="Medved" />);
+  const html = render(<Trade plan={jewel} seeds={seeds} settings={defaultTrade} onChange={vi.fn()} />);
   expect(html).toContain('These 2 seeds');
   expect(html).toContain('955 · 1000');
-  expect(render(<Trade seed={1000} seeds={seeds} leader="Olroth" />)).not.toContain('These');
+  expect(html).not.toContain('Desecrated modifiers');
+  expect(render(<Trade plan={{ seed: 1000, leader: 'Olroth' }} seeds={seeds} settings={defaultTrade} onChange={vi.fn()} />)).not.toContain('These');
+});
+
+it('prefills both Undying Hate links and allows clearing all minimums without changing the item', () => {
+  const plan = { seed: 79, leader: 'Amanamu', mods: ['tribute4', 'armour3'] } as const;
+  const props = { plan, seeds: [79, 80, 81], onChange: vi.fn() };
+  const settings = { ...defaultTrade, any: true };
+  const html = render(<Trade {...props} settings={settings} />);
+  expect(html).toContain('These 2 seeds');
+  expect(html).toContain('2 active');
+  expect(html.match(/desecrated\.stat_1119086588/g)).toHaveLength(2);
+  expect(html.match(/desecrated\.stat_970480050/g)).toHaveLength(2);
+  const cleared = render(<Trade {...props} settings={{ ...settings, filters: [] }} />);
+  expect(cleared).not.toContain('desecrated.stat_');
+  expect(cleared).toContain('Add desecrated modifier');
+  expect(plan.mods).toEqual(['tribute4', 'armour3']);
 });
 
 it('shows temporary effects and saved socket status without treating a plan as equipped', () => {

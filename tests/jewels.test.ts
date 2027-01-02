@@ -10,7 +10,7 @@ import { findSeeds, matchesRule } from '../src/jewels/finder';
 import { parseItem, parseJewel, reconcileJewel } from '../src/jewels/plan';
 import { JewelRandom } from '../src/jewels/random';
 import { buildOptions, desiredBonuses } from '../src/jewels/bonusSearch';
-import { rankSockets, socketRolls, socketRoutes } from '../src/jewels/socketRanking';
+import { rankSockets, socketRolls, socketRoutes, type SocketRoute } from '../src/jewels/socketRanking';
 import { proposeNodeEdit, type ProposalState } from '../src/interaction/nodeActions';
 import { notables } from '../src/jewels/kalguur';
 import { jewelChanges, visiblePreview } from '../src/jewels/view';
@@ -49,6 +49,28 @@ it('unions desired bonus alternatives without double counting the same notable',
   expect(desiredBonuses('Scorched Earth, scorched earth', options)?.size).toBe(1);
   const wanted = desiredBonuses('Scorched Earth, cold damage', options)!;
   expect([...wanted].map(row => row.name)).toEqual(expect.arrayContaining(['Scorched Earth', 'Winter Forest']));
+});
+
+it('ranks identical copies within route tiers and highlights just one matching effect', () => {
+  const [fire, mana, cold] = [notables[0]!, notables[1]!, notables[2]!];
+  const paths = new Map<string, SocketRoute>();
+  function candidate(key: string, bonuses: typeof notables[number][], status: SocketRoute['status']) {
+    paths.set(key, { main: 0, ascendancy: 0, status, added: [] });
+    return { site: { ...site, key }, tribute: undefined,
+      rolls: bonuses.map((bonus, i) => ({ key: String(i), allocated: i === 0, bonus })) };
+  }
+  const rolls = [
+    candidate('mixed', [mana, fire, fire, mana, cold], 'allocated'),
+    candidate('repeat', [cold, fire, fire, fire], 'available'),
+    candidate('costly', [mana, mana, mana, mana], 'budget'),
+  ];
+  const wanted = new Set([fire, mana]);
+  expect(rankSockets(rolls, paths, wanted)[0]!.site.key).toBe('mixed');
+  const ranked = rankSockets(rolls, paths, wanted, 'copies');
+  expect(ranked.map(r => r.site.key)).toEqual(['repeat', 'mixed', 'costly']);
+  expect(ranked[0]!.matches.map(r => r.key)).toEqual(['1', '2', '3']);
+  expect(ranked[1]!.matches.map(r => r.bonus)).toEqual([mana, mana]);
+  expect(rankSockets(rolls, paths, new Set([mana]), 'copies').map(r => r.site.key)).toEqual(['mixed', 'costly']);
 });
 
 it('costs sockets using actual Main routes even when previewing a weapon set', () => {

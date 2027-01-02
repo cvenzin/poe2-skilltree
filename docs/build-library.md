@@ -14,6 +14,11 @@ A saved [Timeless Jewel](timeless-jewels.md) on 1.0.1 also counts as populated.
 The optional `jewel` field and `ht=socket,seed,leader` (Heroic Tragedy)
 or `uh=socket,seed,leader` (Undying Hate) share parameter survive
 duplication, undo and reload, including while the socket is unallocated.
+Undying Hate may include up to four ordered `mods` entries. Build and preview links
+append the same validated codes after the leader, for example
+`uh=60735,20173,Ulaman,tribute4,armour3,n19,n3`. Codes `n1` to `n25` use the override ID.
+Additive codes include their roll, for example `tribute2`. The clipboard
+text is never stored. Links without modifiers retain the original format.
 A patch copy reports if the target tree cannot keep the plan.
 **Share jewel** creates a separate `#jewel=1.0.1,socket,seed,leader` preview.
 It carries no build or filter data. The planner consumes the fragment once,

@@ -87,6 +87,13 @@
 .tj-tribute summary { color: var(--ui-rune); font-size: var(--font-label); }
 .tj-tribute summary small { margin-left: auto; }
 .tj-tribute p { margin: 0 0 6px; }
+.tj-tribute:has(.tj-mod-editor[open]) .tj-note { display: none; }
+.tj-panel .tj-mod-editor[open] { padding-bottom: 0; }
+.tj-mod-editor > :is(.tj-mod-slot, label) { margin-bottom: 6px; }
+.tj-mod-editor .tj-heading small { margin-left: 0; }
+.tj-mod-editor select { width: 100%; min-width: 0; }
+.tj-mod-slot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px; }
+.tj-mod-slot > select { width: 5rem; }
 .tj-panel .ui-field { max-width: 100%; }
 .tj-panel .tj-rule .ui-field { width: 78px; }
 @media (max-width: 640px) { main:has(.tj-panel) .site-info { display: none; } }
@@ -148,6 +155,21 @@
 .tj-trade[open] { width: 100%; }
 .tj-trade summary { justify-content: flex-end; gap: 6px; font-size: var(--font-label); }
 .tj-trade select { width: 100%; }
+.tj-trade-mods { border-block: 1px solid var(--ui-divider); margin-bottom: 8px; }
+.tj-trade-mods summary { justify-content: flex-start; }
+.tj-trade-mods summary small { margin-left: auto; color: var(--ui-text-stat); }
+.tj-trade-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem auto; align-items: center; gap: 6px;
+  color: var(--ui-text-title); font-size: var(--font-label);
+}
+.tj-trade-row + :is(.tj-trade-row, select) { margin-top: 5px; }
+.tj-trade-row .ui-close { width: var(--toolbar-control-height); height: var(--toolbar-control-height); }
+.tj-trade-note { display: block; margin-bottom: 8px; }
+.tj-batches { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.tj-batches small { font-variant-numeric: tabular-nums; }
+.tj-panel .tj-batches .ui-button { padding-inline: 4px; color: var(--ui-rune); }
+.tj-panel .tj-batches .tj-sample { margin-left: auto; }
+.tj-batches .tj-manual { min-width: 0; }
 .tj-guide { font-size: var(--font-hint); text-align: center; padding-block: 10px; }
 .tj-check { display: flex; align-items: center; gap: 7px; min-height: var(--toolbar-control-height); }
 .tj-check input { width: 18px; height: 18px; accent-color: var(--ui-rune); }

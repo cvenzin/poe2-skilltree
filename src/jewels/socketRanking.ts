@@ -4,6 +4,8 @@ import { buildPathingContext } from '../interaction/pathingContext';
 import { proposeNodeEdit, type ProposalState } from '../interaction/nodeActions';
 import { frontierForMode } from '../state/allocation';
 import { allocationBudgetError, countBudgets } from '../state/budgets';
+import { tributeTotal } from './abyss';
+import { isOverride } from './desecration';
 import { calculate, type Site } from './calculator';
 import type { JewelPlan } from './plan';
 import type { Bonus } from './kalguur';
@@ -49,24 +51,50 @@ export function socketRolls(sites: Site[], plan: Omit<JewelPlan, 'socket'>, buil
     const bonuses = calculate(site, { ...plan, socket: site.key });
     const rolls = site.nodes.filter(n => !n.keystone).map(({ key }) =>
       ({ key, bonus: bonuses.get(key)!, allocated: allocated.has(key) }));
-    return { site, rolls };
+    const tribute = plan.mods ? tributeTotal(bonuses, allocated).total : undefined;
+    if (plan.mods) rolls.sort((a, b) => Number(isOverride(b.bonus)) - Number(isOverride(a.bonus)));
+    return { site, rolls, tribute };
   });
 }
 
+export type SocketOrder = 'build' | 'copies';
+
+type Roll = ReturnType<typeof socketRolls>[number]['rolls'][number];
+
+function coverage(rolls: Roll[], route: SocketRoute) {
+  const owned = rolls.filter(r => r.allocated);
+  const along = rolls.filter(r => !r.allocated && route.added.includes(r.key));
+  const nearby = rolls.filter(r => !r.allocated && !route.added.includes(r.key));
+  return { owned, along, nearby, matches: [...owned, ...along, ...nearby] };
+}
+
+// Compare each final notable separately, even when a stat search matches several.
+function mostCopies(rolls: Roll[], route: SocketRoute) {
+  const groups = new Map<Bonus, Roll[]>();
+  for (const roll of rolls) {
+    const group = groups.get(roll.bonus);
+    if (group) group.push(roll);
+    else groups.set(roll.bonus, [roll]);
+  }
+  return [...groups.values()].map(group => coverage(group, route)).sort((a, b) =>
+    b.matches.length - a.matches.length || b.owned.length - a.owned.length ||
+    b.along.length - a.along.length || a.matches[0]!.bonus.name.localeCompare(b.matches[0]!.bonus.name))[0]!;
+}
+
 export function rankSockets(sockets: ReturnType<typeof socketRolls>, routes: Map<string, SocketRoute>,
-  desired?: ReadonlySet<Bonus>) {
-  return sockets.flatMap(({ site, rolls }) => {
+  desired?: ReadonlySet<Bonus>, order: SocketOrder = 'build') {
+  const copies = order === 'copies';
+  return sockets.flatMap(({ site, rolls, tribute }) => {
     const route = routes.get(site.key)!;
     const matches = rolls.filter(r => !desired || desired.has(r.bonus));
     if (!matches.length) return [];
-    const owned = matches.filter(r => r.allocated);
-    const along = matches.filter(r => !r.allocated && route.added.includes(r.key));
-    const nearby = matches.filter(r => !r.allocated && !route.added.includes(r.key));
+    const result = copies ? mostCopies(matches, route) : coverage(matches, route);
     const tier = route.status === 'unreachable' ? 2 : route.status === 'budget' ? 1 : 0;
-    return [{ site, route, tier, owned, along, nearby, matches: [...owned, ...along, ...nearby] }];
-  }).sort((a, b) => a.tier - b.tier || b.owned.length - a.owned.length ||
+    return [{ site, route, tier, tribute, ...result }];
+  }).sort((a, b) => a.tier - b.tier ||
+    (copies ? b.matches.length - a.matches.length : 0) || b.owned.length - a.owned.length ||
     Number(b.route.status === 'allocated') - Number(a.route.status === 'allocated') ||
-    (desired ? b.along.length - a.along.length : 0) ||
+    (desired || copies ? b.along.length - a.along.length : 0) ||
     (a.route.main + a.route.ascendancy) - (b.route.main + b.route.ascendancy) ||
     b.matches.length - a.matches.length || a.site.label.localeCompare(b.site.label));
 }

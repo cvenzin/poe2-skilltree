@@ -1,5 +1,5 @@
 // Game data © Grinding Gear Games. Sources and table order in docs/timeless-jewels.md.
-export interface Bonus { name: string; stats: string[]; additive?: boolean }
+export interface Bonus { name: string; stats: string[]; additive?: boolean; tribute?: number }
 
 export type WeightedBonus = Bonus & { weight: number };
 

@@ -62,26 +62,80 @@ bonuses and add +3 Tribute. To keep the tree readable, the rings and change
 list focus on notables and keystones. Inspect other passives on the tree
 or expand the Tribute row to see the breakdown for Main plus the current set.
 The estimate applies the 20% increases from allocated copies of Disciple of
-Darkness. It excludes external modifiers, item-specific desecrated stats
-and forced notable overrides. The item parser reads only seed and leader.
+Darkness after adding Tribute from attribute modifiers. External sources of
+Tribute are excluded. Pasting English item text reads up to four desecrated
+modifiers. The Tribute disclosure lists them. Inspect the passives
+for their combined stats. A green eye marks a desecrated notable. Its text
+includes Tribute thresholds, which are not simulated as character stats.
+
+**Tribute → Edit modifiers** edits the preview directly. Offer the five attribute
+and thirteen small-passive options with their legal rolls and the two ordered
+notable slots. Changing a bonus starts at its minimum roll. Removing the first
+notable promotes the second. Clearing all slots restores the base preview.
+Editing resets the trade minimums and refreshes highlights for a finder group.
+Only saving commits edits to the build.
+
+A socket change retains the modifiers and recalculates placement. Typing or
+stepping to a seed, accepting a finder result or switching family clears them.
+A temporary finder trial ignores the modifiers and Back restores them.
+The seed finder uses base rolls only. Trade can filter numeric modifiers.
+
+The [reveal order](https://www.poe2wiki.net/wiki/Undying_Hate#Desecrated_modifiers)
+is one attribute bonus, one small-passive bonus, then two notable replacements.
+The [1.0.1 modifier data](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9d981c8b27698ed06b5815693a1ec5e5b85d35ee/src/Data/ModVeiled.lua)
+uses separate `historic_abyss_jewel_1` and `historic_abyss_jewel_2` pools for
+the first two rolls. Enforce these capacities on paste, restore and link
+import. Keep partial previews, including older links with just the notables.
+Preserve the order of the two replacements. Reject an unknown Conquered line
+or an overfilled pool instead of dropping individual rolls.
+
+### Reproducing desecrated placements
+
+The 18 additive modifiers follow [PoE2DB](https://poe2db.tw/us/Undying_Hate).
+The 25 notable overrides use the order, hashes, stats and original passive
+stat inputs from the 1.0.1 [LegionPassives.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9d981c8b27698ed06b5815693a1ec5e5b85d35ee/src/Data/TimelessJewelData/LegionPassives.lua).
+Download that file and run `node scripts/gen-desecration.mjs path/to/LegionPassives.lua`
+from the project root. The generator verifies the file digest and combines
+the data with the local GGG export. Review the digest, radius, stat inputs,
+stable link codes and fixtures before updating.
+
+For each socket, precompute the stat sum and skill IDs in single-precision
+distance order with group and within-group order breaking ties. Use all
+eligible positions before filtering out unavailable passives. Only visible,
+unlocked positions can receive a displayed or ranked effect. The first
+override determines the random draw and the second determines an offset.
+See [Path of Building’s implementation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9d981c8b27698ed06b5815693a1ec5e5b85d35ee/src/Modules/TimelessJewel.lua),
+[reference cases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9d981c8b27698ed06b5815693a1ec5e5b85d35ee/spec/System/TestTimelessJewel_spec.lua)
+and [license](../public/pob-license.txt). Tests in `tests/desecration.test.ts`
+cover these placements and item round-trips.
 
 ## Compare sockets for an owned jewel
 
 **Find best socket** fixes the seed and leader. Filter by a replacement name
 or stat, or leave the field blank to include all rolled notables. Each socket
 uses the planner's Main allocation proposal, even in weapon-set mode.
+For pasted Undying Hate modifiers, the filter and counts use final rolls
+including the item's overrides. Cards show Tribute from current allocations
+without adding hypothetical route passives.
 The path calculation runs in short slices and is reused while filtering.
 Counts distinguish existing allocated matches in Main plus the active set,
 matches that the socket route itself adds, and remaining matches nearby.
 Main and ascendancy point deltas cover only the path to the socket.
 Over-budget routes and unreachable sockets appear after usable candidates.
 
-Within each group prefer allocated matches, then an already allocated socket.
+**Allocated first** is the default. Within each group prefer allocated matches,
+then an already allocated socket.
 With a filter, break ties by matches along the route, cost and total matches.
 Comma-separated terms match any listed effect and each node counts once.
 Without one, prefer cheaper routes before total coverage. Ties use socket
 labels. Rank by notable coverage only. Evaluate keystones, Tribute, and bonuses
 lost on replaced passives in the resulting preview before saving.
+
+**Most copies** compares identical final rolls after applying the filter.
+Show one notable per socket, breaking equal counts by allocated copies, then
+copies on the route and then name. Keep the same route tiers, sort each by
+copy count before the usual tie breakers, and highlight all copies of the
+chosen notable. The sort persists during the session until the family changes.
 
 ## Finder
 
@@ -126,11 +180,37 @@ be satisfied by the same passive. Results count each matching node once,
 then group by socket, total hits and allocated hits. Groups with more
 allocated hits appear first. The leader determines the keystone independently.
 
+## Trade filters
+
+Both jewel families use **Instant Buyout and In Person** (`status.option = "available"`)
+for single seeds, batches and Any leader searches.
 Trade links use exact seed alternatives with a minimum of one matching
 filter. Batches start at the selected seed and include up to nine numbers
 for one leader. Any leader includes up to three Heroic Tragedy seeds or two Undying Hate seeds. Review the [stat IDs](https://www.pathofexile.com/api/trade2/data/stats)
 and [league list](https://www.pathofexile.com/api/trade2/data/leagues)
 in `src/jewels/trade.ts` when updating leagues. No trades are executed.
+
+The batch arrows partition the selected result group before and after the
+preview seed. Either end may contain a short batch. Navigation changes only
+the batch link. Choosing a seed or toggling Any leader resets the starting
+point. Switching layouts or closing More keeps the current batch.
+**Copy all seeds** copies the whole group in order, separated by commas,
+with a selectable field if clipboard access fails.
+
+For Undying Hate, **Trade → Desecrated modifiers** accepts one attribute
+minimum, one small-passive minimum and a modifier count from one to four.
+Hide a group once selected and offer it again when its filter is removed. The 18 additive filters use GGG's `desecrated.stat_*` IDs and the
+same roll ranges as the item parser. **Modifier count** uses
+`pseudo.pseudo_number_of_desecrated_mods`. Send all minimums in a separate
+`and` group so no modifier can satisfy a seed alternative. The same filters
+apply to individual seeds, batches and Any leader.
+
+Pasted, saved and shared items prefill additive minimums. Items with three
+or four rolls also prefill the count minimum. Named notable
+overrides have no trade filter. List them in a reminder to check the item.
+Filter edits belong to the open panel and never affect the preview, the
+finder, saved builds or shared links. Opening a different item resets the
+minimums. Closing More on a phone preserves them for the current session.
 
 ## Calculation and sources
 

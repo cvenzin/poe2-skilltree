@@ -9,6 +9,7 @@ export interface JewelPreview {
   socket: string;
   seed?: number;
   leader: Leader;
+  mods?: JewelPlan['mods'];
   highlights: readonly string[];
   left: number;
   bottom: number;
@@ -23,7 +24,7 @@ export interface JewelPreview {
 
 // Automatic finder previews are temporary. Keep the player's input and saved build intact.
 export function visiblePreview(preview: JewelPreview | null) {
-  return preview?.trial ? { ...preview, ...preview.trial } : preview;
+  return preview?.trial ? { ...preview, ...preview.trial, mods: undefined } : preview;
 }
 
 const empty = new Map<string, Bonus>();
@@ -39,6 +40,7 @@ export function jewelChanges(state: AppState, data: TreeData) {
   if (!plan?.seed || (!state.jewelPreview && !allocation.shared.has(plan.socket))) return empty;
   const cached = cache.get(data);
   if (cached?.plan.socket === plan.socket && cached.plan.seed === plan.seed && cached.plan.leader === plan.leader &&
+    cached.plan.mods === plan.mods &&
     cached.allocation === allocation && cached.ascendancy === ascendancyId) return cached.changes;
   const site = jewelSites(data, { allocated: allAllocated(allocation), ascendancyId }).find(s => s.key === plan.socket);
   const changes = site ? calculate(site, { ...plan, seed: plan.seed }) : empty;

@@ -3,6 +3,7 @@ import type { TreeData } from '../../data/types';
 import { bucketOf, type Allocation } from '../../state/allocation';
 import type { Bonus } from '../../jewels/kalguur';
 import type { JewelPreview } from '../../jewels/view';
+import { isOverride } from '../../jewels/desecration';
 import BonusIcon from './BonusIcon';
 
 interface Props {
@@ -29,7 +30,7 @@ export default function JewelChanges({ data, allocation, keys, changes, preview,
           <span>{base.name}{bucket && ' · ' + (bucket === 'shared' ? 'Main' : 'Set ' + bucket.slice(-1))}</span>
           <strong><BonusIcon bonus={bonus} />{hit && '★ '}{bonus.name}</strong>
         </summary>
-        <div className="tj-stats">{bonus.stats.join(' · ')}</div>
+        <div className="tj-stats">{isOverride(bonus) && 'Desecrated · '}{bonus.stats.join(' · ')}</div>
         <small>Replaces {base.stats?.map(stripStatsMarkup).join(' · ')}</small>
         {!base.isKeystone && <button type="button" className="tj-sample" onClick={() => update({ target: key })}>
           Find seeds for {base.name} →

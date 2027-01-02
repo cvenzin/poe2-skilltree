@@ -42,17 +42,19 @@ export const notables: WeightedBonus[] = [
   {"name":"Barbed Allegiance","stats":["+0.5% to Thorns Critical Hit Chance per 50 Tribute","2% increased Thorns damage per 10 Tribute"],"weight":100},
 ];
 
-export const smallTribute: Bonus = { name: 'Tribute', stats: ['+5 to Tribute'] };
-export const attributeTribute: Bonus = { name: 'Tribute', stats: ['+3 to Tribute'], additive: true };
+export const smallTribute: Bonus = { name: 'Tribute', tribute: 5, stats: ['+5 to Tribute'] };
+export const attributeTribute: Bonus = { name: 'Tribute', tribute: 3, stats: ['+3 to Tribute'], additive: true };
 
 export function tributeTotal(changes: ReadonlyMap<string, Bonus>, allocated: ReadonlySet<string>) {
-  let small = 0, attributes = 0, disciples = 0;
+  let base = 0, small = 0, attributes = 0, disciples = 0;
   for (const [key, bonus] of changes) {
     if (!allocated.has(key)) continue;
-    if (bonus === smallTribute) small++;
-    if (bonus === attributeTribute) attributes++;
+    if (bonus.tribute) {
+      base += bonus.tribute;
+      if (bonus.additive) attributes++;
+      else small++;
+    }
     if (bonus === notables[0]) disciples++;
   }
-  const base = small * 5 + attributes * 3;
   return { small, attributes, disciples, total: Math.floor(base * (100 + disciples * 20) / 100) };
 }

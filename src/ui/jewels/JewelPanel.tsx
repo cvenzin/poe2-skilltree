@@ -3,21 +3,25 @@ import type { TreeData } from '../../data/types';
 import { allAllocated, frontierForMode } from '../../state/allocation';
 import { useStore } from '../../state/store';
 import { matchesRule } from '../../jewels/finder';
+import type { SocketOrder } from '../../jewels/socketRanking';
 import BestSocket from './BestSocket';
 import JewelGoals, { JewelArt } from './JewelGoals';
 import { firstVisit } from './introduction';
 import JewelChanges from './JewelChanges';
 import JewelInputs from './JewelInputs';
 import SocketMap from './SocketMap';
-import PreviewLink from './PreviewLink';
+import CopyAction from './CopyAction';
+import { jewelLink } from '../../jewels/link';
+import { isOverride } from '../../jewels/desecration';
 import { calculate, jewelSites } from '../../jewels/calculator';
-import { families, familyFor, parseItem, validSeed, type Family, type Leader } from '../../jewels/plan';
+import { encodeJewel, families, familyFor, parseItem, validSeed, type Family, type JewelPlan } from '../../jewels/plan';
 import type { Bonus } from '../../jewels/kalguur';
 import Tribute from './Tribute';
 import type { JewelPreview } from '../../jewels/view';
 import type { ResultGroup, Rule } from '../../jewels/finder';
 import ControlIcon from '../ControlIcon';
 import Finder from './Finder';
+import { defaultTrade } from '../../jewels/trade';
 import Trade from './Trade';
 import './JewelPanel.css';
 
@@ -43,7 +47,9 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
   const site = sites.find(s => s.key === preview.socket)!;
   const [page, setPage] = useState<'goals' | 'best' | 'effects' | 'more' | undefined>(() =>
     !mobile && !preview.seed && !preview.target && firstVisit() ? 'goals' : undefined);
+  const [order, setOrder] = useState<SocketOrder>('build');
   const [filter, setFilter] = useState('');
+  const [settings, setSettings] = useState(defaultTrade);
   const [search, setFinder] = useState(false);
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   const [map, setMap] = useState(false);
@@ -56,7 +62,8 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
   const panel = useRef<HTMLElement>(null);
   const compare = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const { socket, seed, leader } = preview;
+  const { socket, seed, leader, mods } = preview;
+  const plan = useMemo(() => seed ? { socket, seed, leader, mods } : undefined, [socket, seed, leader, mods]);
   const family = familyFor(leader);
   const { notables, min, max, example, name } = families[family];
   const picking = mobile && (!!preview.target || page === 'effects');
@@ -70,13 +77,13 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
   // A different socket rolls different passives even for the same number.
   if (group && group.result.socket !== socket) setGroup(undefined);
   const seeds = group?.result.seeds;
-  const changes = useMemo(() => seed ? calculate(site, { socket, seed, leader }) : new Map<string, Bonus>(),
-    [site, socket, seed, leader]);
+  const changes = useMemo(() => plan ? calculate(site, plan) : new Map<string, Bonus>(), [site, plan]);
   const keys = site.nodes.map(n => n.key).filter(k => changes.has(k)).sort((a,b) =>
     Number(allocated.has(b)) - Number(allocated.has(a)) ||
-    Number(preview.highlights.includes(b)) - Number(preview.highlights.includes(a)));
+    Number(preview.highlights.includes(b)) - Number(preview.highlights.includes(a)) ||
+    Number(isOverride(changes.get(b)!)) - Number(isOverride(changes.get(a)!)));
   const equipped = allocated.has(socket);
-  const same = saved && saved.socket === socket && saved.seed === seed && saved.leader === leader;
+  const same = saved && plan && encodeJewel(saved) === encodeJewel(plan);
   const modeLabel = mode === 'shared' ? 'Main' : 'Set ' + mode.slice(-1);
   useLayoutEffect(() => {
     const el = panel.current!;
@@ -96,37 +103,43 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
     const highlights = matchKeys(site, value, only);
     update({ trial: { seed: value, highlights }, inspected: undefined });
   }
-  function matchKeys(next: typeof site, value: number, only: boolean) {
-    return [...calculate(next, { socket: next.key, seed: value, leader })].filter(([key, n]) =>
+  function matchKeys(next: typeof site, value: number, only: boolean, modifiers?: readonly string[]) {
+    return [...calculate(next, { socket: next.key, seed: value, leader, mods: modifiers })].filter(([key, n]) =>
       matchesRule(rules, key, notables.findIndex(row => row === n)) && (!only || allocated.has(key))).map(([key]) => key);
   }
   function chooseSeed(value: number, result = group) {
     const next = sites.find(s => s.key === result?.result.socket) ?? site;
-    const plan = { socket: next.key, seed: value, leader };
+    setSettings({ ...settings, batchPage: 0, filters: mods ? undefined : settings.filters });
+    const nextPlan = { socket: next.key, seed: value, leader, mods: undefined };
     const highlights = matchKeys(next, value, !!result?.only);
     setInput(String(value));
     setError('');
-    update({ ...plan, highlights, trial: undefined, inspected: undefined });
+    update({ ...nextPlan, highlights, trial: undefined, inspected: undefined });
   }
-  function changeFamily(next: Family, value?: number, nextLeader: Leader = families[next].leader) {
+  function changeFamily(next: Family, item?: Omit<JewelPlan, 'socket'>) {
     setGroup(undefined);
+    setSettings(defaultTrade);
     setRules([]);
     setFilter('');
+    setOrder('build');
     if (page === 'best') setPage(undefined);
-    setInput(String(value ?? ''));
+    setInput(String(item?.seed ?? ''));
     setError('');
-    update({ trial: undefined, seed: value, leader: nextLeader, highlights: [], inspected: undefined, pins: [], target: undefined });
+    update({ trial: undefined, seed: item?.seed, leader: item?.leader ?? families[next].leader, mods: item?.mods,
+      highlights: [], inspected: undefined, pins: [], target: undefined });
   }
 
   function enter(value: string) {
     const item = parseItem(value);
-    if (item && familyFor(item.leader) !== family) return changeFamily(familyFor(item.leader), item.seed, item.leader);
+    if (item && familyFor(item.leader) !== family) return changeFamily(familyFor(item.leader), item);
+    if (mods || item) setSettings({ ...settings, filters: undefined });
     const number = item?.seed ?? (/^\d{1,5}$/.test(value.trim()) ? Number(value) : 0);
     const valid = validSeed(number, family);
     setInput(item ? String(number) : value.length < 12 ? value.trim() : '');
-    setError(valid || !value ? '' : /\D/.test(value.trim()) ? 'Paste the English item text or enter its number.' : 'Seed range ' + range + '.');
+    setError(item === null ? 'Check the English item text. Undying Hate allows one attribute bonus, one small-passive bonus and two notable replacements.' :
+      valid || !value ? '' : /\D/.test(value.trim()) ? 'Paste the English item text or enter its number.' : 'Seed range ' + range + '.');
     setGroup(undefined);
-    update({ seed: valid ? number : undefined, leader: item?.leader ?? leader, highlights: [], inspected: undefined });
+    update({ seed: valid ? number : undefined, leader: item?.leader ?? leader, mods: item?.mods, highlights: [], inspected: undefined });
   }
   function exitRanking() {
     setPage(undefined);
@@ -149,8 +162,8 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
   }
 
   function save() {
-    if (!seed) return;
-    useStore.getState().setJewel({ socket, seed, leader });
+    if (!plan) return;
+    useStore.getState().setJewel(plan);
     close();
   }
 
@@ -177,10 +190,11 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
     </>;
   }
 
-  const trade = seed && <Trade key={family} seed={seed} seeds={seeds} leader={leader} />;
+  const trade = plan && <Trade key={family} plan={plan} seeds={seeds} settings={settings} onChange={setSettings} />;
   const guide = <a className="tj-guide" target="_blank" rel="noopener noreferrer" href={import.meta.env.BASE_URL + 'guides/timeless-jewels/'}>Timeless jewel guide ↗</a>;
   const extraActions = <>
-    {seed && <PreviewLink key={socket + leader + seed} plan={{ socket, seed, leader }} />}
+    {plan && <CopyAction key={encodeJewel(plan)} preview value={() => jewelLink(plan, location.origin)}
+      label="Share jewel" manualLabel="Copy this preview link" title="Copy this jewel and socket without your build" />}
     {saved && <button type="button" className="ui-button" onClick={() => { useStore.getState().setJewel(); close(); }}>Remove {saved.seed}</button>}
   </>;
   const compareButton = <button ref={compare} className="tj-sample" type="button" onClick={e => {
@@ -216,8 +230,8 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
         showTab(next);
         requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>(next ? '.tj-search' : '#tj-seed')?.focus());
       }} />}
-      {page === 'best' && seed && <BestSocket data={data} sites={sites} plan={{ socket, seed, leader }}
-        filter={filter} onFilter={setFilter} onChoose={selectSocket} />}
+      {page === 'best' && plan && <BestSocket data={data} sites={sites} plan={plan}
+        order={order} onOrder={setOrder} filter={filter} onFilter={setFilter} onChoose={selectSocket} />}
       {!page && !preview.target && <div className="tj-socket">
         <label className="toolbar-field">{!mobile && <span>Socket · {equipped ? 'Allocated' : 'Unallocated'}</span>}
           <select className="ui-field" aria-label="Jewel socket" value={socket}
@@ -233,6 +247,7 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
       {map && <SocketMap data={data} sites={sites} allocated={allocated} selected={socket}
         onChoose={selectSocket} onClose={() => setMap(false)} />}
       <div className="tj-section" hidden={!finder || (!!page && !picking)}>
+        {mods && !picking && <small>Find seeds checks base rolls only. Returning to preview keeps your item.</small>}
         <Finder mobile={mobile} picking={picking} onPick={open => open ? setPage('effects') : back()}
           active={finder && (!page || picking)} trial={preview.trial?.seed} onTrial={trial} actions={finder ? actions : null} key={family} data={data} family={family} target={preview.target}
           onTarget={target => update({ target, inspected: target })} sites={sites} site={site} allocated={allocated} mode={modeLabel} rules={rules}
@@ -266,7 +281,11 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
             {mobile && compareButton}
           </div>
           {!mobile && <div className="tj-tools">{compareButton}{trade}</div>}
-          {family === 'uh' && <Tribute changes={changes} allocated={allocated} mode={modeLabel} />}
+          {family === 'uh' && <Tribute key={seed} mods={mods} changes={changes} allocated={allocated} mode={modeLabel}
+            onMods={next => {
+              setSettings({ ...settings, filters: undefined });
+              update({ mods: next, inspected: undefined, highlights: group ? matchKeys(site, seed, group.only, next) : [] });
+            }} />}
           <JewelChanges keys={keys} changes={changes} allocation={allocation} data={data} preview={preview} update={update} />
         </>}
       </div>

@@ -33,6 +33,7 @@ export default function SocketCard({ result, current, filtered, onChoose }: Read
     <span className="tj-card-count"><b>{owned.length} allocated</b>
       {!!along.length && ' · ' + along.length + ' on path'}
       {!!nearby.length && ' · ' + nearby.length + ' nearby'}
+      {result.tribute != null && ' · ' + result.tribute + ' Tribute'}
       <span className={tier ? 'ui-warning' : ''}>{routeLabel(route)}</span>
     </span>
     <span className="tj-rolls"><BonusIcon bonus={matches[0]!.bonus} />

@@ -82,7 +82,7 @@ export default function EffectOptions({ family, mobile, exact, showResults, exam
         return option([id], n.name, <>
           <BonusIcon bonus={n} />
           <span><strong>{n.name}</strong><span className="tj-stats">{n.stats.join(' · ')}</span></span>
-          <small title="Approximate chance per notable">{(100 * n.weight / total).toFixed(1)}%</small>
+          <small title="Approximate chance per notable">{(100 * families[family].notables[id]!.weight / total).toFixed(1)}%</small>
         </>);
       })}
     </div>}

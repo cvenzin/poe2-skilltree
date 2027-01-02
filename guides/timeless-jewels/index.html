@@ -103,10 +103,14 @@
         </section>
         <section id="best-socket">
           <h2>Where should I socket a Timeless Jewel I already own?</h2>
-          <p>Enter your jewel’s number and leader, then choose <strong>Find best socket</strong>.
+          <p>Paste the full item text or enter the number and leader, then choose <strong>Find best socket</strong>.
             Type a stat or notable to compare the same jewel across the tree. Separate alternatives with
             a comma to count either effect, for example <em>Scorched Earth, cold damage</em>. Heroic Tragedy
             955 rolls Scorched Earth in 20 of the 60 sockets on a fresh 1.0.1 tree.</p>
+          <p>Leave <strong>Allocated first</strong> selected to favour your current route. Choose
+            <strong>Most copies</strong> to see which notable appears most often in each socket. Leave the search
+            blank to discover any repeated notable, or type <em>Scorched Earth</em> to look for extra copies
+            of that effect. Tap a result to highlight every copy of the notable shown on its card.</p>
           <p><strong>Allocated</strong> counts matching notables you already have in Main and your selected
             weapon set. <strong>On path</strong> shows matches you would take on the way to the socket.
             <strong>Nearby</strong> matches need additional points. The cost shown covers the route to the
@@ -146,15 +150,36 @@
                 Two more Tribute would bring Unfiltered Brutality to its next threshold. Open the image to zoom in.</figcaption>
             </figure>
           </div>
+          <h3>How do desecrated modifiers change Undying Hate?</h3>
+          <p>Undying Hate can have up to four desecrated modifiers. The first adds a bonus to conquered
+            attribute passives. The second adds a bonus to conquered small passives. The third and fourth
+            each replace one conquered notable. Keep those two lines in item order because swapping them
+            can change where they land.</p>
+          <p>Paste the full English item into the seed field. Expand <strong>Tribute</strong> to check
+            the modifiers. A roll of +2 Tribute per attribute passive takes the example above from
+            18 to 20 Tribute. Inspect a small or attribute passive on the tree to see its extra stats.</p>
+          <p>To try a roll by hand, enter the seed and leader, then open <strong>Tribute → Edit modifiers</strong>.
+            Choose the attribute and small-passive bonuses and adjust their values. Select the first notable
+            before the second. You can leave unknown bonuses blank or edit a pasted item. The preview updates
+            as you go. <strong>Clear all</strong> restores the base rolls for this seed.</p>
+          <p>Try all four rolls in the
+            <a href="%BASE_URL%#jewel=1.0.1,60735,20173,Ulaman,tribute4,armour3,n19,n3" target="_blank" rel="noopener">Undying Hate 20173 example ↗</a>.
+            Each small passive grants 3% increased Armour. Look for the green eyes where Catapult becomes
+            Certain Hand and Wasting becomes Unburdened Shadow. Expand either row to check the Tribute required.
+            This socket has no attribute passives. Switch to socket 45196 to see the +4 Tribute roll
+            bring each attribute passive to 7 Tribute.</p>
+          <p>Choose <strong>Find best socket</strong> and type <em>Certain Hand</em> to see where it lands
+            in each socket. The Tribute shown counts your current allocations in Main and the selected
+            weapon set. Entering a new seed or stepping to another seed clears the modifiers.</p>
           <h3>Find another seed with the same notable</h3>
           <p>Open <strong>Find seeds</strong> and choose <strong>Try 2 × Unfiltered Brutality</strong>,
             then <strong>Find matching seeds</strong>.
             At socket 45196, with the allocated filter off, 2,194 seeds give at least two copies.
             The gold rings show which nodes you’d need to take. Enable <strong>Only allocated nodes</strong>
             to check your existing path. On phones, open <strong>Filters</strong> to find it.</p>
-          <p><strong>Check the item before trading.</strong> The calculator shows the base rolls and
-            Tribute from your tree. Desecrated modifiers can add stats or override a notable.
-            These item-specific changes are separate from the seed and are omitted from the preview and search.</p>
+          <p><strong>Check the item before trading.</strong> Find seeds uses base rolls only.
+            You can <a href="#trade">filter trade listings by desecrated stats</a>.
+            Paste the listed item to check whether it replaces a notable you want.</p>
           <h3>Which Undying Hate leader should you pick?</h3>
           <p>The leader changes only the keystone in range. Choose a socket covering a keystone
             to compare its full effects in the preview.</p>
@@ -230,16 +255,38 @@
           <h2>Share a jewel, check trade listings and save your plan</h2>
           <p>On phones, open <strong>More (•••)</strong> in Preview for sharing and trade.</p>
           <p>Choose <strong>Share jewel</strong> (the link icon) to copy a temporary preview.
-            It includes the tree version, socket, seed and leader. Your build and search filters stay private.
+            It includes the tree version, socket, seed, leader and any pasted desecrated modifiers. Your build and search filters stay private.
             The recipient can close the preview to return to their build.</p>
           <p>Open <strong>Trade</strong> in the preview. Choose your league and search for
-            one seed or a group of alternatives. Use <strong>Any leader</strong> only if the keystone change
+            one seed or a group of alternatives. Searches open with <strong>Instant Buyout and In Person</strong>
+            selected on the trade site. Use <strong>Any leader</strong> only if the keystone change
             suits your build. Check the listed item’s number, leader and socket preview before you buy.</p>
-          <p><strong>Save to build</strong> records the socket, seed and leader. Saving costs no points.
+          <p>After choosing a group in <strong>Find seeds</strong>, open <strong>Trade</strong>.
+            The first batch starts at your previewed seed. Use the arrows below the links to browse earlier
+            or later batches without changing the preview. The seed link always searches for the previewed
+            number. When the batch contains other seeds, a second link searches those numbers together.</p>
+          <p>Choose <strong>Copy all seeds</strong> to copy the entire group as a comma-separated list,
+            including numbers outside the current batch. Each trade search covers up to nine numbers for one
+            leader. With <strong>Any leader</strong>, it covers up to three for Heroic Tragedy or two for Undying Hate.</p>
+          <h3>Filter Undying Hate listings by desecrated modifiers</h3>
+          <p>Open <strong>Trade → Desecrated modifiers</strong> and choose <strong>+ Add modifier</strong>.
+            Choose one attribute bonus and one small-passive bonus, or either one alone. Set <strong>Tribute ≥ 4</strong>
+            and <strong>Armour ≥ 3%</strong> to require both bonuses on the same jewel. Tribute applies to
+            each conquered attribute passive and Armour to each conquered small passive.</p>
+          <p>Try this <a href="%BASE_URL%#jewel=1.0.1,45196,79,Amanamu,tribute4,armour3" target="_blank" rel="noopener">two-filter example ↗</a>.
+            Add <strong>Modifier count ≥ 4</strong> to require both notable replacements as well.
+            Use ≥ 3 for at least one replacement. To change a bonus, remove its filter with × and choose another.</p>
+          <p>Pasting an item or editing its modifiers resets the minimums to the previewed rolls. Three or four rolls also set the count automatically.
+            Filters apply to single seeds and groups of seeds. Changing them leaves your preview and saved build alone.</p>
+          <p>Trade can’t search for a specific replacement such as Certain Hand or where it lands.
+            Paste the full listing into the planner to check it at your socket.</p>
+          <h3>Save and share your build</h3>
+          <p><strong>Save to build</strong> keeps the socket, seed, leader and desecrated modifiers. Saving costs no points.
             The jewel is planned until you allocate the socket. Use <strong>Share</strong> to send the plan
             to someone else. The in-game export links back to the web plan.</p>
           <p class="references">The calculator uses the
-            <a href="https://github.com/FrZRyZe/poe2-timeless-jewels">community-published algorithm</a>
+            <a href="https://github.com/FrZRyZe/poe2-timeless-jewels">community-published algorithm</a>,
+            <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/pull/3194">Path of Building’s desecration research</a>
             and the <a href="https://github.com/grindinggear/poe2-skilltree-export">GGG passive tree export</a>.
             See PoE2DB for <a href="https://poe2db.tw/us/Heroic_Tragedy">Heroic Tragedy</a>
             and <a href="https://poe2db.tw/us/Undying_Hate">Undying Hate</a> item details.

@@ -16,3 +16,5 @@
 .tj-card-count .ui-warning { color: #ffaf8d; }
 .tj-rolls { color: var(--ui-text-stat); overflow-wrap: anywhere; }
 .tj-best input { width: 100%; }
+.tj-best .tj-heading select { width: auto; min-width: 0; color: var(--ui-rune); }
+.tj-best .tj-heading > span { text-align: right; }

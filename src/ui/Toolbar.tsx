@@ -110,7 +110,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
     s.dismissInspection();
     s.clearSearch();
     useStore.setState({ jewelPreview: {
-      socket: key, seed: jewel?.seed, leader: jewel?.leader ?? families.ht.leader, highlights: [], focus: 0,
+      socket: key, seed: jewel?.seed, mods: jewel?.mods, leader: jewel?.leader ?? families.ht.leader, highlights: [], focus: 0,
       left: isMobile ? 0 : 408, bottom: isMobile ? window.innerHeight / 2 : 0,
     } });
   };

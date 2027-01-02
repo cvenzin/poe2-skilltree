@@ -1,5 +1,6 @@
 import type { TreeData } from '../data/types';
 import * as kalguur from './kalguur';
+import { readMods, validMods } from './desecration';
 import * as abyss from './abyss';
 
 export const JEWEL_VERSION = '1.0.1';
@@ -22,6 +23,7 @@ export interface JewelPlan {
   readonly socket: string;
   readonly seed: number;
   readonly leader: Leader;
+  readonly mods?: readonly string[];
 }
 
 export function validSeed(seed: number, family: Family) {
@@ -31,10 +33,23 @@ export function validSeed(seed: number, family: Family) {
 
 export function parseJewel(value: unknown): JewelPlan | undefined {
   if (!value || typeof value !== 'object') return;
-  const { socket, seed, leader } = value as Partial<JewelPlan>;
+  const { socket, seed, leader, mods } = value as Partial<JewelPlan>;
   if (typeof socket !== 'string' || !/^\d{1,5}$/.test(socket) || typeof seed !== 'number' ||
     !leader || !leaders.includes(leader) || !validSeed(seed, familyFor(leader))) return;
-  return { socket, seed, leader };
+  if (mods === undefined) return { socket, seed, leader };
+  if (familyFor(leader) !== 'uh' || !validMods(mods)) return;
+  return { socket, seed, leader, mods: [...mods] };
+}
+
+export function encodeJewel(plan: JewelPlan) {
+  return [plan.socket, plan.seed, plan.leader, ...(plan.mods ?? [])].join(',');
+}
+
+export function decodeJewel(value?: string) {
+  if (!value || value.length > 64) return;
+  const [socket, seed, leader, ...mods] = value.split(',');
+  if (!seed || !/^\d{2,5}$/.test(seed)) return;
+  return parseJewel({ socket, seed: Number(seed), leader, mods: mods.length ? mods : undefined });
 }
 
 export function ordinarySocket(data: TreeData, key: string) {
@@ -49,7 +64,7 @@ export function reconcileJewel(value: unknown, data: TreeData) {
   return undefined;
 }
 
-export function parseItem(text: string) {
+export function parseItem(text: string): Omit<JewelPlan, 'socket'> | null | undefined {
   const heroic = /Remembrancing\s+(\d+)(?:\([\d-]+\))?\s+songworthy deeds by the line of (\w+)\b/i.exec(text);
   const abyssal = /Glorifying the defilement of\s+(\d+)(?:\([\d-]+\))?\s+souls in tribute to (\w+)\b/i.exec(text);
   if (!!heroic === !!abyssal) return;
@@ -57,5 +72,8 @@ export function parseItem(text: string) {
   const family = heroic ? 'ht' : 'uh';
   const seed = Number(match?.[1]);
   const leader = leaders.find(name => name.toLowerCase() === match?.[2]?.toLowerCase());
-  return leader && familyFor(leader) === family && validSeed(seed, family) ? { seed, leader } : undefined;
+  if (!leader || familyFor(leader) !== family || !validSeed(seed, family)) return;
+  const mods = abyssal ? readMods(text) : undefined;
+  if (mods === null) return null;
+  return mods ? { seed, leader, mods } : { seed, leader };
 }

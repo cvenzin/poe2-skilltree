@@ -1,7 +1,7 @@
 import { decodeGemPlan, encodeGemPlan, type GemPlan } from './gemPlan';
 import { parseCampaign, type CampaignPlan } from './campaign';
 import { parseEndgame, type EndgamePoints } from './endgame';
-import { familyFor, JEWEL_VERSION, parseJewel, type JewelPlan } from '../jewels/plan';
+import { decodeJewel, encodeJewel, familyFor, JEWEL_VERSION, type JewelPlan } from '../jewels/plan';
 import { WEAPON_MODES, type WeaponMasteries } from './allocation';
 import { parseMasteries } from './weaponMasteries';
 import type { TreeData } from '../data/types';
@@ -80,7 +80,7 @@ export function encodeShareHash(s: Readonly<ShareHashRaw>): string {
   }
   if (s.campaign) parts.push('q=' + Object.entries(s.campaign).map(([key, id]) => key === String(id) ? key : key + ':' + id).join(','));
   if (s.gems) parts.push(`g=${encodeGemPlan(s.gems)}`);
-  if (s.jewel && s.version === JEWEL_VERSION) parts.push(`${familyFor(s.jewel.leader)}=${s.jewel.socket},${s.jewel.seed},${s.jewel.leader}`);
+  if (s.jewel && s.version === JEWEL_VERSION) parts.push(`${familyFor(s.jewel.leader)}=${encodeJewel(s.jewel)}`);
   if (s.defaultAttribute) parts.push(`ad=${s.defaultAttribute}`);
   return `#${parts.join('&')}`;
 }
@@ -105,10 +105,8 @@ export function decodeShareHash(hash: string): ShareHashRaw | null {
   })));
   const gems = decodeGemPlan(params.get('g'));
   const family = params.has('uh') ? 'uh' : 'ht';
-  const fields = params.get(family)?.split(',');
-  const candidate = version === JEWEL_VERSION && !(params.has('uh') && params.has('ht')) &&
-    fields?.length === 3 && /^\d{2,5}$/.test(fields[1]!)
-    ? parseJewel({ socket: fields[0], seed: Number(fields[1]), leader: fields[2] }) : undefined;
+  const candidate = version === JEWEL_VERSION && !(params.has('uh') && params.has('ht'))
+    ? decodeJewel(params.get(family) ?? undefined) : undefined;
   const jewel = candidate && familyFor(candidate.leader) === family ? candidate : undefined;
   const defaultAttribute = params.get('ad');
   const slots = params.get('wm')?.split(',');
