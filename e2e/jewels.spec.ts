@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { test } from './planner';
+import { jewelGuideTest, test } from './planner';
 
 async function expectAlignedJewelFields(page: Page) {
   const [seed, leader] = await Promise.all([
@@ -151,8 +151,7 @@ test('1.0.0 ignores jewel parameters and offers no jewel controls', async ({ pag
 
 test.describe('mobile jewel sheet', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test('the Undying Hate guide opens a temporary preview with a Tribute breakdown', async ({ page }) => {
-    await page.goto('/guides/timeless-jewels/');
+  jewelGuideTest('the Undying Hate guide opens a temporary preview with a Tribute breakdown', async ({ page }) => {
     const url = await page.getByRole('link', { name: /Try Undying Hate/ }).getAttribute('href');
     await page.goto(url!);
     await expect(page.getByLabel('Jewel seed')).toHaveValue('79');

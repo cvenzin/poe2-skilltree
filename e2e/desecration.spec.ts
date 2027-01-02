@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test } from './planner';
+import { jewelGuideTest, test } from './planner';
 
 const first = 'Glorifying the defilement of 20173 souls in tribute to Ulaman';
 const notable = 'One Conquered Notable Passive Skill becomes Certain Hand';
@@ -66,8 +66,7 @@ test('pastes an owned jewel, compares final rolls and replaces same-seed mods ac
 
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test('edits the guide’s trade minimums without changing the jewel', async ({ page }) => {
-    await page.goto('/guides/timeless-jewels/');
+  jewelGuideTest('edits the guide’s trade minimums without changing the jewel', async ({ page }) => {
     const url = await page.getByRole('link', { name: /two-filter example/ }).getAttribute('href');
     await page.goto(url!);
     const more = page.getByLabel('More jewel actions');
@@ -95,8 +94,7 @@ test.describe('mobile', () => {
     await expect(link).not.toHaveAttribute('href', /desecrated.stat/);
   });
 
-  test('opens the guide example and inspects both overrides', async ({ page }) => {
-    await page.goto('/guides/timeless-jewels/');
+  jewelGuideTest('opens the guide example and inspects both overrides', async ({ page }) => {
     const url = await page.getByRole('link', { name: /Undying Hate 20173/ }).getAttribute('href');
     await page.goto(url!);
     await expect(page.getByText('4 desecrated mods')).toBeVisible();

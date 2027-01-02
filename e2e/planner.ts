@@ -2,8 +2,9 @@ import { expect, test as base, type Page } from '@playwright/test';
 
 type OpenPlanner = (page: Page, url: string) => Promise<void>;
 
-export const test = base.extend<{ openPlanner: OpenPlanner }>({
-  openPlanner: [async ({ page }, use) => {
+export const test = base.extend<{ openPlanner: OpenPlanner; initialPath: string }>({
+  initialPath: ['/', { option: true }],
+  openPlanner: [async ({ page, initialPath }, use) => {
     const errors: string[] = [];
     const open: OpenPlanner = async (target, url) => {
       target.on('pageerror', error => errors.push(error.message));
@@ -15,13 +16,16 @@ export const test = base.extend<{ openPlanner: OpenPlanner }>({
       });
       target.on('requestfailed', request => errors.push(`${request.failure()?.errorText} ${request.url()}`));
       await target.goto(url);
-      await expect(target.locator('canvas')).toBeVisible();
+      if (!url.startsWith('/guides/')) await expect(target.locator('canvas')).toBeVisible();
     };
-    await open(page, '/');
+    await open(page, initialPath);
     await use(open);
     expect(errors, 'Browser errors and failed requests').toEqual([]);
   }, { auto: true }],
 });
+
+// Start on the guide so navigation doesn't cancel the planner's lazy artwork requests.
+export const jewelGuideTest = test.extend({ initialPath: '/guides/timeless-jewels/' });
 
 export function points(page: Page, kind: 'passive' | 'ascendancy' = 'passive') {
   return page.locator(`[data-kind="${kind}"] meter`);
