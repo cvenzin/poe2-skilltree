@@ -1,7 +1,7 @@
 import SkillsButton from './SkillsButton';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { VERSIONS } from '../data/versions';
-import { families, familyFor, JEWEL_VERSION, ordinarySocket } from '../jewels/plan';
+import { families, familyFor, jewelArtUrl, JEWEL_VERSION, ordinarySocket } from '../jewels/plan';
 import ControlIcon from './ControlIcon';
 import { useStore } from '../state/store';
 import type { TreeData } from '../data/types';
@@ -16,6 +16,7 @@ import ExportBuildButton from './ExportBuildButton';
 import AttributeControls from './AttributeControls';
 import TreeVersionNotice from './TreeVersionNotice';
 import BuildLibraryControls from './BuildLibraryControls';
+import BuildPortrait from './BuildPortrait';
 import ClassSelector from './ClassSelector';
 import { changeBuildVersion, type BuildVersionChange } from '../state/buildVersionChange';
 import { useBuildLibrary } from '../state/buildLibrary';
@@ -50,6 +51,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
   // Use the initial viewport only: resizing must not discard an open panel.
   const [expanded, setExpanded] = useState(() => (!isMobile && !justUpdated) || !!isPreviewLink(globalThis.location?.hash));
   const jewel = useStore(s => s.jewel);
+  const jewelFamily = jewel && familyFor(jewel.leader);
   const preview = useStore(s => s.jewelPreview);
   const displayingJewel = !!preview;
   const trigger = useRef<HTMLButtonElement>(null);
@@ -194,7 +196,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
           <button ref={toggleRef} type="button" className="toolbar-toggle"
             aria-label="Open build controls"
             aria-expanded={false} aria-controls="tree-toolbar-content" onClick={toggleExpanded}>
-            <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="24" height="24" alt="" />
+            <BuildPortrait character={ascendancyId ?? className} size={24} />
             <span>Build</span>
             <ControlIcon name="down" size={16} />
           </button>
@@ -219,7 +221,7 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
         event.currentTarget.toggleAttribute('data-search-press', document.activeElement === searchRef.current);
       }}>
       <header className="toolbar-header">
-        <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="32" height="32" alt="" />
+        <BuildPortrait character={ascendancyId ?? className} size={32} />
         <span className="toolbar-title">Build planner</span>
         <button ref={toggleRef} type="button" className="toolbar-close" aria-label="Collapse toolbar"
           aria-expanded={true} aria-controls="tree-toolbar-content" onClick={toggleExpanded}>
@@ -232,8 +234,11 @@ export default function Toolbar({ data, justUpdated, onUpdated }: Readonly<Props
         <div className="build-plans">
           <SkillsButton key={activeId ?? 'draft'} />
           {activeVersion === JEWEL_VERSION && <button type="button" ref={trigger} className="ui-button skills-trigger"
-            onClick={openJewels} aria-label={jewel ? 'Timeless jewels, ' + families[familyFor(jewel.leader)].name + ' ' + jewel.seed : 'Timeless jewels'}>
-            <ControlIcon name="jewel" size={20} />
+            onClick={openJewels} aria-label={jewelFamily ? 'Timeless jewels, ' + families[jewelFamily].name + ' ' + jewel.seed : 'Timeless jewels'}>
+            <span className="plan-icon">
+              {jewelFamily !== 'uh' && <img src={jewelArtUrl('ht')} alt="" />}
+              {jewelFamily !== 'ht' && <img src={jewelArtUrl('uh')} alt="" />}
+            </span>
             {jewel ? 'Jewel · ' + jewel.seed : 'Timeless jewels'}
             <ControlIcon name="next" size={15} />
           </button>}

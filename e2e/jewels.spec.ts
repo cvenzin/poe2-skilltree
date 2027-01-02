@@ -56,6 +56,10 @@ test('preview, find alternatives and share Heroic Tragedy without spending point
   await expect(seed).toHaveValue('377');
   await page.getByRole('button', { name: 'Remove 377' }).click();
   await expect(page).not.toHaveURL(/ht=/);
+  // Removing the saved jewel loads the second icon again. Let it finish before navigating.
+  const pair = page.getByRole('button', { name: 'Timeless jewels', exact: true }).locator('img');
+  await expect(pair).toHaveCount(2);
+  for (const icon of await pair.all()) await expect(icon).not.toHaveJSProperty('naturalWidth', 0);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Timeless jewels', exact: true })).toBeVisible();
 });
@@ -116,6 +120,26 @@ test('pasting switches jewel families, updates trade and restores the right sear
   await page.getByRole('button', { name: 'Find seeds', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Scorched Earth / })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('button', { name: 'Find matching seeds' })).toBeDisabled();
+});
+
+test('switching leaders at Chaos Inoculation loads each keystone artwork', async ({ page }) => {
+  await page.goto('/#jewel=1.0.1,47055,955,Medved');
+  const row = page.locator('summary').filter({ hasText: 'Chaos Inoculation' });
+  const icon = row.locator('img');
+  const leader = page.getByRole('combobox', { name: 'Leader' });
+  for (const [name, file] of [
+    ['Medved', 'KalguuranDexKeystone'], ['Vorana', 'KalguuranStrKeystone'], ['Olroth', 'KalguuranIntKeystone'],
+    ['Amanamu', 'AmanamusDefiance'], ['Kulemak', 'KulemaksSovereignty'], ['Kurgal', 'KurgasAmbition'],
+    ['Tecrod', 'TecrodsBrutality'], ['Ulaman', 'UlamansVision'],
+  ] as const) {
+    if (name === 'Amanamu') {
+      await page.getByLabel('Timeless jewel type').selectOption('uh');
+      await page.getByLabel('Jewel seed').fill('79');
+    }
+    await leader.selectOption(name);
+    await expect(icon).toHaveAttribute('src', '/jewels/effects/' + file + '.webp');
+    await expect(icon).toHaveJSProperty('naturalWidth', 128);
+  }
 });
 
 test('1.0.0 ignores jewel parameters and offers no jewel controls', async ({ page }) => {

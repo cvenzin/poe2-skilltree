@@ -1,93 +1,102 @@
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { jewelArtUrl, type Family } from '../../jewels/plan';
+import { Container, Sprite, Texture } from 'pixi.js';
+import type { AtlasBundle } from '../atlas';
+import type { Family } from '../../jewels/plan';
+import { RADIUS } from '../../jewels/calculator';
 
-const SIZE = 164;
-const DETAIL_PX = 26;
+// DDS padding is asymmetric. Anchor the visible stone in the gold frame's
+// 92-unit opening, preserving the socket sprite's orientation and aspect.
+const sockets = {
+  ht: { name: 'heroic-tragedy', x: 77 / 160, y: 77 / 164, scale: 1 },
+  uh: { name: 'undying-hate', x: 104 / 216, y: 104 / 216, scale: 92 / 128 },
+};
 
-/** A bold silhouette for the overview, phone framing and the first frame
- * while the detailed SVG is loading. Keep the size fixed in tree units. */
-function compactSocket(family: Family) {
-  const g = new Graphics();
-  if (family === 'ht') {
-    g.poly([-80,-51, 0,-18, 80,-51, 58,22, 0,79, -58,22]).fill(0xd9a45f)
-      .circle(0, 0, 60).fill(0x154a9b).stroke({ color: 0xffdf94, width: 8 })
-      .poly([0,-70, 17,-17, 66,0, 17,17, 0,70, -17,17, -66,0, -17,-17]).fill(0xe7ffff);
-  } else {
-    g.poly([-79,-65, 0,-29, 79,-65, 66,23, 0,75, -66,23]).fill(0x795c44)
-      .poly([-78,-19, 0,-51, 78,-19, 51,26, 0,56, -51,26]).fill(0x152321)
-      .poly([-68,-11, 0,-40, 68,-11, 0,45]).fill(0xb6f665)
-      .poly([0,-46, 18,0, 0,49, -18,0]).fill(0x130d1d);
-  }
-  return g;
-}
+// Align the outer stroke with the cutoff, accounting for texture padding.
+const rings = {
+  ht: { names: ['kalguur-ring-1', 'kalguur-ring-2'], anchor: 281.5 / 572, radius: 278 },
+  uh: { names: ['abyss-ring', 'abyss-ring'], anchor: 345.5 / 692, radius: 345 },
+};
 
-/** One pair of lazily rasterized panel illustrations per scene. Zoom changes
- * swap the visible marker only at the detail threshold, without rebuilding rings. */
-export function createJewelLayer(requestRender: () => void) {
+export function createJewelLayer(atlases: Pick<AtlasBundle, 'atlases'>, requestRender: () => void) {
   const layer = new Container();
   layer.eventMode = 'none';
-  const textures = new Map<Family, Texture | null>();
-  let current: { family: Family; compact: Graphics; detail?: Sprite } | undefined;
-  let large = false;
+  const textures = new Map<string, Texture>();
+  const pending = new Map<string, Sprite[]>();
   layer.once('destroyed', () => {
-    for (const texture of textures.values()) texture?.destroy(true);
+    pending.clear();
+    for (const texture of textures.values()) texture.destroy(true);
     textures.clear();
-    current = undefined;
   });
 
-  function refresh() {
-    if (!current || current.compact.destroyed) return;
-    const { compact, family } = current;
-    if (large) load(family);
-    const texture = textures.get(family);
-    if (large && texture && !current.detail) {
-      const sprite = new Sprite(texture);
-      sprite.anchor.set(.5);
-      sprite.position.copyFrom(compact.position);
-      sprite.width = sprite.height = SIZE;
-      sprite.alpha = compact.alpha;
-      current.detail = layer.addChildAt(sprite, layer.getChildIndex(compact));
+  // Share a single request across blend passes and socket changes.
+  function addArt(parent: Container, name: string) {
+    const ready = textures.get(name);
+    const sprite = parent.addChild(new Sprite(ready));
+    sprite.anchor.set(.5);
+    if (ready) return sprite;
+    const loading = pending.get(name);
+    if (loading) {
+      loading.push(sprite);
+      return sprite;
     }
-    if (current.detail) current.detail.visible = large;
-    compact.visible = !large || !current.detail;
-  }
+    pending.set(name, [sprite]);
 
-  function load(family: Family) {
-    if (textures.has(family) || typeof Image === 'undefined') return;
-    textures.set(family, null);
     const image = new Image();
     image.onload = () => {
-      if (layer.destroyed) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.drawImage(image, 0, 0, 256, 256);
-      // Preserve the fine metalwork when a 256px image is drawn at 26–50px.
-      const texture = Texture.from(canvas, true);
+      const targets = pending.get(name);
+      if (!targets) return;
+      pending.delete(name);
+      const texture = Texture.from(image, true);
       texture.source.autoGenerateMipmaps = true;
-      textures.set(family, texture);
-      if (current?.family === family && !current.compact.destroyed && large) {
-        refresh();
-        requestRender();
-      }
+      textures.set(name, texture);
+      const live = targets.filter(sprite => !sprite.destroyed);
+      if (!live.length) return;
+      for (const target of live) target.texture = texture;
+      requestRender();
     };
-    image.src = jewelArtUrl(family);
+    image.onerror = () => pending.delete(name);
+    image.src = `${import.meta.env.BASE_URL}jewels/tree/${name}.webp`;
+    return sprite;
   }
 
   return Object.assign(layer, {
-    placeSocket(family: Family, x: number, y: number, active: boolean) {
-      const compact = layer.addChild(compactSocket(family));
-      compact.position.set(x, y);
-      compact.alpha = active ? 1 : .45;
-      current = { family, compact };
-      refresh();
-    },
-    updateSocketZoom(scale: number) {
-      const detail = scale * SIZE >= DETAIL_PX;
-      if (large === detail) return;
-      large = detail;
-      refresh();
+    requestRender,
+    placeSocket(family: Family, x: number, y: number, active: boolean, showRadius: boolean) {
+      const placement = layer.addChild(new Container());
+      placement.position.set(x, y);
+      placement.alpha = active ? 1 : .45;
+      const aura = placement.addChild(new Container());
+      if (active && family === 'uh') {
+        // A second green pass brightens the game's runes around the eye.
+        for (const tint of [0xffffff, 0x48ffff]) {
+          const halo = addArt(aura, 'abyss-halo');
+          halo.scale.set(.62);
+          halo.blendMode = 'add';
+          halo.tint = tint;
+        }
+      }
+      if (showRadius) {
+        const { names, anchor, radius } = rings[family];
+        for (const [index, name] of names.entries()) {
+          const ring = addArt(aura, name);
+          ring.anchor.set(anchor);
+          ring.scale.set(RADIUS / radius);
+          ring.blendMode = 'add';
+          // Both Abyss slots use the same texture. Stagger the glyphs
+          // around the circumference while keeping both strokes concentric.
+          if (family === 'uh' && index === 1) {
+            ring.angle = 90;
+            ring.alpha = .65;
+          }
+        }
+      }
+
+      const frame = atlases.atlases.get('frame')?.textures.get('frame:JewelFrameAllocated');
+      if (!frame) return;
+      placement.addChild(new Sprite(frame)).anchor.set(.5);
+      const stone = sockets[family];
+      const jewel = addArt(placement, stone.name);
+      jewel.anchor.set(stone.x, stone.y);
+      jewel.scale.set(stone.scale);
     },
   });
 }

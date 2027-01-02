@@ -6,6 +6,7 @@ import { allAllocated, bucketOf } from '../state/allocation';
 import { attributeOptions, attributeRecommendation, type AttributeChoice } from '../state/attributes';
 import { modeName, pathCost } from '../interaction/nodeActions';
 import AttributeRemoval from './AttributeRemoval';
+import AttributeIcon from './AttributeIcon';
 
 export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeData; editor: AttributeEditor }>) {
   const allocation = useStore((s) => s.allocation);
@@ -73,8 +74,9 @@ export default function AttributeDialog({ data, editor }: Readonly<{ data: TreeD
           {options.map(({ choice, override }) => (
             <button key={choice} type="button" className={`ui-button attribute-dialog__option attribute-dialog__option--${choice}`}
               aria-pressed={selected === choice} disabled={!editable} onClick={() => choose(choice)}>
+              <AttributeIcon icon={override.icon} />
               <strong>{override.name}</strong>
-              <span>{attributeRecommendation(override)}</span>
+              <span className="attribute-dialog__bonus">{attributeRecommendation(override)}</span>
             </button>
           ))}
         </div>

@@ -1,7 +1,10 @@
-import { Sprite, Texture } from 'pixi.js';
+import { readFileSync } from 'node:fs';
+import { Rectangle, Sprite, Texture } from 'pixi.js';
 import { afterEach, expect, it, vi } from 'vitest';
+import type { AtlasJson } from '../src/render/atlas';
 import { createJewelLayer } from '../src/render/tree/jewelSocket';
 import { destroyChildren } from '../src/render/tree/nodes';
+import { RADIUS } from '../src/jewels/calculator';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -9,66 +12,97 @@ afterEach(() => {
 });
 
 function setup() {
-  const images: { src: string; onload: () => void }[] = [];
+  const render = vi.fn();
+  const images: { src: string; onload: () => void; onerror: () => void }[] = [];
   vi.stubGlobal('Image', class {
     src = '';
     onload = vi.fn();
+    onerror = vi.fn();
     constructor() { images.push(this); }
   });
-  const drawImage = vi.fn();
-  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ drawImage }) }) });
-  vi.spyOn(Texture, 'from').mockImplementation(() => new Texture());
-  const render = vi.fn();
-  const layer = createJewelLayer(render);
-  return { layer, render, images, drawImage };
+  const from = vi.spyOn(Texture, 'from').mockImplementation(image => new Texture({ label: (image as HTMLImageElement).src }));
+  const { frames } = JSON.parse(readFileSync('public/trees/1.0.1/assets/frame.json', 'utf8')) as AtlasJson;
+  const { w, h } = frames['frame:JewelFrameAllocated']!.frame;
+  const frame = new Texture({ orig: new Rectangle(0, 0, w * 2, h * 2) });
+  const textures = new Map([['frame:JewelFrameAllocated', frame]]);
+  const atlases = new Map([['frame', { name: 'frame', imageUrl: '', textures }]]);
+  const layer = createJewelLayer({ atlases }, render);
+  return { frame, layer, render, images, from };
 }
 
-it('keeps the compact marker until zoomed in, then reuses and frees the detailed art', () => {
-  const { layer, render, images, drawImage } = setup();
-  layer.placeSocket('ht', 123, 456, false);
-  const compact = layer.children[0]!;
-  layer.updateSocketZoom(.1);
-  expect(images).toHaveLength(0);
-  layer.updateSocketZoom(.3);
-  expect(images[0]!.src).toMatch(/jewels\/heroic-tragedy.svg$/);
-  expect(compact.visible).toBe(true);
-  images[0]!.onload();
-  expect(render).toHaveBeenCalledOnce();
-  const detail = layer.children[0] as Sprite;
-  expect(detail).toBeInstanceOf(Sprite);
-  expect(detail.position.x).toBe(123);
-  expect(detail.position.y).toBe(456);
-  expect(detail.alpha).toBe(compact.alpha);
-  expect(detail.alpha).toBeLessThan(1);
-  expect(compact.visible).toBe(false);
-  const texture = detail.texture;
-  layer.updateSocketZoom(.1);
-  expect(compact.visible).toBe(true);
-  expect(detail.visible).toBe(false);
-  layer.updateSocketZoom(.2);
-  expect(detail.visible).toBe(true);
+it.each([
+  ['ht', 'heroic-tragedy', ['kalguur-ring-1', 'kalguur-ring-2'], 278],
+  ['uh', 'undying-hate', ['abyss-ring'], 345],
+] as const)('fits the %s socket sprite in its gold frame and aligns the original rings', (family, item, rings, radius) => {
+  const { frame, layer, render, images, from } = setup();
+  layer.placeSocket(family, 123, 456, true, true);
+  const placement = layer.children[0]!;
+  expect(placement.position).toMatchObject({ x: 123, y: 456 });
+  expect((placement.children[1] as Sprite).texture).toBe(frame);
+  expect(frame.width).toBe(152);
+  const paths = [...(family === 'uh' ? ['abyss-halo'] : []), ...rings, item].map(name => '/jewels/tree/' + name + '.webp');
+  expect(images.map(image => image.src)).toEqual(paths);
+  for (const image of [...images].reverse()) {
+    expect(readFileSync('public' + image.src).toString('ascii', 8, 12)).toBe('WEBP');
+    image.onload();
+  }
+  expect(render).toHaveBeenCalledTimes(paths.length);
+  const jewel = placement.children[2] as Sprite;
+  expect(jewel.texture.label).toBe(paths.at(-1));
+  expect(jewel.scale.x).toBe(jewel.scale.y);
+  expect(jewel.angle).toBe(0);
+  const aura = placement.children[0]!.children as Sprite[];
+  expect([...new Set(aura.map(s => s.texture.label))]).toEqual(paths.slice(0, -1));
+  expect(aura).toHaveLength(family === 'uh' ? 4 : 2);
+  if (family === 'uh') {
+    expect(aura[0]!.texture).toBe(aura[1]!.texture);
+    expect(aura[2]!.texture).toBe(aura[3]!.texture);
+    expect(aura[3]!.angle).toBeCloseTo(90);
+  }
+  for (const ring of aura.slice(-2)) {
+    expect(ring.scale.x * radius).toBeCloseTo(RADIUS);
+    expect(ring.blendMode).toBe('add');
+  }
+  const texture = jewel.texture;
   destroyChildren(layer);
-  layer.placeSocket('ht', 0, 0, true);
-  expect((layer.children[0] as Sprite).texture).toBe(texture);
-  expect(layer.children[0]!.alpha).toBe(1);
-  expect(drawImage).toHaveBeenCalledOnce();
-  expect(images).toHaveLength(1);
+  layer.placeSocket(family, 0, 0, true, false);
+  const saved = layer.children[0]!;
+  expect(saved.children[0]!.children).toHaveLength(family === 'uh' ? 2 : 0);
+  expect((saved.children[2] as Sprite).texture).toBe(texture);
+  expect(images).toHaveLength(paths.length);
   layer.destroy({ children: true });
-  expect(texture.destroyed).toBe(true);
+  for (const result of from.mock.results) expect(result.value.destroyed).toBe(true);
+  expect(frame.destroyed).toBe(false);
 });
 
-it('ignores stale image completions after switching families or destroying the scene', () => {
-  const { layer, images, render, drawImage } = setup();
-  layer.updateSocketZoom(.3);
-  layer.placeSocket('ht', 0, 0, true);
+it('reuses an in-flight request when a dormant jewel moves and ignores late loads after teardown', () => {
+  const { layer, render, images, from } = setup();
+  layer.placeSocket('uh', 0, 0, false, false);
+  expect(layer.children[0]!.alpha).toBeCloseTo(.45);
+  expect(images).toHaveLength(1);
   destroyChildren(layer);
-  layer.placeSocket('uh', 0, 0, true);
-  expect(images[1]!.src).toMatch(/jewels\/undying-hate.svg$/);
+  layer.placeSocket('uh', 10, 10, true, true);
+  expect(images).toHaveLength(3);
   images[0]!.onload();
-  expect(layer.children).toHaveLength(1);
-  expect(layer.children[0]!.visible).toBe(true);
-  layer.destroy({ children: true });
+  expect((layer.children[0]!.children[2] as Sprite).texture.label).toBe(images[0]!.src);
+  destroyChildren(layer);
   images[1]!.onload();
+  expect(render).toHaveBeenCalledOnce();
+  layer.destroy({ children: true });
+  images[2]!.onload();
+  expect(from).toHaveBeenCalledTimes(2);
+  expect(render).toHaveBeenCalledOnce();
+});
+
+it('keeps the gold frame on failure and retries on the next placement', () => {
+  const { frame, layer, render, images } = setup();
+  layer.placeSocket('ht', 0, 0, true, false);
+  images[0]!.onerror();
+  expect((layer.children[0]!.children[1] as Sprite).texture).toBe(frame);
   expect(render).not.toHaveBeenCalled();
-  expect(drawImage).toHaveBeenCalledOnce();
+  destroyChildren(layer);
+  layer.placeSocket('ht', 0, 0, true, false);
+  images[1]!.onload();
+  expect(render).toHaveBeenCalledOnce();
+  layer.destroy({ children: true });
 });

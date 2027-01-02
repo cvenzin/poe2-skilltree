@@ -89,10 +89,6 @@ export const STATIC_ATLAS_NAMES = [
   'skills-disabled',
   'skills',
 ] as const;
-// Deliberately omitted (shipped by the export but never sampled here, ~440 KB):
-//   'jewel', 'jewel-radius' — jewel markers and radii use Pixi Graphics.
-//   'line'                  — edges are drawn procedurally with Pixi Graphics, not sprites.
-// Add back here if jewel/line-sprite rendering is implemented.
 
 export interface AtlasBundle {
   version: string;
@@ -130,7 +126,9 @@ export async function loadAtlases(
   names: readonly string[]
 ): Promise<LoadedAtlas[]> {
   const baseUrl = `${import.meta.env.BASE_URL}trees/${version}/assets`;
-  return Promise.all(names.map((name) => loadAtlas(`${baseUrl}/${name}.json`, name)));
+  return Promise.all(names.map(name => loadAtlas(name === 'campaign-rewards'
+    ? `${import.meta.env.BASE_URL}campaign-rewards.json`
+    : `${baseUrl}/${name}.json`, name)));
 }
 
 /** The `background-<class>` atlas name for a class. The single source of truth

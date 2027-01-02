@@ -1,3 +1,15 @@
+// Game artwork © Grinding Gear Games. See docs/timeless-jewels.md.
+export const keystoneArt = new Map([
+  ['Black Scythe Training', 'KalguuranStrKeystone'],
+  ['Circular Teachings', 'KalguuranDexKeystone'],
+  ['Knightly Tenets', 'KalguuranIntKeystone'],
+  ['Sacrifice of Flesh', 'AmanamusDefiance'],
+  ['Sacrifice of Loyalty', 'KulemaksSovereignty'],
+  ['Sacrifice of Mind', 'KurgasAmbition'],
+  ['Sacrifice of Blood', 'TecrodsBrutality'],
+  ['Sacrifice of Sight', 'UlamansVision'],
+]);
+
 // Original 24-unit silhouettes. Each path is also used at tree zoom, where
 // an opening or a wide notch survives better than fine internal strokes.
 export const tones = {
@@ -46,9 +58,6 @@ export const kalguuran = {
   'Natural Energies': ['spark', 'storm', 'M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9ZM12 8L10 12 12 16 14 12Z'],
   'Oaken Form': ['oak', 'venom', 'M8 22L10 15 2 16 5 10 3 8 12 1 21 8 19 10 22 16 14 15 16 22Z'],
   "Spider's Lesson": ['spider', 'void', 'M10 4H14L15 9 19 7 21 3 21 10 16 12 22 15 20 22 18 16 15 15 12 21 9 15 6 16 4 22 2 15 8 12 3 10 3 3 5 7 9 9Z'],
-  'Black Scythe Training': ['scythe', 'blood', 'M2 5Q22-2 21 18L15 9 10 22 6 20 12 7Z'],
-  'Circular Teachings': ['orbit', 'sun', 'M2 12A10 10 0 1 0 12 2L12 6A6 6 0 1 1 6 12H10L4 5 0 12ZM12 9L15 12 12 15 9 12Z'],
-  'Knightly Tenets': ['cross', 'iron', 'M9 2H15L14 10 22 9V15L14 14 15 22H9L10 14 2 15V9L10 10Z'],
 } satisfies Record<string, Emblem>;
 
 export const abyssal = {
@@ -81,10 +90,5 @@ export const abyssal = {
   'Resilient Wards': ['charm', 'sun', 'M4 3H20V10L12 22 4 10ZM12 5L8 9 12 16 16 9Z'],
   'Dreadful Fortitude': ['aegis', 'void', 'M2 5L12 2 22 5 19 15 12 23 5 15ZM5 7L10 17 10 9ZM19 7L14 9V17Z'],
   'Barbed Allegiance': ['thorns', 'venom', 'M2 5L9 11 12 1 15 11 22 5 18 16 22 19 15 18 12 23 9 18 2 19 6 16Z'],
-  'Sacrifice of Flesh': ['wound', 'blood', 'M3 7L8 2 12 6 8 12 12 14 9 21 2 14ZM15 3L21 6 22 14 12 22 16 12 12 10Z'],
-  'Sacrifice of Loyalty': ['pact', 'venom', 'M1 12L7 4 12 7 9 10 7 9 5 12 8 16 16 4 23 12 17 20 12 17 15 14 17 15 19 12 16 9 8 20Z'],
-  'Sacrifice of Mind': ['eclipse', 'storm', 'M1 12A11 11 0 0 1 23 12H17A6 6 0 0 0 7 12ZM4 15L12 23 20 15ZM12 9L15 12 12 15 9 12Z'],
-  'Sacrifice of Blood': ['drop', 'blood', 'M12 1C11 5 4 12 4 15A8 8 0 0 0 20 15C20 11 13 5 12 1ZM7 12Q6 19 13 20Q8 17 7 12Z'],
-  'Sacrifice of Sight': ['blind', 'void', 'M1 12Q6 5 13 6L4 16ZM23 12Q18 19 11 18L20 8ZM18 2L21 5 6 22 3 19Z'],
   Tribute: ['offering', 'wild', 'M12 1L21 12 12 23 3 12ZM12 5L6 12 12 19 18 12Z'],
 } satisfies Record<string, Emblem>;

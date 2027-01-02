@@ -47,6 +47,7 @@ export async function mountScene(data: TreeData, ascendancyId: string | null = n
   });
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('document', new EventTarget());
+  vi.stubGlobal('Image', class {});
   vi.spyOn(ticker, 'start').mockImplementation(() => {}); // Tests advance frames explicitly.
   vi.spyOn(Shader, 'from').mockImplementation(({ resources }) => ({ resources, destroy: vi.fn() }) as unknown as Shader);
   vi.spyOn(viewport, 'createPixiApp').mockResolvedValue({ canvas, stage, ticker, renderer } as unknown as Application);

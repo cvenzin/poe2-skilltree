@@ -44,11 +44,18 @@ test('reroute the Ranger and Deadeye branches independently', async ({ page }) =
 
 test('override one travel attribute, review its cascade and rebuild with the default', async ({ page }) => {
   await allocateSavagery(page);
+  const defaultIcon = page.getByRole('button', { name: /Default for new attribute nodes/ }).locator('.attribute-icon');
+  await expect(defaultIcon).toHaveCSS('background-image', /skills\.webp/);
   const search = page.getByRole('searchbox');
   // On this route the first Allocated result is the first attribute after Evasion.
   const editor = page.getByRole('dialog', { name: 'Choose this node’s bonus' });
   await clickNode(page, 'Dexterity', '+5 to Dexterity', 'allocated');
   await expect(editor).toContainText('Selected: Dexterity');
+  const icons = editor.locator('.attribute-icon');
+  await expect(icons).toHaveCount(3);
+  const frames = await icons.evaluateAll(elements => elements.map(el => getComputedStyle(el).backgroundPosition));
+  expect(new Set(frames).size).toBe(3);
+  await expect(defaultIcon).toHaveCSS('background-position', frames[1]!);
   await editor.getByRole('button', { name: /^Strength/ }).click();
   await expectBudgets(page, 8, 0);
   await expect(page.getByRole('button', { name: 'Default for new attribute nodes: Dexterity' })).toBeVisible();

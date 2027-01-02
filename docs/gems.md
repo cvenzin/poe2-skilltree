@@ -16,6 +16,10 @@ the first listed gem level to the last. Normal quality bonuses appear separately
 where available. The planner doesn't apply quality, alternate quality or build
 modifiers to the displayed values.
 
+An empty plan shows the Uncut Skill Gem beside **Start with a skill** on
+phones and above it on desktop. Adding a skill replaces the prompt with
+the skill setup. Removing the final skill brings the prompt back.
+
 The tier selector limits new support suggestions across the whole plan.
 Lowering it flags higher tiers already in sockets. Choosing another numbered
 rank replaces the existing rank in place. Active gems in meta skills have their
@@ -43,6 +47,19 @@ without invalidating the tree. The planner link inside a GGG export carries
 the gems. The passive list in that file stays unchanged.
 
 ## Data and attribution
+
+The build menu uses the [Uncut Skill Gem](https://poe2db.tw/us/Uncut_Skill_Gem)
+and [Uncut Support Gem](https://poe2db.tw/us/Uncut_Support_Gem) item artwork
+© Grinding Gear Games, sourced from PoE2DB. The two local WebP files load
+independently of the skill catalogue.
+
+The picker and equipped sockets use `public/supports-1.0.webp` from the
+game client (© Grinding Gear Games, Steam build 27775983). Several ranks
+share art, so the tier remains visible over each icon. For a catalogue
+refresh, match support names to BaseItemTypes and follow ItemVisualIdentity
+to the item textures. Keep `src/data/supportArt.json` in sync with the sheet.
+It maps 488 catalogue IDs to 341 distinct textures, indexed from zero in
+rows of 16 cells of 64 × 64 pixels.
 
 Game data and skill artwork © Grinding Gear Games. English 1.0.1 snapshot
 retrieved on December 24, 2026 from PoE2DB's [skill](https://poe2db.tw/us/Skill_Gems),

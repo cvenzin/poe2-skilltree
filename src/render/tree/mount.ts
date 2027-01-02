@@ -84,7 +84,7 @@ export async function mount(
   updateRewards(useStore.getState().campaign);
 
   // Jewel-radius overlay sits below the search-match layer but above nodes.
-  const jewelOverlay = createJewelLayer(() => ctx.requestRender?.());
+  const jewelOverlay = createJewelLayer(atlases, () => ctx.requestRender?.());
   worldContainer.addChild(jewelOverlay);
   ctx.jewelOverlay = jewelOverlay;
 
@@ -107,7 +107,6 @@ export async function mount(
   const tickerCb = () => {
     searchPulsing = updateSearchHighlightPulse(searchMatchLayer, ctx.reduceMotion);
     const scale = viewport.scale.x;
-    jewelOverlay.updateSocketZoom(scale);
     if (scale !== lastRemovalScale) {
       lastRemovalScale = scale;
       if (removalKeys.length) drawRemovalPreview(removalLayer, removalKeys, ctx, worldContainer);

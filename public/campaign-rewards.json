@@ -1,0 +1,364 @@
+{
+  "frames": {
+    "endgamequestrune2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      }
+    },
+    "endgamequestrune3": {
+      "frame": {
+        "x": 134,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      }
+    },
+    "endgamequestrune4": {
+      "frame": {
+        "x": 266,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      }
+    },
+    "bonusbg": {
+      "frame": {
+        "x": 398,
+        "y": 2,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "bonusbgcanallocate": {
+      "frame": {
+        "x": 530,
+        "y": 2,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1candlemass": {
+      "frame": {
+        "x": 662,
+        "y": 2,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1candlemassunallocated": {
+      "frame": {
+        "x": 794,
+        "y": 2,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1skull": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1skullunallocated": {
+      "frame": {
+        "x": 134,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1wolfhead": {
+      "frame": {
+        "x": 266,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a1wolfheadunallocated": {
+      "frame": {
+        "x": 398,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2altar": {
+      "frame": {
+        "x": 530,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2altarleft": {
+      "frame": {
+        "x": 662,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2altarright": {
+      "frame": {
+        "x": 794,
+        "y": 134,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2altarunallocated": {
+      "frame": {
+        "x": 2,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2shrine": {
+      "frame": {
+        "x": 134,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a2shrineunallocated": {
+      "frame": {
+        "x": 266,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3flamecore": {
+      "frame": {
+        "x": 398,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3flamecoreunallocated": {
+      "frame": {
+        "x": 530,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3potion": {
+      "frame": {
+        "x": 662,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3potionblue": {
+      "frame": {
+        "x": 794,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3potiongreen": {
+      "frame": {
+        "x": 2,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3potionred": {
+      "frame": {
+        "x": 134,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3potionunallocated": {
+      "frame": {
+        "x": 266,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3skull": {
+      "frame": {
+        "x": 398,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a3skullunallocated": {
+      "frame": {
+        "x": 530,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4goddess": {
+      "frame": {
+        "x": 662,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4goddessleft": {
+      "frame": {
+        "x": 794,
+        "y": 398,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4goddessright": {
+      "frame": {
+        "x": 2,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4goddessunallocated": {
+      "frame": {
+        "x": 134,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4hinekora": {
+      "frame": {
+        "x": 266,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4hinekoraunallocated": {
+      "frame": {
+        "x": 398,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4sharkfin": {
+      "frame": {
+        "x": 530,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4sharkfinunallocated": {
+      "frame": {
+        "x": 662,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattoodex": {
+      "frame": {
+        "x": 794,
+        "y": 530,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattoodexunallocated": {
+      "frame": {
+        "x": 2,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattooint": {
+      "frame": {
+        "x": 134,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattoointunallocated": {
+      "frame": {
+        "x": 266,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattoostr": {
+      "frame": {
+        "x": 398,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a4tattoostrunallocated": {
+      "frame": {
+        "x": 530,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a5skull": {
+      "frame": {
+        "x": 662,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a5skullunallocated": {
+      "frame": {
+        "x": 794,
+        "y": 662,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a5vial": {
+      "frame": {
+        "x": 2,
+        "y": 794,
+        "w": 128,
+        "h": 128
+      }
+    },
+    "a5vialunallocated": {
+      "frame": {
+        "x": 134,
+        "y": 794,
+        "w": 128,
+        "h": 128
+      }
+    }
+  },
+  "meta": {
+    "image": "campaign-rewards.webp",
+    "scale": 1,
+    "size": {
+      "w": 924,
+      "h": 924
+    }
+  }
+}

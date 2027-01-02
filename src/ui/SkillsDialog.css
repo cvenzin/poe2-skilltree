@@ -127,16 +127,19 @@
 .gem-equipped .skill-art, .gem-equipped .gem-tier { margin-right: 7px; }
 .gem-tier {
   display: inline-grid;
-  place-items: center;
+  place-items: end;
   flex: none;
   width: 32px;
   height: 32px;
-  font: 600 12px var(--ui-body-font);
-  color: white;
-  text-shadow: 0 1px 3px black;
-  background: linear-gradient(140deg, #ffffff40, transparent 45%, #0005 55%, transparent),
-    radial-gradient(ellipse, #12212a 40%, var(--hue) 80%);
-  clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  background-repeat: no-repeat;
+}
+.gem-tier > span {
+  margin: 0 -2px -1px 0;
+  padding: 0 2px;
+  font: 650 11px/14px var(--ui-body-font);
+  border-radius: 3px;
+  background: #080b0ef5;
+  color: color-mix(in srgb, var(--hue) 48%, white);
 }
 .gem-tier[data-color=blue] { --hue: #44b4ec; }
 .gem-tier[data-color=red] { --hue: #e46a55; }
@@ -157,7 +160,7 @@
 .gem-dialog .ui-dialog-actions { padding: 10px 18px; }
 .gem-dialog .ui-dialog-actions small { margin-right: auto; }
 .gem-empty { text-align: center; margin: 36px 8px; color: var(--ui-text-metal); }
-.gem-empty svg { display: block; margin: 0 auto 12px; color: var(--ui-rune); }
+.gem-empty img { display: block; margin: 0 auto 12px; filter: brightness(1.2) drop-shadow(0 2px 2px black); }
 @media (hover: hover) {
   .gem-dialog .gem-row:hover, .gem-dialog .gem-pick:enabled:hover, .gem-dialog .gem-link:hover {
     color: var(--ui-rune);
@@ -174,7 +177,9 @@
   .gem-plan, .gem-detail { padding: 12px; gap: 8px; flex-shrink: 0; }
   .gem-plan { border-bottom: 1px solid var(--ui-divider); }
   .gem-mobile-skill { display: block; width: 100%; }
-  .gem-plan .gem-rows { display: none; }
+  .gem-plan .gem-rows:not(:has(.gem-empty)), .gem-plan:has(.gem-empty) .gem-filter, .gem-empty p { display: none; }
+  .gem-empty { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ui-text-title); }
+  .gem-empty img { width: 28px; height: 28px; margin: 0; }
   .gem-plan { gap: 6px; }
   .gem-detail { flex: 1 0 auto; overflow: visible; }
   .gem-picker { flex: 1 0 auto; }

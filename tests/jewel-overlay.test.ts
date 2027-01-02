@@ -35,7 +35,7 @@ it('omits absent plans and shows just a marker for an unallocated plan until hov
   expect(drawTimeless(layer, data, wraps, { ...state, jewel: { ...jewel, socket: 'missing' } })).toBe(false);
   expect(addChild).not.toHaveBeenCalled();
   expect(drawTimeless(layer, data, wraps, { ...state, jewel })).toBe(false);
-  expect(layer.placeSocket).toHaveBeenCalledWith('ht', socket.x, socket.y, false);
+  expect(layer.placeSocket).toHaveBeenCalledWith('ht', socket.x, socket.y, false, false);
   expect(addChild.mock.calls[0]![0].circle).not.toHaveBeenCalled();
   const hovered = { nodeKey: jewel.socket, clientX: 0, clientY: 0 };
   expect(drawTimeless(layer, data, wraps, { ...state, jewel, hovered })).toBe(true);
@@ -51,7 +51,8 @@ it('shows only visible changes and reserves double rings and inspection for the 
   expect(previewIcon).not.toHaveBeenCalled();
   expect(drawTimeless(layer, data, wraps, { ...state, jewelPreview: preview })).toBe(true);
   const { circle } = addChild.mock.calls[1]![0];
-  expect(circle).toHaveBeenCalledTimes(6);
+  expect(circle).toHaveBeenCalledTimes(5);
+  expect(layer.placeSocket).toHaveBeenLastCalledWith('ht', socket.x, socket.y, true, true);
   expect(previewIcon).toHaveBeenCalledTimes(2);
   const node = data.nodes['26479']!;
   for (const r of [66, 89, 102]) expect(circle).toHaveBeenCalledWith(node.x, node.y, r);
@@ -62,7 +63,7 @@ it('locates targets before the user enters a seed', () => {
   const jewelPreview = { ...preview, seed: undefined, target: '26479', pins: ['45751'], highlights: [] };
   const layer = { addChild, placeSocket: vi.fn() } as unknown as JewelLayer;
   drawTimeless(layer, data, wraps, { ...state, jewelPreview });
-  expect(addChild.mock.calls[0]![0].circle).toHaveBeenCalledTimes(4);
+  expect(addChild.mock.calls[0]![0].circle).toHaveBeenCalledTimes(3);
 });
 
 it('centres the radius in the remaining space on desktop and mobile, respecting reduced motion', () => {

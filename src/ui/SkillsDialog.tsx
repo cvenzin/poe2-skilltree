@@ -83,7 +83,7 @@ export default function SkillsDialog({ onClose }: Readonly<{ onClose: () => void
             {gems.some(g => overTier(g, tier)) && <span className="gem-alert" title="Above tier">!</span>}
           </button>)}
           {!rows.length && <div className="gem-empty">
-            <ControlIcon name="gem" size={36} />
+            <img src={import.meta.env.BASE_URL + 'uncut-skill-gem.webp'} width="56" height="56" alt="" />
             <strong>Start with a skill</strong>
             <p>Choose a skill from the list to see its supports.</p>
           </div>}

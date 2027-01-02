@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { gemById, matchesGem, nameOf, skills, socketGem, supportChoices, type Gem, type Skill } from '../data/gemCatalogue';
 import type { SkillRow } from '../state/gemPlan';
 import ControlIcon from './ControlIcon';
+import supportArt from '../data/supportArt.json';
 
 export function SkillIcon({ skill }: Readonly<{ skill: Skill | undefined }>) {
   const index = skill ? skills.indexOf(skill) : -1;
@@ -60,10 +61,22 @@ function GemEffect({ gem }: Readonly<{ gem: Gem }>) {
   </small>;
 }
 
+const supportFrames = new Map(Object.entries(supportArt));
+const supportRows = Math.ceil((Math.max(...supportFrames.values()) + 1) / 16);
+
+function SupportIcon({ gem }: Readonly<{ gem: Exclude<Gem, Skill> }>) {
+  const index = supportFrames.get(gem.id);
+  return <span className="gem-tier" data-color={gem.color} style={index === undefined ? undefined : {
+    backgroundImage: `url(${import.meta.env.BASE_URL}supports-1.0.webp)`,
+    backgroundSize: `1600% ${supportRows * 100}%`,
+    backgroundPosition: `${index % 16 / 15 * 100}% ${Math.floor(index / 16) / (supportRows - 1) * 100}%`,
+  }}><span>T{gem.tier}</span></span>;
+}
+
 export function GemLabel({ gem, selected = false }: Readonly<{ gem: Gem; selected?: boolean }>) {
   const active = 'options' in gem;
   return <>
-    {active ? <SkillIcon skill={gem} /> : <span className="gem-tier" data-color={gem.color}>T{gem.tier}</span>}
+    {active ? <SkillIcon skill={gem} /> : <SupportIcon gem={gem} />}
     {selected ? <div className="gem-name">
       <h3>{gem.name}</h3>
       {active && <SkillType skill={gem} />}

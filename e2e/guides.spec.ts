@@ -66,6 +66,12 @@ test('guides work on narrow screens without the planner or JavaScript', async ({
     }
     for (const picture of await page.locator('img').all()) {
       await expect.poll(() => picture.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      if ((await picture.getAttribute('src'))?.startsWith('/guides/')) {
+        expect(await picture.evaluate(el => {
+          const img = el as HTMLImageElement;
+          return [img.naturalWidth, img.naturalHeight];
+        })).toEqual([Number(await picture.getAttribute('width')), Number(await picture.getAttribute('height'))]);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
@@ -107,6 +113,16 @@ test('Ranger examples restore the routes and budgets shown in the guides', async
     }
     await planner.close();
   }
+});
+
+test('the Witch path in the Undying Hate caption has the pictured Tribute and notable', async ({ page }) => {
+  await page.goto('/guides/timeless-jewels/');
+  const url = await page.getByRole('link', { name: /Open this Witch path/ }).getAttribute('href');
+  await page.goto(url!);
+  await page.getByRole('button', { name: /Timeless jewels, Undying Hate 79/ }).click();
+  await expect(page.getByText('18 Tribute · Main', { exact: true })).toBeVisible();
+  await expect(page.locator('.tj-changes summary').filter({ hasText: 'Steadfast Resolve · Main' }))
+    .toContainText('Unfiltered Brutality');
 });
 
 test('campaign links focus rewards and preserve the existing draft', async ({ page }) => {

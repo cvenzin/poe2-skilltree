@@ -28,7 +28,13 @@ All rewards remain outside the passive graph, budgets, weapon sets and jewel
 calculations. The planner records manual selections, without simulating character
 stats or reading quest completion. [PoE2DB](https://poe2db.tw/us/Quest) supplies
 location guidance. GGG supplies the positions and stats but leaves the icon
-fields empty, so the renderer uses related icons from the local passive atlas.
+fields empty. The renderer loads `public/campaign-rewards.json` and its WebP
+only for trees with rewards. The sheet contains the game's reward icons,
+background and gold highlight, plus three Expedition boon item textures
+(© Grinding Gear Games, Steam build 27775983). Uncollected boons use dimmed
+item art. The altar, Venom Draught and Goddess of Justice have separate
+textures for each choice. The passive atlas supplies fallback icons during
+loading or on failure. Hit areas and search targets stay the same.
 
 The current class's `overridePairs` control starting-region icons, names and
 stats while allocation uses the original graph keys. Two Druid pairs refer

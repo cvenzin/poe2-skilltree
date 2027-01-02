@@ -161,7 +161,7 @@ test.describe('compact jewel workflows', () => {
     await expect(panel.getByRole('button', { name: 'Try seed 955' })).toBeVisible();
     const family = panel.getByLabel('Timeless jewel type');
     await family.selectOption('uh');
-    await expect(panel.locator('.toolbar-title img')).toHaveAttribute('src', /undying-hate\.svg$/);
+    await expect(panel.locator('.toolbar-title img')).toHaveAttribute('src', /undying-hate\.webp$/);
     for (const control of [family, panel.getByLabel('Jewel seed'), panel.getByLabel('Leader'),
       panel.getByRole('button', { name: 'Try seed 79' })]) {
       await expect(control).toBeInViewport({ ratio: 1 });

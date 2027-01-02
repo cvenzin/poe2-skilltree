@@ -1,5 +1,11 @@
 # Local build library
 
+The **Build** button and toolbar header show the selected ascendancy portrait,
+or the class portrait before choosing an ascendancy. The 36 portraits in
+`public/portraits-1.0.webp` are from the game client (© Grinding Gear Games,
+Steam build 27775983). `BuildPortrait.tsx` maps class names and ascendancy IDs
+to the sheet in row order. Unmapped characters use the planner logo.
+
 The toolbar's **My builds** selector manages named builds. New drafts autosave,
 but must be named to stay in the list after another build opens. Names are
 trimmed and required. Both the library and export dialogs explain a blank name

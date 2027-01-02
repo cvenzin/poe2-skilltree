@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { paintIcon } from '../../jewels/icons';
+import { iconFor, paintIcon } from '../../jewels/icons';
 import type { Bonus } from '../../jewels/kalguur';
 
 const urls = new WeakMap<Bonus, string>();
@@ -17,5 +17,7 @@ export default function BonusIcon({ bonus }: Readonly<{ bonus: Bonus }>) {
     }
     el.src = url;
   }, [bonus]);
-  return <img className="tj-icon" ref={paint} alt="" />;
+  const { url } = iconFor(bonus);
+  return url ? <img className="tj-icon" src={url} alt="" />
+    : <img className="tj-icon" ref={paint} alt="" />;
 }

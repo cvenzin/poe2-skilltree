@@ -245,12 +245,13 @@ it('keeps a jewel preview clear of the panel and removes its rings on close', as
   useStore.setState({ jewelPreview: preview });
   viewport.update(500);
   expect(radii.every(ring => ring.destroyed)).toBe(true);
-  const [ring, marker] = layer.children;
-  expect(marker).toBeInstanceOf(Graphics);
+  const [marker, ring] = layer.children;
+  expect((marker!.children[1] as Sprite).texture.label).toBe('frame:JewelFrameAllocated');
+  expect(ring).toBeInstanceOf(Graphics);
   for (const nodeKey of ['2', '3', '6']) {
     s.setHovered({ nodeKey, inputType: 'mouse', clientX: 0, clientY: 0 });
-    expect(layer.children[0]).toBe(ring);
-    expect(layer.children[1]).toBe(marker);
+    expect(layer.children[0]).toBe(marker);
+    expect(layer.children[1]).toBe(ring);
   }
   expect(socket.getGlobalPosition().x).toBeCloseTo((viewport.screenWidth + preview.left) / 2);
   useStore.setState({ jewelPreview: { ...preview, left: 0, bottom: 200 } });

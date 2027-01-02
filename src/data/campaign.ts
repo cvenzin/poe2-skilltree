@@ -10,8 +10,8 @@ export interface CampaignReward {
   options: { id: number; name: string; stats: string[] }[];
 }
 
-// GGG supplies positions and stats but no art or directions. Map skill IDs to
-// local normal-passive icons and locations verified against PoE2DB's Quest list.
+// The export omits reward artwork. Keep a normal passive as a fallback
+// while the game's reward textures load. Locations checked against PoE2DB.
 const locations: Record<string, [area: string, objective: string, icon: string]> = {
   34570: ['Act 1 · Clearfell', 'Defeat Beira of the Rotten Pack and use the head.', 'ColdResistNode'],
   46213: ['Act 1 · Freythorn', 'Defeat the King in the Mists and use the skull.', 'AuraNotable'],

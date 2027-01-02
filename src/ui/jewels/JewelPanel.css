@@ -38,12 +38,12 @@
 .tj-panel .toolbar-content { flex: 1; }
 .tj-panel .toolbar-header { grid-template-columns: 44px minmax(0, 1fr) 44px; }
 .tj-panel .toolbar-title { min-width: 0; gap: 6px; }
-.tj-panel .toolbar-title img { flex: none; }
+.tj-panel .toolbar-title img { flex: none; filter: brightness(1.25) drop-shadow(0 1px 1px black); }
 .tj-panel .tj-family { width: auto; max-width: calc(100% - 46px); }
 .tj-panel .tj-link { color: var(--ui-rune); }
 .tj-panel .tj-link:has(+ button + button) span { display: none; }
 .tj-panel .tj-manual { flex-basis: 100%; order: 1; }
-.tj-panel .tj-icon { width: 28px; height: 28px; flex: none; }
+.tj-panel .tj-icon { width: 28px; height: 28px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--field-edge); }
 .tj-panel .tj-inputs { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); }
 .tj-inputs input { width: 100%; box-sizing: border-box; }
 .tj-inputs .tj-seeds input { text-align: center; font-weight: 600; }

@@ -1,6 +1,6 @@
 import type { Bonus } from './kalguur';
 import { isOverride } from './desecration';
-import { abyssal, kalguuran, tones } from './emblems';
+import { abyssal, kalguuran, keystoneArt, tones } from './emblems';
 
 const emblems = new Map(Object.entries({ ...kalguuran, ...abyssal }));
 const star = ['star', 'sun', 'M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z'] as const;
@@ -8,6 +8,8 @@ const star = ['star', 'sun', 'M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z'] as c
 export function iconFor(bonus: Bonus) {
   if (isOverride(bonus)) return { shape: 'desecrated', color: tones.wild,
     path: 'M12 1L16 8 23 5 20 16 12 23 4 16 1 5 8 8ZM5 11Q12 6 19 11Q12 22 5 11ZM12 9L10 12 12 15 14 12Z' };
+  const file = keystoneArt.get(bonus.name);
+  if (file) return { shape: file, url: import.meta.env.BASE_URL + 'jewels/effects/' + file + '.webp' };
   const [shape, tone, path] = emblems.get(bonus.name)
     ?? (/mana/i.test(bonus.stats.join(' ')) ? abyssal['Creature of Magic'] : star);
   return { shape, color: tones[tone], path };
@@ -19,6 +21,7 @@ export function paintIcon(canvas: HTMLCanvasElement, bonus: Bonus) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const { path, color } = iconFor(bonus);
+  if (!path) return;
   const r = canvas.width / 2;
   ctx.save();
   ctx.clearRect(0, 0, r * 2, r * 2);

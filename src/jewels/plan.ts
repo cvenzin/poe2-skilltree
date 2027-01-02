@@ -12,7 +12,7 @@ export const families = {
 } as const;
 export type Family = keyof typeof families;
 export function jewelArtUrl(family: Family) {
-  return import.meta.env.BASE_URL + 'jewels/' + (family === 'uh' ? 'undying-hate' : 'heroic-tragedy') + '.svg';
+  return import.meta.env.BASE_URL + 'jewels/' + (family === 'uh' ? 'undying-hate' : 'heroic-tragedy') + '.webp';
 }
 
 export const keystones = { ...kalguur.keystones, ...abyss.keystones };

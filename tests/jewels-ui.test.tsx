@@ -49,6 +49,30 @@ it('keeps the toolbar entry specific to supported versions and shows the saved n
   expect(toolbar()).not.toContain('Timeless jewels');
 });
 
+it('pairs the menu icons until a saved jewel identifies the family', () => {
+  const icons = () => [...render(<Toolbar data={data} onUpdated={vi.fn()} />)
+    .matchAll(/<img [^>]*src="[^"]*\/([^/"]+\.webp)"/g)].map(match => match[1]);
+  const gems = ['uncut-skill-gem.webp', 'uncut-support-gem.webp'];
+  expect(icons()).toEqual([...gems, 'heroic-tragedy.webp', 'undying-hate.webp']);
+  useStore.setState({ jewel });
+  expect(icons()).toEqual([...gems, 'heroic-tragedy.webp']);
+  useStore.setState({ jewel: { ...jewel, leader: 'Amanamu' } });
+  expect(icons()).toEqual([...gems, 'undying-hate.webp']);
+  useStore.setState({ activeVersion: '1.0.0', jewel: undefined });
+  expect(icons()).toEqual(gems);
+});
+
+it.each([['Medved', 'heroic-tragedy'], ['Amanamu', 'undying-hate']] as const)(
+  'uses the same item art for %s on the goal card and preview header', (leader, file) => {
+    const image = 'jewels/' + file + '.webp';
+    const blank = { ...preview, leader, seed: undefined };
+    const goals = render(<JewelPanel mobile={false} data={data} preview={blank} />);
+    expect(goals).toContain('I have a jewel');
+    expect(goals).toContain(image);
+    expect(render(<JewelPanel mobile data={data} preview={blank} />)).toContain(image);
+    expect(render(<JewelPanel mobile={false} data={data} preview={{ ...preview, leader }} />)).toContain(image);
+  });
+
 it('remembers the goal choice locally and bypasses it for a shared preview', () => {
   const blank = { ...preview, seed: undefined };
   expect(render(<JewelPanel mobile={false} data={data} preview={blank} />)).toContain('Find a jewel with specific effects');

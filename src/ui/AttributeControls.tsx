@@ -4,6 +4,7 @@ import type { TreeData } from '../data/types';
 import { allAllocated } from '../state/allocation';
 import { attributeOptions } from '../state/attributes';
 import AttributeDialog from './AttributeDialog';
+import AttributeIcon from './AttributeIcon';
 import './AttributeControls.css';
 
 export default function AttributeControls({ data, showTrigger = true }: Readonly<{ data: TreeData; showTrigger?: boolean }>) {
@@ -21,9 +22,10 @@ export default function AttributeControls({ data, showTrigger = true }: Readonly
       {showTrigger && <div className="attribute-controls__area">
         <span className="attribute-controls__label">Default for new attribute nodes</span>
         <button type="button" className="ui-field attribute-controls__trigger" onClick={() => openEditor({ kind: 'default' })}
-        aria-haspopup="dialog"
-        aria-label={`Default for new attribute nodes: ${selected?.override.name ?? 'Choose'}`}>
-        <strong>{selected?.override.name ?? 'Choose bonus'}</strong><ControlIcon name="down" size={16} />
+          aria-haspopup="dialog"
+          aria-label={`Default for new attribute nodes: ${selected?.override.name ?? 'Choose'}`}>
+          {selected && <AttributeIcon icon={selected.override.icon} />}
+          <strong>{selected?.override.name ?? 'Choose bonus'}</strong><ControlIcon name="down" size={16} />
         </button>
         {unspecified > 0 && <button type="button" className="attribute-controls__unspecified"
           aria-haspopup="dialog" onClick={() => openEditor({ kind: 'default' })}>

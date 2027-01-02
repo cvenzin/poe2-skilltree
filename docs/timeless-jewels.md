@@ -29,23 +29,58 @@ The optional socket map plots ordinary sockets in tree coordinates and
 distinguishes allocated sockets. Confirm with **Use socket**. Seed arrows step
 by one or through the selected result group. **Share jewel** copies only
 the 1.0.1 preview, separate from the [build link](build-library.md).
-Heroic Tragedy uses a winged blue star and turquoise rings. Undying Hate
-uses a green eye and green rings. The brighter inner line marks the exact
+Heroic Tragedy uses blue runes and Undying Hate uses green runes.
+The thin line along the outer edge marks the exact
 radius. Pale rings show targets and gold double rings mark finder matches.
 Only the preview draws replacement emblems over the tree. Text identifies
 each roll.
 
 ### Artwork and provenance
 
-The winged lodestar and horned eye in `public/jewels/` are original SVG
-illustrations drawn for this planner. The 66 notable and eight keystone
-silhouettes in `src/jewels/emblems.ts` are original paths keyed by English
-effect name. They use no third-party image files or game sprite extractions.
-The panel and tree render them with the same painter. Each shape has a
-unique texture key, so repeats reuse a texture within the current scene.
-The socket reuses the panel SVG, rasterized once per family per scene.
-Below 26 CSS pixels, or while the image loads, it shows a simplified
-star or eye. A dim marker indicates a dormant plan. The radius is static.
+The build menu pairs [Heroic Tragedy](https://poe2db.tw/us/Heroic_Tragedy)
+at the top left with [Undying Hate](https://poe2db.tw/us/Undying_Hate) at
+the bottom right. Saving a jewel shows just its icon beside the seed.
+The two WebP files in `public/jewels/` are item artwork © Grinding Gear
+Games, sourced from PoE2DB. The **I have a jewel** card and panel header
+use the same artwork.
+
+The tree keeps the gold `JewelFrameAllocated` from the
+[1.0.1 export](tree-imports.md#101) visible while the socket loads. The
+six lossless WebPs in `public/jewels/tree/` come from Path of Exile 2
+Steam build 27775983, © Grinding Gear Games. The source textures are
+under `Art/2DArt/UIImages/InGame/`. The game tables `PassiveJewelUniqueArt`
+and `PassiveJewelRadiiArt` identify the socket and radius artwork.
+
+| File | Source texture |
+| --- | --- |
+| heroic-tragedy | PassiveSkillScreenJewelSocketActiveExpeditionJewel |
+| undying-hate | PassiveSkillScreenJewelSocketActiveAbyssJewel (4K) |
+| abyss-halo | Abyss/AbyssActivePatternKeystone (4K) |
+| abyss-ring | Abyss/AbyssPassiveSkillScreenJewelCircle1 (4K) |
+| kalguur-ring-1, kalguur-ring-2 | PassiveSkillScreenKalguuranJewelCircle1 and 2 |
+
+The tree loads each texture on demand. Heroic Tragedy combines two
+Kalguuran layers. Undying Hate uses the same Abyss circle in both
+radius slots. The planner offsets the second layer by a quarter turn
+to stagger the runes along the same boundary. For the static halo, the
+renderer draws the same texture twice with additive blending and a
+green tint on the second pass to match the in-game close-up. The halo
+stays visible on an active socket when the radius is hidden. A dormant
+plan shows a dim socket without a halo.
+
+The eight WebP files in `public/jewels/effects/` are keystone artwork
+© Grinding Gear Games, downloaded unchanged from
+[PoE2DB](https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/KalguuranStrKeystone.webp).
+Each filename follows the source path under `Art/2DArt/SkillIcons/passives/`.
+The mappings in `src/jewels/emblems.ts` match the two item pages above
+and the 1.0.1 [alternate passive data](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9d981c8b27698ed06b5815693a1ec5e5b85d35ee/src/Data/TimelessJewelData/LegionPassives.lua).
+The game uses three images per family for the 37 Kalguuran and 29 Abyssal
+notables. To make different rolls easy to distinguish, the panel and tree
+use the planner’s 66 distinct notable silhouettes alongside the eight game
+keystone images. The preview caches one texture per icon per scene.
+Tribute and desecrated overrides retain their separate planner symbols.
+
+The radius is static.
 Ordinary hovers reuse the overlay. Outside preview, hovering a socket
 or an eligible Entwined keystone updates its radius.
 The opening cards show the selected family and the finder's two-copy

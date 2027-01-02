@@ -3,6 +3,9 @@
 Generic attribute nodes are identified by the upstream `isGenericAttribute`
 flag. Their original node keys, PassiveSkills IDs and graph links never change.
 Selected bonuses use the names, stats and icons in the version's `skillOverrides`.
+The default selector and bonus picker reuse the active node artwork from the
+loaded tree atlas. The three Pathfinder alternatives share one icon, so each
+choice also shows its name and bonus.
 
 ## Editing
 
