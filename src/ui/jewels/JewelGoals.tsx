@@ -1,11 +1,10 @@
 import ControlIcon from '../ControlIcon';
-import { families, type Family } from '../../jewels/plan';
+import { families, jewelArtUrl, type Family } from '../../jewels/plan';
 import BonusIcon from './BonusIcon';
 import { rememberVisit } from './introduction';
 
 export function JewelArt({ family }: Readonly<{ family: Family }>) {
-  const file = family === 'uh' ? 'undying-hate' : 'heroic-tragedy';
-  return <img width="40" height="40" alt="" src={import.meta.env.BASE_URL + 'jewels/' + file + '.svg'} />;
+  return <img width="40" height="40" alt="" src={jewelArtUrl(family)} />;
 }
 
 interface Props {

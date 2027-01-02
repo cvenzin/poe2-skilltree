@@ -7,6 +7,39 @@ function tapSteadfast(page: Page) {
   return tapJewelNode(page, 'Steadfast Resolve');
 }
 
+test('cold jewel preview keeps touch targets aligned through rotation and sheet resizing', async ({ page }) => {
+  // Chromium reports skipped deliveries as window errors without a JS exception.
+  await page.addInitScript(() => {
+    window.addEventListener('error', event => {
+      if (event.message.includes('ResizeObserver')) console.error(event.message);
+    });
+  });
+  await page.goto('/index.html#heroic-tragedy-955');
+  const seed = page.getByLabel('Jewel seed');
+  const tip = page.getByRole('region', { name: 'Node inspection' });
+  await expect(seed).toHaveValue('955');
+  await seed.tap();
+  await page.setViewportSize({ width: 360, height: 580 });
+  await expect(seed).toBeFocused();
+  await tapSteadfast(page);
+  await expect(tip).toContainText('Scorched Earth');
+  await expect(seed).not.toBeFocused();
+  await tip.getByRole('button', { name: 'Dismiss node inspection' }).tap();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByRole('button', { name: 'Preview jewel' })).toBeVisible();
+  await tapJewelNode(page, 'Colossal Shield');
+  await expect(tip).toContainText('Replaces Colossal Shield');
+  await tip.getByRole('button', { name: 'Dismiss node inspection' }).tap();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Collapse jewel panel' }).tap();
+  await tapSteadfast(page);
+  await expect(tip).toContainText('Scorched Earth');
+  await tip.getByRole('button', { name: 'Dismiss node inspection' }).tap();
+  await page.getByRole('button', { name: 'Expand jewel panel' }).tap();
+  await expect(seed).toHaveValue('955');
+  await expect(page.getByLabel('Jewel socket')).toHaveValue('45196');
+});
+
 for (const { seed, name, stat, folded } of [
   { seed: '955', name: 'Scorched Earth', stat: '40% increased Fire Damage', folded: false },
   { seed: '79', name: 'Unfiltered Brutality', stat: '8% increased Attack Damage per 10 Tribute', folded: true },

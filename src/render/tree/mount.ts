@@ -18,7 +18,8 @@ import type { Allocation } from '../../state/allocation';
 import { refreshConstraintState, applyConstraintVisibility, applyConstraintContrast } from './constraintState';
 import { oracleFilter } from '../../interaction/passiveVisibility';
 import { createVariantPreviewCamera } from './variantPreviewCamera';
-import { applyJewelOverlay } from './radiusOverlays';
+import { applyJewelOverlay, hoverRadiusKey } from './radiusOverlays';
+import { createJewelLayer } from './jewelSocket';
 import { swapContext } from './classContext';
 import { useStore } from '../../state/store';
 import { handleSearchCameraTransition, linkedTarget } from './searchCamera';
@@ -83,9 +84,7 @@ export async function mount(
   updateRewards(useStore.getState().campaign);
 
   // Jewel-radius overlay sits below the search-match layer but above nodes.
-  // Redrawn whenever the hovered node changes (transient; cleared on hover-out).
-  const jewelOverlay = new Container();
-  jewelOverlay.eventMode = 'none'; // pure decoration
+  const jewelOverlay = createJewelLayer(() => ctx.requestRender?.());
   worldContainer.addChild(jewelOverlay);
   ctx.jewelOverlay = jewelOverlay;
 
@@ -108,6 +107,7 @@ export async function mount(
   const tickerCb = () => {
     searchPulsing = updateSearchHighlightPulse(searchMatchLayer, ctx.reduceMotion);
     const scale = viewport.scale.x;
+    jewelOverlay.updateSocketZoom(scale);
     if (scale !== lastRemovalScale) {
       lastRemovalScale = scale;
       if (removalKeys.length) drawRemovalPreview(removalLayer, removalKeys, ctx, worldContainer);
@@ -170,9 +170,6 @@ export async function mount(
   );
 
   applyConstraintContrast(ctx);
-  // Initial jewel overlay (nothing hovered yet — clears the layer).
-  applyJewelOverlay(useStore.getState().hovered, data, ctx.nodeWraps, jewelOverlay, worldContainer, ctx.pathing);
-
   const previewVariant = createVariantPreviewCamera(viewport, ctx, data);
   ctx.unsubscribeStore = subscribeSceneState((s, prev) => {
     if (s.pendingRemoval !== prev.pendingRemoval || s.attributeRemovalPreview !== prev.attributeRemovalPreview ||
@@ -211,11 +208,10 @@ export async function mount(
     if (searchChanged || previewChanged || s.hovered?.nodeKey !== prev.hovered?.nodeKey) {
       applyConstraintContrast(ctx);
     }
-    // Redraw the radius overlay when either the hovered node OR the Entwined-
-    // active flag flips. The pathing context is already refreshed by applyAll
-    // above, so `ctx.pathing.entwinedActive` is current.
     const jewelChanged = s.jewelPreview !== prev.jewelPreview || s.jewel !== prev.jewel;
-    if (s.hovered?.nodeKey !== prev.hovered?.nodeKey || allocationChanged || jewelChanged) {
+    const radiusChanged = !s.jewelPreview && s.hovered?.nodeKey !== prev.hovered?.nodeKey &&
+      hoverRadiusKey(s.hovered?.nodeKey, data, ctx.pathing) !== hoverRadiusKey(prev.hovered?.nodeKey, data, ctx.pathing);
+    if (radiusChanged || allocationChanged || jewelChanged || visibilityChanged) {
       applyJewelOverlay(s.hovered, data, ctx.nodeWraps, jewelOverlay, worldContainer, ctx.pathing);
     }
     if (s.hovered?.nodeKey !== prev.hovered?.nodeKey) {

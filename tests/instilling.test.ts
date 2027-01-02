@@ -9,6 +9,7 @@ import { proposeNodeEdit } from '../src/interaction/nodeActions';
 import { attachNodeInteraction, computePreviewPathForNode } from '../src/render/tree/nodeInteraction';
 import { buildPathingContext } from '../src/interaction/pathingContext';
 import { applyJewelOverlay } from '../src/render/tree/radiusOverlays';
+import { createJewelLayer } from '../src/render/tree/jewelSocket';
 import type { MountContext } from '../src/render/tree/types';
 import { buildAllocation } from '../src/state/allocation';
 import { revalidateAllocation } from '../src/state/buildRules';
@@ -64,7 +65,7 @@ it.each(['mouse', 'pen', 'touch'])('inspects on %s without previewing, allocatin
 
 it('clears the radius overlay for Zarokh-style sockets while preserving ordinary socket rings', () => {
   const tree = makeTree({ '3': { isBlighted: true, isJewelSocket: true }, '6': { isJewelSocket: true } });
-  const world = new Container(), layer = new Container();
+  const world = new Container(), layer = createJewelLayer(vi.fn());
   const socket = new Container();
   world.addChild(socket);
   const wraps = new Map([['3', socket], ['6', socket]]);

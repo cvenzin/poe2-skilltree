@@ -245,16 +245,39 @@ it('keeps a jewel preview clear of the panel and removes its rings on close', as
   useStore.setState({ jewelPreview: preview });
   viewport.update(500);
   expect(radii.every(ring => ring.destroyed)).toBe(true);
-  expect(layer.children).toHaveLength(1);
+  const [ring, marker] = layer.children;
+  expect(marker).toBeInstanceOf(Graphics);
+  for (const nodeKey of ['2', '3', '6']) {
+    s.setHovered({ nodeKey, inputType: 'mouse', clientX: 0, clientY: 0 });
+    expect(layer.children[0]).toBe(ring);
+    expect(layer.children[1]).toBe(marker);
+  }
   expect(socket.getGlobalPosition().x).toBeCloseTo((viewport.screenWidth + preview.left) / 2);
   useStore.setState({ jewelPreview: { ...preview, left: 0, bottom: 200 } });
   viewport.update(500);
   expect(socket.getGlobalPosition().x).toBeCloseTo(viewport.screenWidth / 2);
   expect(socket.getGlobalPosition().y).toBeCloseTo((viewport.screenHeight - 200) / 2);
   s.dismissInspection();
-  expect(layer.children).toHaveLength(1);
+  expect(layer.children).toHaveLength(2);
   useStore.setState({ jewelPreview: null });
   expect(layer.children).toHaveLength(0);
   expect(useStore.getState().allocation.shared.size).toBe(0);
   expect(useStore.getState().jewel).toBe(s.jewel);
+});
+
+it('keeps a saved marker through ordinary hovers and shows the radius only on its socket', async () => {
+  const { ctx } = await mountScene(tree());
+  const layer = ctx.jewelOverlay!;
+  const hover = (nodeKey: string) => useStore.getState().setHovered({ nodeKey, inputType: 'mouse', clientX: 0, clientY: 0 });
+  useStore.setState({ jewel: { socket: '6', leader: 'Amanamu', seed: 79 } });
+  const marker = layer.children[0]!;
+  hover('2');
+  hover('3');
+  expect(layer.children[0]).toBe(marker);
+  const rings = () => (layer.children[1] as Graphics).context.instructions.length;
+  expect(rings()).toBe(0);
+  hover('6');
+  expect(rings()).toBeGreaterThan(0);
+  hover('2');
+  expect(rings()).toBe(0);
 });

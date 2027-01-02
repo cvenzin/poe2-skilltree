@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const MOBILE_QUERY = '(max-width: 640px)';
+export const MOBILE_QUERY = '(max-width: 640px)';
 
 // Reactive viewport-width check. 640px catches all phone-portrait widths
 // (iPhone ~390, Android ~360-412) while leaving tablets and landscape phones

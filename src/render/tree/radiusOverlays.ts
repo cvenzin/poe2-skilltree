@@ -1,10 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
 import { drawTimeless } from './timeless';
+import type { JewelLayer } from './jewelSocket';
 import { useStore } from '../../state/store';
 import type { TreeData } from '../../data/types';
 import type { PathingContext } from '../../interaction/pathingContext';
 import { entwinedRadius, passiveRadii } from '../../interaction/pathing';
-import { ringRadiusForWrap } from './nodes';
+import { destroyChildren, ringRadiusForWrap } from './nodes';
 
 /** PoE 2 jewel radii multiplied by the 1.2 passive-tree distance multiplier.
  *  The export doesn't identify the equipped jewel, so show all three tiers.
@@ -19,6 +20,13 @@ const JEWEL_RING_LARGE_COLOR = 0xff90b0;
 const KEYSTONE_RING_COLOR = 0xffd66a;
 
 const ENTWINED_RING_COLOR = 0xc060ff;
+
+/** Ordinary passive hovers don't affect the radius of a saved jewel. */
+export function hoverRadiusKey(key: string | undefined, data: TreeData, pathing: PathingContext | null) {
+  const node = key ? data.nodes[key] : undefined;
+  if (!node || node.isBlighted) return;
+  return node.isJewelSocket || (node.isKeystone && pathing?.entwinedActive) ? key : undefined;
+}
 
 function addRadiusRing(
   layer: Container,
@@ -46,12 +54,11 @@ export function applyJewelOverlay(
   hovered: { nodeKey: string } | null,
   data: TreeData,
   wraps: ReadonlyMap<string, Container>,
-  layer: Container,
+  layer: JewelLayer,
   worldContainer: Container,
   pathing: PathingContext | null,
 ): void {
-  for (const child of [...layer.children]) child.destroy({ children: true });
-  layer.removeChildren();
+  destroyChildren(layer);
   if (drawTimeless(layer, data, wraps, useStore.getState()) || !hovered) return;
   const node = data.nodes[hovered.nodeKey];
   if (!node || node.isBlighted) return;

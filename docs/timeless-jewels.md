@@ -29,9 +29,11 @@ The optional socket map plots ordinary sockets in tree coordinates and
 distinguishes allocated sockets. Confirm with **Use socket**. Seed arrows step
 by one or through the selected result group. **Share jewel** copies only
 the 1.0.1 preview, separate from the [build link](build-library.md).
-Turquoise rings mark changes, pale rings show targets and gold double
-rings mark finder matches. Only the preview draws replacement emblems over
-the tree. Text identifies each roll.
+Heroic Tragedy uses a winged blue star and turquoise rings. Undying Hate
+uses a green eye and green rings. The brighter inner line marks the exact
+radius. Pale rings show targets and gold double rings mark finder matches.
+Only the preview draws replacement emblems over the tree. Text identifies
+each roll.
 
 ### Artwork and provenance
 
@@ -41,6 +43,11 @@ silhouettes in `src/jewels/emblems.ts` are original paths keyed by English
 effect name. They use no third-party image files or game sprite extractions.
 The panel and tree render them with the same painter. Each shape has a
 unique texture key, so repeats reuse a texture within the current scene.
+The socket reuses the panel SVG, rasterized once per family per scene.
+Below 26 CSS pixels, or while the image loads, it shows a simplified
+star or eye. A dim marker indicates a dormant plan. The radius is static.
+Ordinary hovers reuse the overlay. Outside preview, hovering a socket
+or an eligible Entwined keystone updates its radius.
 The opening cards show the selected family and the finder's two-copy
 example. Their accessible descriptions contain the instructions and example.
 

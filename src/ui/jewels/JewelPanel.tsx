@@ -7,6 +7,7 @@ import type { SocketOrder } from '../../jewels/socketRanking';
 import BestSocket from './BestSocket';
 import JewelGoals, { JewelArt } from './JewelGoals';
 import { firstVisit } from './introduction';
+import { observeJewelPanel } from './observeJewelPanel';
 import JewelChanges from './JewelChanges';
 import JewelInputs from './JewelInputs';
 import SocketMap from './SocketMap';
@@ -85,17 +86,7 @@ export default function JewelPanel({ data, preview, mobile }: Readonly<{
   const equipped = allocated.has(socket);
   const same = saved && plan && encodeJewel(saved) === encodeJewel(plan);
   const modeLabel = mode === 'shared' ? 'Main' : 'Set ' + mode.slice(-1);
-  useLayoutEffect(() => {
-    const el = panel.current!;
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      update({ left: mobile ? 0 : rect.right, bottom: mobile ? window.innerHeight - rect.top : 0 });
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    window.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, [mobile]);
+  useLayoutEffect(() => observeJewelPanel(panel.current!), []);
   useLayoutEffect(() => { if (body.current) body.current.scrollTop = 0; }, [finder, socket, family, preview.target, page]);
 
   function trial(value?: number, only = false) {

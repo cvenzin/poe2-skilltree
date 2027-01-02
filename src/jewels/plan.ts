@@ -11,6 +11,10 @@ export const families = {
     notables: abyss.notables, sample: 6, keystones: abyss.keystones },
 } as const;
 export type Family = keyof typeof families;
+export function jewelArtUrl(family: Family) {
+  return import.meta.env.BASE_URL + 'jewels/' + (family === 'uh' ? 'undying-hate' : 'heroic-tragedy') + '.svg';
+}
+
 export const keystones = { ...kalguur.keystones, ...abyss.keystones };
 export type Leader = keyof typeof keystones;
 const leaders = Object.keys(keystones) as Leader[];

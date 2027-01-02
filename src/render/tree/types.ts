@@ -1,4 +1,5 @@
 import type { PathingContext } from '../../interaction/pathingContext';
+import type { JewelLayer } from './jewelSocket';
 import type { Allocation, AllocationMode } from '../../state/allocation';
 import { Application, Container } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
@@ -65,10 +66,8 @@ export interface MountContext {
   /** Single-mesh cyan-ring overlay sits above nodes. Focus and zoom update
    *  uniforms; the pulse runs on the ticker — alpha 0.6 ↔ 1.0 @ ~1 Hz. */
   searchMatchLayer: Container | null;
-  /** Jewel-radius preview layer — when the user hovers a jewel socket, draws
-   *  a circle showing the socket's radius and highlights any nodes listed in
-   *  `keystonesInRadius`. Empty when nothing relevant is hovered. */
-  jewelOverlay: Container | null;
+  /** Timeless jewel plans and temporary socket/keystone radii. */
+  jewelOverlay: JewelLayer | null;
   /** The wrap currently scaled up as the hover-target (1.05×). Reset to 1.0
    *  when hover moves to a different node so we don't leave stale-scaled
    *  wraps behind. */
